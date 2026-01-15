@@ -1,0 +1,263 @@
+<div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside id="sidebar"
+        class="fixed md:relative z-50 w-80 bg-black text-[#FFD000] flex flex-col p-4 overflow-y-auto no-scrollbar transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out h-full">
+
+        <!-- Encabezado del sidebar -->
+        <div class="flex justify-between items-center mb-8">
+            <div class="flex items-center gap-2">
+                <img src="/img-logos/foto.png" alt="Urban Signs Logo" class="w-20 h-20" />
+                <span class="text-xl font-bold">Urban Works</span>
+            </div>
+            <button id="close-sidebar" class="md:hidden text-[#FFD000] text-2xl focus:outline-none">
+                &times;
+            </button>
+        </div>
+
+        <nav class="space-y-4">
+            <!-- ✅ SECCIÓN PERSONAL - Solo Administrador -->
+            <div *hasRole="'ROLE_Gerente'">
+                <button (click)="toggleSubmenu('personal')"
+                    class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
+                    <span><i class="ph ph-user-gear"></i> Personal</span>
+                    <i class="ph ph-caret-down text-lg transition-transform"
+                        [ngClass]="{'rotate-180': submenuAbierto['personal']}"></i>
+                </button>
+
+                <div *ngIf="submenuAbierto['personal']" class="ml-4 mt-2 flex flex-col gap-1">
+                    <a routerLink="list-staff"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-identification-card"></i>Lista de empleados
+                    </a>
+                    <a routerLink="list-users"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-user-list"></i>Lista de usuarios
+                    </a>
+                    <a routerLink="roles"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-identification-card"></i>Asignación de roles
+                    </a>
+                    <a routerLink="accesos"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-identification-card"></i>Accesos
+                    </a>
+                </div>
+            </div>
+
+            <!-- ✅ SECCIÓN COTIZACIONES - Administrador y Vendedor -->
+            <div *hasRole="['ROLE_Administrador', 'ROLE_Gerente', 'ROLE_Vendedor']">
+                <button (click)="toggleSubmenu('cotizacion')"
+                    class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
+                    <span><i class="ph ph-file-text"></i> Cotizaciones</span>
+                    <i class="ph ph-caret-down text-lg transition-transform"
+                        [ngClass]="{'rotate-180': submenuAbierto['cotizacion']}"></i>
+                </button>
+
+                <div *ngIf="submenuAbierto['cotizacion']" class="ml-4 mt-2 flex flex-col gap-1">
+                    <a routerLink="list-solicitudes"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-file-plus"></i> Lista de solicitudes
+                    </a>
+                    <a routerLink="list-cotizaciones"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-files"></i> Lista de cotizaciones
+                    </a>
+                </div>
+            </div>
+
+            <div *hasRole="['ROLE_Administrador','ROLE_Gerente', 'ROLE_Vendedor']">
+                <button (click)="toggleSubmenu('orden-impresion')"
+                    class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
+                    <span><i class="ph ph-file-text"></i> Orden de Impresion</span>
+                    <i class="ph ph-caret-down text-lg transition-transform"
+                        [ngClass]="{'rotate-180': submenuAbierto['orden-impresion']}"></i>
+                </button>
+
+                <div *ngIf="submenuAbierto['orden-impresion']" class="ml-4 mt-2 flex flex-col gap-1">
+                    <a routerLink="emision-ordenes-impresion"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-file-plus"></i> Emision de orden de impresion
+                    </a>
+                    <a routerLink="recepcion-ordenes-impresion"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-files"></i> Recepcion de orden de impresion
+                    </a>
+                </div>
+            </div>
+
+            <div *hasRole="['ROLE_Administrador','ROLE_Gerente','ROLE_Almacen']">
+                <button (click)="toggleSubmenu('inventarios')"
+                    class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
+                    <span><i class="ph ph-package"></i> Inventarios</span>
+                    <i class="ph ph-caret-down text-lg transition-transform"
+                        [ngClass]="{'rotate-180': submenuAbierto['inventarios']}"></i>
+                </button>
+
+                <div *ngIf="submenuAbierto['inventarios']" class="ml-4 mt-2 flex flex-col gap-1">
+                    <a routerLink="list-inventory-production"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-package"></i>Materiales de produccion
+                    </a>
+                    <a routerLink="list-inventory-materials"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-archive-box"></i>Herramientas de trabajo
+                    </a>
+                    <a routerLink="list-stock"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-package"></i>Stock de materiales
+                    </a>
+                    <a routerLink="list-category"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-clipboard-text"></i> Categorías de materiales
+                    </a>
+                </div>
+            </div>
+
+            <a routerLink="list-pedidos" *hasRole="['ROLE_Administrador','ROLE_Gerente','ROLE_Almacen', 'ROLE_Vendedor']"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-user-list"></i> Pedidos
+            </a>
+
+            <!-- ✅ CLIENTES - Administrador y Vendedor -->
+            <a routerLink="list-clients" *hasRole="['ROLE_Administrador','ROLE_Gerente', 'ROLE_Vendedor']"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-users-three"></i> Clientes
+            </a>
+
+            <!-- ✅ PROVEEDORES - Administrador y Almacen -->
+            <a routerLink="list-suppliers" *hasRole="['ROLE_Administrador','ROLE_Gerente', 'ROLE_Almacen']"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-truck"></i> Proveedores
+            </a>
+
+            <!-- ✅ COMPRAS - Administrador y Almacen -->
+            <a routerLink="list-compras" *hasRole="['ROLE_Administrador','ROLE_Gerente', 'ROLE_Almacen']"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-package"></i> Compras
+            </a>
+
+
+
+            <!-- ✅ SERVICIOS - Administrador -->
+            <a routerLink="list-trabajos" *hasRole="['ROLE_Administrador','ROLE_Gerente']"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-clipboard-text"></i> Servicios
+            </a>
+
+            <!-- ✅ SEGUIMIENTO - Administrador, Vendedor y Almacen -->
+            <a routerLink="seguimiento" *hasRole="['ROLE_Gerente', 'ROLE_Vendedor', 'ROLE_Almacen']"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-clipboard-text"></i> Seguimiento de trabajos
+            </a>
+
+            <!-- ✅ PRÉSTAMOS - Administrador y Almacen -->
+            <a routerLink="list-prestamos" *hasRole="['ROLE_Gerente', 'ROLE_Almacen']"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-archive-box"></i> Préstamos de materiales
+            </a>
+
+            <!-- ✅ UNIDADES - Solo Administrador -->
+            <!--<a routerLink="list-unidades" *hasRole="'ROLE_Gerente'"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-archive-box"></i> Unidades de medida
+            </a>-->
+
+            <!-- ✅ ORDEN DE TRABAJO - Administrador -->
+            <a routerLink="list-ordenes-trabajo" *hasRole="'ROLE_Gerente'"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-clipboard-text"></i> dashboard cotizaciones 
+            </a>
+
+            <!-- <a routerLink="list-facturacion" *hasRole="['ROLE_Administrador', 'ROLE_Vendedor']"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-user-list"></i> Facturación
+            </a>-->
+
+            <!-- ✅ REPORTES - Solo Administrador -->
+            <a routerLink="dashboard" *hasRole="['ROLE_Administrador', 'ROLE_Gerente']"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-chart-bar"></i> Reportes
+            </a>
+        </nav>
+    </aside>
+
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/10 z-40 md:hidden hidden transition-opacity duration-300">
+    </div>
+
+    <main class="flex-1 p-2 overflow-y-auto">
+        <header class="flex justify-between p-3 mb-2 bg-black rounded-md">
+            <div class="flex items-center gap-4">
+                <button id="menu-toggle" class="md:hidden text-[#FFD000] focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+                <h1 class="text-2xl font-bold text-[#FFD000]">URBAN SIGNS SRL</h1>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <!-- Notificación -->
+                <button class="relative text-[#FFD000] hover:text-white transition-colors duration-200 group"
+                    (click)="onNotificationClick()">
+                    <i class="ph ph-bell text-2xl transform group-hover:scale-110 transition-transform duration-200"
+                        [class.animate-bounce]="notificationPulse"></i>
+                    <span
+                        class="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full font-semibold shadow-lg">
+                        3
+                    </span>
+                </button>
+
+                <!-- Menú de Usuario -->
+                <div class="relative">
+                    <div (click)="toggleMenu()"
+                        class="w-10 h-10 rounded-full overflow-hidden bg-white border-2 border-[#FFD000] cursor-pointer transform hover:scale-105 transition-all duration-200">
+                        <img [src]="'/perfil.png'" alt="Usuario" class="w-full h-full object-cover">
+                    </div>
+
+                    <div *ngIf="menuAbierto"
+                        class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl py-2 z-50 border border-gray-100">
+
+                        <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
+                            <p class="text-sm font-semibold text-gray-900">{{ loginService.getUsername() }}</p>
+                            <p class="text-xs text-gray-500">{{ loginService.getRoles().join(', ') }}</p>
+                        </div>
+
+                        <div class="py-1">
+                            <a routerLink="/home/perfil" (click)="closeMenu()"
+                                class="flex items-center gap-3 px-4 py-2.5 text-gray-700 hover:bg-yellow-50 hover:text-[#FFD000] transition-all duration-200 group">
+                                <i class="ph ph-user-circle text-xl"></i>
+                                <span class="text-sm font-medium">Mi Perfil</span>
+                            </a>
+
+                            <a routerLink="/home/configuracion" (click)="closeMenu()"
+                                class="flex items-center gap-3 px-4 py-2.5 text-gray-700 hover:bg-yellow-50 hover:text-[#FFD000] transition-all duration-200 group">
+                                <i class="ph ph-gear text-xl"></i>
+                                <span class="text-sm font-medium">Configuración</span>
+                            </a>
+
+                            <a routerLink="/home/ayuda" (click)="closeMenu()"
+                                class="flex items-center gap-3 px-4 py-2.5 text-gray-700 hover:bg-yellow-50 hover:text-[#FFD000] transition-all duration-200 group">
+                                <i class="ph ph-question text-xl"></i>
+                                <span class="text-sm font-medium">Ayuda</span>
+                            </a>
+                        </div>
+
+                        <div class="border-t border-gray-100 my-1"></div>
+
+                        <a (click)="logout()"
+                            class="flex items-center gap-3 px-4 py-2.5 text-red-600 hover:bg-red-50 transition-all duration-200 cursor-pointer group">
+                            <i class="ph ph-sign-out text-xl"></i>
+                            <span class="text-sm font-medium">Cerrar sesión</span>
+                        </a>
+                    </div>
+
+                    <div *ngIf="menuAbierto" (click)="toggleMenu()" class="fixed inset-0 z-40"></div>
+                </div>
+            </div>
+        </header>
+        <router-outlet></router-outlet>
+    </main>
+</div>
+
+<app-notificaciones *ngIf="showNotifications" (close)="closeNotifications()"></app-notificaciones>

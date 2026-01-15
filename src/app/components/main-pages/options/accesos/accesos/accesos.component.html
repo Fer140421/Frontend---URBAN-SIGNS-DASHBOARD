@@ -1,0 +1,153 @@
+<div class="min-h-screen bg-gray-50 p-6">
+    <!-- Header -->
+    <div class="max-w-7xl mx-auto">
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Historial de Accesos</h1>
+            <p class="text-gray-600">Monitoree las sesiones y accesos de los usuarios al sistema</p>
+        </div>
+
+        <!-- Panel Principal -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <!-- Toolbar -->
+            <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full lg:w-auto">
+                        <!-- Filtro por estado -->
+                        <select [(ngModel)]="filtroEstado" (change)="filtrarPorEstado()"
+                            class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 w-full sm:w-auto">
+                            <option value="ACTIVO" selected>Activos</option>
+                            <option value="CERRADO">Cerrados</option>
+                        </select>
+                        <input type="date" [(ngModel)]="filtroFecha" (change)="filtrarPorFecha()"
+                            class="pl-10 pr-20 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent w-full sm:w-64">
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-gray-600">
+                        <i class="ph ph-clock-clockwise text-lg"></i>
+                        <span>{{ totalElementos }} accesos registrados</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de Sesiones -->
+            <div class="divide-y divide-gray-200">
+                <div *ngFor="let sesion of sesiones" class="p-6 hover:bg-gray-50 transition-colors">
+                    <div class="grid grid-cols-12 gap-4 items-center">
+                        <!-- Usuario (Columna 1-4) -->
+                        <div class="col-span-12 lg:col-span-4 flex items-center gap-4">
+                            <div
+                                class="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0">
+                                <div
+                                    class="w-full h-full bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-white font-semibold text-lg uppercase">
+                                    {{ sesion.usuario.userAcces.charAt(0) }}
+                                </div>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <h3 class="font-semibold text-gray-900 truncate">
+                                    {{ sesion.usuario.userAcces }}
+                                </h3>
+                            </div>
+                        </div>
+
+                        <!-- Dispositivo e IP (Columna 5-7) -->
+                        <div class="col-span-12 lg:col-span-3">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2 text-sm">
+                                    <i class="ph ph-browser text-gray-400"></i>
+                                    <span class="text-gray-700 font-medium">{{ sesion.dispositivo }}</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-sm">
+                                    <i class="ph ph-globe text-gray-400"></i>
+                                    <span class="text-gray-600">{{ sesion.ipDireccion }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fecha y Hora (Columna 8-10) -->
+                        <div class="col-span-12 lg:col-span-3">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2 text-sm">
+                                    <i class="ph ph-sign-in text-green-500"></i>
+                                    <span class="text-gray-700">{{ sesion.loginInicio | date:'dd/MM/yyyy HH:mm'
+                                        }}</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-sm" *ngIf="sesion.loginFin">
+                                    <i class="ph ph-sign-out text-red-500"></i>
+                                    <span class="text-gray-600">{{ sesion.loginFin | date:'dd/MM/yyyy HH:mm' }}</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-sm" *ngIf="!sesion.loginFin">
+                                    <i class="ph ph-timer text-blue-500"></i>
+                                    <span class="text-blue-600 font-medium">En curso</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-span-12 lg:col-span-2 flex justify-start lg:justify-end">
+                            <span
+                                class="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap"
+                                [ngClass]="{
+                                    'bg-green-100 text-green-800': sesion.estado === 'ACTIVO',
+                                    'bg-gray-100 text-gray-800': sesion.estado === 'CERRADO',
+                                    'bg-yellow-100 text-yellow-800': sesion.estado === 'EXPIRADO'
+                                }">
+                                <i class="mr-1" [ngClass]="{
+                                        'ph ph-check-circle text-green-600': sesion.estado === 'ACTIVO',
+                                        'ph ph-x-circle text-gray-600': sesion.estado === 'CERRADO',
+                                        'ph ph-warning text-yellow-600': sesion.estado === 'EXPIRADO'
+                                    }"></i>
+                                {{ sesion.estado }}
+                            </span>
+                        </div>
+                    </div>
+                    <div *ngIf="sesion.loginFin" class="mt-3 pl-16 text-xs text-gray-500">
+                        <i class="ph ph-clock"></i>
+                        Duración: {{ calcularDuracion(sesion.loginInicio, sesion.loginFin) }}
+                    </div>
+                </div>
+            </div>
+            <div *ngIf="sesiones.length === 0" class="text-center py-12">
+                <div class="max-w-md mx-auto">
+                    <div class="w-20 h-20 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+                        <i class="ph ph-clock-clockwise text-3xl text-gray-400"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">No hay accesos registrados</h3>
+                    <p class="text-gray-600 mb-4">No se encontraron sesiones con los criterios seleccionados.</p>
+                </div>
+            </div>
+            <div class="bg-white px-6 py-4 flex items-center justify-between border-t border-gray-200">
+                <div class="flex-1">
+                    <p class="text-sm text-gray-700">
+                        Mostrando
+                        <span class="font-medium">{{ paginaActual * tamanioPagina + 1 }}</span>
+                        a
+                        <span class="font-medium">{{ Math.min((paginaActual + 1) * tamanioPagina, totalElementos)
+                            }}</span>
+                        de
+                        <span class="font-medium">{{ totalElementos }}</span>
+                        accesos
+                    </p>
+                </div>
+
+                <div>
+                    <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+                        <button (click)="cargarSesiones(paginaActual - 1)" [disabled]="paginaActual === 0"
+                            class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span class="sr-only">Anterior</span>
+                            <i class="ph ph-caret-left"></i>
+                        </button>
+                        <button *ngFor="let page of getPaginas()" (click)="cargarSesiones(page)" [ngClass]="{
+                                'z-10 bg-black border-black text-white': paginaActual === page,
+                                'bg-white border-gray-300 text-gray-500 hover:bg-gray-50': paginaActual !== page
+                            }" class="relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                            {{ page + 1 }}
+                        </button>
+                        <button (click)="cargarSesiones(paginaActual + 1)"
+                            [disabled]="paginaActual >= getTotalPaginas() - 1"
+                            class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span class="sr-only">Siguiente</span>
+                            <i class="ph ph-caret-right"></i>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

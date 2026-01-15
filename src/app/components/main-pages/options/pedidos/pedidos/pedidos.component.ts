@@ -1,0 +1,245 @@
+import { Component, inject, ViewChild } from '@angular/core';
+import { NotificationService } from '../../../../../core/services/notification/notification.service';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Category } from '../../../../../core/models/category/category.model';
+import { CategoryService } from '../../../../../core/services/category/category.service';
+import { CommonModule } from '@angular/common';
+import { PedidosService } from '../../../../../core/services/pedidos/pedidos.service';
+import { VerDetallesComponent } from "../ver-detalles/ver-detalles.component";
+import { CompletarPedidoComponent } from "../completar-pedido/completar-pedido.component";
+
+@Component({
+  selector: 'app-pedidos',
+  standalone: true,
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, VerDetallesComponent, CompletarPedidoComponent],
+  templateUrl: './pedidos.component.html',
+  styleUrl: './pedidos.component.css'
+})
+export class PedidosComponent {
+  @ViewChild(CompletarPedidoComponent) modalCompletarPedido!: CompletarPedidoComponent;
+
+  notificationService = inject(NotificationService)
+  private pedidoService = inject(PedidosService);
+  fb = inject(FormBuilder);
+
+  listPedidos: any[] = [];
+
+  nombreYaExiste: boolean = false;
+  pedido?: any;
+  Math = Math;
+  categories: Category[] = [];
+  filteredCategories: Category[] = [];
+  cargando = false;
+
+  isModalOpen = false;
+  isEditing = false;
+  searchTerm = '';
+  statusFilter: 'true' | 'false' | 'todos' = 'true';
+  itemsPerPage = 5;
+  categoryForm!: FormGroup;
+  selectedCategoryId: number | null = null;
+  isConfirmModalOpen = false;
+  confirmMessage = '';
+  confirmAction: (() => void) | null = null;
+  confirmTitle: string = '';
+  filterStatus: boolean = true;
+  currentPage = 1;
+  pageSize = 5;
+  totalItems = 0;
+  totalPages = 0;
+  mostrarModalVisualizacion = false;
+  mostrarModalCompletar = false;
+
+  cotizacionSeleccionada: any;
+  pedidoSeleccionado: any;
+
+
+  constructor(private categoryService: CategoryService) { }
+
+  ngOnInit(): void {
+    this.initForm();
+    this.categoryForm.controls['nombre'].valueChanges.subscribe(() => {
+      this.nombreYaExiste = false;
+    });
+    this.loadPedidos();
+  }
+
+  initForm(): void {
+    this.categoryForm = this.fb.group({
+      nombre: ['', [
+        Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(50),
+        Validators.pattern(/^[A-Za-zÁÉÍÓÚÑáéíóúñ\s]*$/)
+      ]],
+      descripcion: ['', [
+        Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(50),
+        Validators.pattern(/^[A-Za-zÁÉÍÓÚÑáéíóúñ\s]*$/)
+      ]]
+    });
+  }
+
+  closeModal(): void {
+    this.isModalOpen = false;
+  }
+
+  openConfirmModal(title: string, message: string, action: () => void): void {
+    this.confirmTitle = title;
+    this.confirmMessage = message;
+    this.confirmAction = action;
+    this.isConfirmModalOpen = true;
+  }
+
+  confirm(): void {
+    if (this.confirmAction) {
+      this.confirmAction();
+    }
+    this.closeConfirmModal();
+  }
+
+  closeConfirmModal(): void {
+    this.isConfirmModalOpen = false;
+    this.confirmMessage = '';
+    this.confirmTitle = '';
+    this.confirmAction = null;
+  }
+
+  get paginatedCategories(): Category[] {
+    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredCategories.slice(startIndex, startIndex + this.itemsPerPage);
+  }
+
+
+  loadPedidos(page: number = 1) {
+    this.pedidoService.listarPedidos(page - 1, this.pageSize).subscribe(data => {
+      this.listPedidos = data.content;
+      console.log('Pedidos cargados:', this.listPedidos);
+      this.totalItems = data.totalElements;
+      this.totalPages = data.totalPages;
+      this.currentPage = data.number + 1;
+    });
+  }
+
+  previousPage() {
+    if (this.currentPage > 1) this.loadPedidos(this.currentPage - 1);
+  }
+
+  nextPage() {
+    if (this.currentPage < this.totalPages) this.loadPedidos(this.currentPage + 1);
+  }
+
+  goToPage(page: number) {
+    this.loadPedidos(page);
+  }
+
+  getPages() {
+    return Array(this.totalPages).fill(0).map((x, i) => i + 1);
+  }
+
+
+  cerrarModalVisualizacion(): void {
+    this.mostrarModalVisualizacion = false;
+    this.pedidoSeleccionado = null;
+  }
+
+
+  cerrarModalCompletar(): void {
+    this.mostrarModalCompletar = false;
+    this.pedidoSeleccionado = null;
+  }
+
+
+  visualizarModal(pedido: any): void {
+    this.cargando = true;
+    this.pedidoService.obtenerDetallesPedido(pedido.idPedido).subscribe({
+      next: (detalle) => {
+        this.pedidoSeleccionado = detalle;
+        this.mostrarModalVisualizacion = true;
+        this.cargando = false;
+      },
+      error: (err) => {
+        this.cargando = false;
+        console.error('Error al cargar detalle:', err);
+        this.notificationService.error('No se pudo cargar el detalle del pedido');
+      }
+    });
+  }
+
+
+  completarPedido(pedido: any): void {
+    this.cargando = true;
+    this.pedidoService.obtenerDetallesPedido(pedido.idPedido).subscribe({
+      next: (detalle) => {
+        this.pedidoSeleccionado = detalle;
+        this.mostrarModalCompletar = true;
+        this.cargando = false;
+      },
+      error: (err) => {
+        this.cargando = false;
+        console.error('Error al cargar detalle:', err);
+        this.notificationService.error('No se pudo cargar el detalle del pedido');
+      }
+    });
+  }
+
+  manejarCompletacionPedido(datos: { pedidoId: number, pagoFinal?: any }): void {
+    console.log('Datos recibidos para completar:', datos);
+
+    const payload: any = {};
+    if (datos.pagoFinal) {
+      payload.pagoFinal = {
+        monto: datos.pagoFinal.monto,
+        metodoPago: datos.pagoFinal.metodoPago,
+        observacion: datos.pagoFinal.observacion
+      };
+    }
+
+    this.pedidoService.completarPedido(datos.pedidoId, payload).subscribe({
+      next: (response) => {
+        console.log('Pedido completado exitosamente:', response);
+        if (this.modalCompletarPedido) {
+          this.modalCompletarPedido.completacionExitosa();
+        }
+
+        this.notificationService.success('¡Pedido completado exitosamente!');
+
+        this.loadPedidos(this.currentPage);
+      },
+      error: (error) => {
+        console.error('Error al completar pedido:', error);
+
+        // Notificar al modal del error
+        const mensajeError = error.error?.message || 'Error al completar el pedido. Por favor intente nuevamente.';
+        if (this.modalCompletarPedido) {
+          this.modalCompletarPedido.completacionFallida(mensajeError);
+        }
+
+        // Mostrar notificación de error
+        this.notificationService.error(mensajeError);
+      }
+    });
+  }
+
+  verFactura(idPedido: number): void {
+    console.log('Verificando factura para el pedido ID:', idPedido);
+    this.cargando = true;
+    this.pedidoService.obtenerFactura(idPedido).subscribe({
+      next: (factura) => {
+        this.cargando = false;
+        if (factura && factura.urlQr) {
+          // Abrir la URL en una nueva pestaña
+          window.open(factura.urlQr, '_blank');
+        } else {
+          this.notificationService.error('La factura existe pero no tiene URL válida.');
+        }
+      },
+      error: (err) => {
+        this.cargando = false;
+        console.error(err);
+        this.notificationService.error('No se encontró factura para este pedido.');
+      }
+    });
+  }
+}

@@ -1,0 +1,86 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { SesionService } from '../../../../../core/services/sesion/sesion.service';
+import { SessionService } from '../../../../../core/services/session/session.service';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-accesos',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './accesos.component.html',
+  styleUrl: './accesos.component.css'
+})
+export class AccesosComponent implements OnInit {
+  private sessionService = inject(SessionService);
+
+  sesiones: any[] = [];
+  totalElementos = 0;
+  paginaActual = 0;
+  tamanioPagina = 10;
+  filtroEstado = 'ACTIVO';
+  filtroFecha = '';
+  Math = Math;
+
+  ngOnInit(): void {
+    this.cargarSesiones();
+  }
+
+  cargarSesiones(page: number = 0): void {
+    this.paginaActual = page;
+    this.sessionService
+      .listarSesiones(page, this.tamanioPagina, this.filtroEstado, this.filtroFecha)
+      .subscribe({
+        next: (data) => {
+          this.sesiones = data.content;
+          this.totalElementos = data.totalElements;
+          this.paginaActual = data.number;
+        },
+        error: (err) => {
+          console.error('Error al cargar sesiones', err);
+        }
+      });
+  }
+
+  filtrarPorEstado(): void {
+    this.cargarSesiones(0);
+  }
+
+  filtrarPorFecha(): void {
+    this.cargarSesiones(0);
+  }
+
+  calcularDuracion(inicio: string, fin: string): string {
+    const diffMs = new Date(fin).getTime() - new Date(inicio).getTime();
+    const diffHrs = Math.floor(diffMs / 3600000);
+    const diffMins = Math.floor((diffMs % 3600000) / 60000);
+
+    if (diffHrs > 0) {
+      return `${diffHrs}h ${diffMins}m`;
+    }
+    return `${diffMins}m`;
+  }
+
+  getTotalPaginas(): number {
+    return Math.ceil(this.totalElementos / this.tamanioPagina);
+  }
+
+  getPaginas(): number[] {
+    const totalPaginas = this.getTotalPaginas();
+    const paginas: number[] = [];
+    const maxPaginas = 5;
+
+    let inicio = Math.max(0, this.paginaActual - Math.floor(maxPaginas / 2));
+    let fin = Math.min(totalPaginas, inicio + maxPaginas);
+
+    if (fin - inicio < maxPaginas) {
+      inicio = Math.max(0, fin - maxPaginas);
+    }
+
+    for (let i = inicio; i < fin; i++) {
+      paginas.push(i);
+    }
+    return paginas;
+  }
+
+}
