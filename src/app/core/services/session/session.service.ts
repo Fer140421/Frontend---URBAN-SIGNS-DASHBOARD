@@ -3,7 +3,27 @@ import { environment } from '../../../../environments/environment'
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+export interface SesionDetalle {
+  idSesion: number;
+  nombreUsuario: string;
+  correoUsuario: string;
+  loginInicio: string;
+  loginFin: string | null;
+  ipDireccion: string;
+  dispositivo: string;
+  estado: string;
+  duracionSesion: string;
+  totalAcciones: number;
+  acciones: AccionDetalle[];
+}
 
+export interface AccionDetalle {
+  idAccion: number;
+  descripcion: string;
+  modulo: string;
+  fechaAccion: string;
+  tiempoTranscurrido: string;
+}
 @Injectable({
   providedIn: 'root'
 })
@@ -32,6 +52,10 @@ export class SessionService {
     }
 
     return this.http.get<any>(`${this.apiUrl}/listSession`, { params });
+  }
+
+  obtenerDetalleSesion(idSesion: number): Observable<SesionDetalle> {
+    return this.http.get<SesionDetalle>(`${this.apiUrl}/${idSesion}/detalle`);
   }
 
 }

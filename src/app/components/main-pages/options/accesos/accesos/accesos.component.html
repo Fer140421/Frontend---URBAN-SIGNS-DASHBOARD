@@ -80,21 +80,28 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-span-12 lg:col-span-2 flex justify-start lg:justify-end">
+                        <!-- Estado y Acciones (Columna 11-12) -->
+                        <div class="col-span-12 lg:col-span-2 flex items-center justify-start lg:justify-end gap-3">
+                            <!-- Badge de Estado -->
                             <span
                                 class="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap"
                                 [ngClass]="{
-                                    'bg-green-100 text-green-800': sesion.estado === 'ACTIVO',
-                                    'bg-gray-100 text-gray-800': sesion.estado === 'CERRADO',
-                                    'bg-yellow-100 text-yellow-800': sesion.estado === 'EXPIRADO'
-                                }">
+            'bg-green-100 text-green-800': sesion.estado === 'ACTIVO',
+            'bg-gray-100 text-gray-800': sesion.estado === 'CERRADO',
+            'bg-yellow-100 text-yellow-800': sesion.estado === 'EXPIRADO'
+        }">
                                 <i class="mr-1" [ngClass]="{
-                                        'ph ph-check-circle text-green-600': sesion.estado === 'ACTIVO',
-                                        'ph ph-x-circle text-gray-600': sesion.estado === 'CERRADO',
-                                        'ph ph-warning text-yellow-600': sesion.estado === 'EXPIRADO'
-                                    }"></i>
+            'ph ph-check-circle text-green-600': sesion.estado === 'ACTIVO',
+            'ph ph-x-circle text-gray-600': sesion.estado === 'CERRADO',
+            'ph ph-warning text-yellow-600': sesion.estado === 'EXPIRADO'
+        }"></i>
                                 {{ sesion.estado }}
                             </span>
+
+                            <button (click)="abrirDetalleSesion(sesion.idSesion)" title="Ver detalle de sesión"
+                                class="p-2 text-gray-600 hover:text-yellow-600 hover:bg-yellow-50 rounded-lg transition-colors duration-200">
+                                <i class="ph ph-eye text-lg"></i>
+                            </button>
                         </div>
                     </div>
                     <div *ngIf="sesion.loginFin" class="mt-3 pl-16 text-xs text-gray-500">
@@ -151,3 +158,6 @@
         </div>
     </div>
 </div>
+
+<app-detalle-acceso [mostrar]="mostrarModalDetalle" [idSesion]="sesionSeleccionada" (cerrar)="cerrarModalDetalle()">
+</app-detalle-acceso>

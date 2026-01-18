@@ -11,7 +11,7 @@ export class SesionService {
   private loginService = inject(LoginService);
   
   private checkInterval: Subscription | null = null;
-  private readonly CHECK_INTERVAL_MS = 30000; // Verificar cada 30 segundos
+  private readonly CHECK_INTERVAL_MS = 30000;
   
   sessionExpired = signal<boolean>(false);
   private isMonitoring = false;

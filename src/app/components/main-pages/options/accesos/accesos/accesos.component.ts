@@ -3,11 +3,12 @@ import { SesionService } from '../../../../../core/services/sesion/sesion.servic
 import { SessionService } from '../../../../../core/services/session/session.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DetalleAccesoComponent } from "../detalle-acceso/detalle-acceso.component";
 
 @Component({
   selector: 'app-accesos',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, DetalleAccesoComponent],
   templateUrl: './accesos.component.html',
   styleUrl: './accesos.component.css'
 })
@@ -33,6 +34,7 @@ export class AccesosComponent implements OnInit {
       .subscribe({
         next: (data) => {
           this.sesiones = data.content;
+          console.log('Sesiones cargadas:', this.sesiones);
           this.totalElementos = data.totalElements;
           this.paginaActual = data.number;
         },
@@ -81,6 +83,19 @@ export class AccesosComponent implements OnInit {
       paginas.push(i);
     }
     return paginas;
+  }
+
+  mostrarModalDetalle = false;
+  sesionSeleccionada: number | null = null;
+
+  abrirDetalleSesion(idSesion: number): void {
+    this.sesionSeleccionada = idSesion;
+    this.mostrarModalDetalle = true;
+  }
+
+  cerrarModalDetalle(): void {
+    this.mostrarModalDetalle = false;
+    this.sesionSeleccionada = null;
   }
 
 }
