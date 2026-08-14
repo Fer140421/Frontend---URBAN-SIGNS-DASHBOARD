@@ -52,7 +52,11 @@
     </div>
 </div>
 
-<div class="bg-white rounded-lg shadow-sm overflow-hidden">
+<div class="flex justify-end bg-white px-4 py-3">
+    <app-view-toggle [mode]="viewMode" (modeChange)="viewMode = $event"></app-view-toggle>
+</div>
+<app-loading *ngIf="isLoading" variant="table" [columns]="5" label="Cargando proveedores"></app-loading>
+<div *ngIf="!isLoading" class="view-surface bg-white rounded-lg shadow-sm overflow-hidden" [class.cards-view]="viewMode === 'cards'">
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
@@ -80,8 +84,8 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 <!-- Supplier 1 -->
                 <tr class="hover:bg-gray-50" *ngFor="let supplier of filteredSuppliers">
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{supplier.ci}}</td>
-                    <td class="px-6 py-4 whitespace-nowrap">
+                    <td data-label="CI" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{supplier.ci}}</td>
+                    <td data-label="Proveedor" class="px-6 py-4 whitespace-nowrap">
                         <div class="flex items-center">
                             <div class="flex-shrink-0 h-10 w-10">
                                 <div class="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
@@ -95,17 +99,17 @@
                         </div>
                     </td>
 
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td data-label="Contacto" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <div class="text-gray-500">{{supplier.phone}}</div>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{supplier.address}}</td>
-                    <td class="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Ubicación" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{supplier.address}}</td>
+                    <td data-label="Estado" class="px-6 py-4 whitespace-nowrap">
                         <span [ngClass]="supplier.status ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
                             class="px-2 py-1 text-xs font-medium rounded-full">
                             {{ supplier.status ? 'Activo' : 'Eliminado' }}
                         </span>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
+                    <td data-label="Acciones" class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
                         <button title="Editar" (click)="openEditModal(supplier)"
                             class="text-blue-500 hover:text-blue-700 text-2xl">
                             <i class="ph ph-pencil-simple"></i>

@@ -5,15 +5,18 @@ import { SupplierService } from '../../../../../core/services/supplier/supplier.
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-list-suppliers',
   standalone: true,
-  imports: [RouterModule, CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [RouterModule, CommonModule, FormsModule, ReactiveFormsModule, LoadingComponent, ViewToggleComponent],
   templateUrl: './list-suppliers.component.html',
   styleUrl: './list-suppliers.component.css'
 })
 export class ListSuppliersComponent {
+  viewMode: 'list' | 'cards' = 'list';
 
   notificationService = inject(NotificationService)
   suppliers: any[] = [];
@@ -31,6 +34,7 @@ export class ListSuppliersComponent {
   confirmMessage = '';
   confirmAction: (() => void) | null = null;
   confirmTitle: string = '';
+  isLoading = true;
 
   constructor(private supplierService: SupplierService) { }
 
@@ -40,6 +44,7 @@ export class ListSuppliersComponent {
 
   loadSuppliers(page: number) {
     if (page < 0 || (this.totalPages && page >= this.totalPages)) return;
+    this.isLoading = true;
     const search = this.searchTerm.trim();
     const searchParam = search.length > 0 ? search : undefined;
     let statusParam: boolean | undefined;
@@ -57,6 +62,10 @@ export class ListSuppliersComponent {
       this.totalPages = response.totalPages;
       this.totalItems = response.totalElements;
       this.currentPage = page;
+      this.isLoading = false;
+    }, (error) => {
+      console.error('Error al cargar proveedores:', error);
+      this.isLoading = false;
     });
   }
 

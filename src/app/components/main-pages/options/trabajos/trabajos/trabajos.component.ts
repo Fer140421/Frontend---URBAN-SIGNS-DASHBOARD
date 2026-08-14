@@ -5,20 +5,24 @@ import { NotificationService } from '../../../../../core/services/notification/n
 import { Category } from '../../../../../core/models/category/category.model';
 import { CategoryService } from '../../../../../core/services/category/category.service';
 import { Trabajo, TrabajosService } from '../../../../../core/services/trabajos/trabajos.service';
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-trabajos',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, LoadingComponent, ViewToggleComponent],
   templateUrl: './trabajos.component.html',
   styleUrl: './trabajos.component.css'
 })
 export class TrabajosComponent {
+  viewMode: 'list' | 'cards' = 'cards';
   notificationService = inject(NotificationService);
   trabajoService = inject(TrabajosService);
   fb = inject(FormBuilder);
 
   trabajos: Trabajo[] = [];
+  isLoading = true;
   selectedTrabajoId: number | null = null;
 
   isModalOpen = false;
@@ -55,11 +59,13 @@ export class TrabajosComponent {
 
   // ✅ Cargar trabajos con paginación
   loadTrabajos(page: number = this.currentPage - 1): void {
+    this.isLoading = true;
     this.trabajoService.listar(page, this.pageSize, this.searchTerm, this.filterEstado)
       .subscribe(data => {
         this.trabajos = data.content;
         this.totalItems = data.totalElements;
         this.totalPages = data.totalPages;
+        this.isLoading = false;
       });
   }
 

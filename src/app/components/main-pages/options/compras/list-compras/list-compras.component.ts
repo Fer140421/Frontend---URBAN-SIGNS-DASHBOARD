@@ -7,16 +7,20 @@ import { NotificationService } from '../../../../../core/services/notification/n
 import { SupplierService } from '../../../../../core/services/supplier/supplier.service';
 import { MaterialProduccionService } from '../../../../../core/services/material-produccion/material-produccion.service';
 import { UnidadMedidaService } from '../../../../../core/services/unidadMedida/unidad-medida.service';
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-list-compras',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, FormsModule, LoadingComponent, ViewToggleComponent],
   templateUrl: './list-compras.component.html',
   styleUrl: './list-compras.component.css'
 })
 export class ListComprasComponent implements OnInit {
+  viewMode: 'list' | 'cards' = 'list';
   compras: any[] = [];
+  isLoading = true;
   comprasService = inject(CompraService)
   notificacion = inject(NotificationService);
   materialService = inject(MaterialProduccionService);
@@ -65,6 +69,7 @@ export class ListComprasComponent implements OnInit {
   }
 
   cargarCompras() {
+    this.isLoading = true;
     this.comprasService.listarCompras(
       this.estadoSeleccionado,
       this.idCompra,
@@ -77,9 +82,11 @@ export class ListComprasComponent implements OnInit {
         console.log(this.compras)
         this.totalItems = data.totalElements;
         this.totalPages = data.totalPages;
+        this.isLoading = false;
       },
       error: (err) => {
         console.error('Error al cargar compras', err);
+        this.isLoading = false;
       }
     });
   }

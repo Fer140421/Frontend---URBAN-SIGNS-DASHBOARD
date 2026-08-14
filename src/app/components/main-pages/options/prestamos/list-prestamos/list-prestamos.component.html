@@ -54,10 +54,14 @@
                 Préstamos completados
             </button>
         </div>
+        <div class="flex justify-end">
+            <app-view-toggle [mode]="viewMode" (modeChange)="viewMode = $event"></app-view-toggle>
+        </div>
     </section>
     <div class="p-6">
-        <div class="bg-white rounded-lg shadow-sm overflow-hidden">
-            <table class="min-w-full divide-y divide-gray-200">
+        <div class="view-surface bg-white rounded-lg shadow-sm overflow-hidden" [class.cards-view]="viewMode === 'cards'">
+            <app-loading *ngIf="isLoading" variant="table" [columns]="5" label="Cargando préstamos"></app-loading>
+            <table *ngIf="!isLoading" class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
                         <th scope="col"
@@ -86,22 +90,22 @@
                         </td>
                     </tr>
                     <tr class="hover:bg-gray-50" *ngFor="let prestamo of prestamos">
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        <td data-label="Código préstamo" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             Prest-{{prestamo.idPrestamo}}</td>
-                        <td class="px-6 py-4 whitespace-nowrap">
+                        <td data-label="Trabajador" class="px-6 py-4 whitespace-nowrap">
                             {{prestamo.nombreEmpleado}}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td data-label="Fecha" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {{ prestamo.fechaPrestamo | date:'dd/MM/yyyy HH:mm' }}
                         </td>
 
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" [ngClass]="{
+                        <td data-label="Estado" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" [ngClass]="{
       'bg-yellow-100': prestamo.estado === 'Prestado',
       'bg-green-100': prestamo.estado === 'Entregado'
     }">
                             <strong>{{ prestamo.estado }}</strong>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
+                        <td data-label="Acciones" class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
                             <!-- Editar -->
                             <button title="Editar" *ngIf="prestamo.estado==='Prestado'"
                                 (click)="openEditModal(prestamo)" class="text-blue-500 hover:text-blue-700 text-2xl">

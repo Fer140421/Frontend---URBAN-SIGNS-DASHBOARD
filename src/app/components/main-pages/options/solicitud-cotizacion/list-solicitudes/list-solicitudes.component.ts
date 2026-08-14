@@ -7,6 +7,8 @@ import { SolicitudService } from '../../../../../core/services/solicitud/solicit
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
 import { ModificarSolicitudComponent } from '../modificar-solicitud/modificar-solicitud.component';
 import { VisualizarComponent } from "../visualizar/visualizar.component";
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 (pdfMake as any).vfs = (pdfFonts as any).vfs;
@@ -14,11 +16,12 @@ import pdfFonts from 'pdfmake/build/vfs_fonts';
 @Component({
   selector: 'app-list-cotizacion',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RouterModule, ModificarSolicitudComponent, VisualizarComponent],
+  imports: [CommonModule, FormsModule, RouterModule, ModificarSolicitudComponent, VisualizarComponent, LoadingComponent, ViewToggleComponent],
   templateUrl: './list-solicitudes.component.html',
   styleUrl: './list-solicitudes.component.css'
 })
 export class ListSolicitudesComponent implements OnInit {
+  viewMode: 'list' | 'cards' = 'list';
   solicitudesService = inject(SolicitudService);
   notificacionService = inject(NotificationService);
   cotService = inject(CotizacionService);

@@ -4,15 +4,18 @@ import { SessionService } from '../../../../../core/services/session/session.ser
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DetalleAccesoComponent } from "../detalle-acceso/detalle-acceso.component";
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-accesos',
   standalone: true,
-  imports: [CommonModule, FormsModule, DetalleAccesoComponent],
+  imports: [CommonModule, FormsModule, DetalleAccesoComponent, LoadingComponent, ViewToggleComponent],
   templateUrl: './accesos.component.html',
   styleUrl: './accesos.component.css'
 })
 export class AccesosComponent implements OnInit {
+  viewMode: 'list' | 'cards' = 'list';
   private sessionService = inject(SessionService);
 
   sesiones: any[] = [];
@@ -21,6 +24,7 @@ export class AccesosComponent implements OnInit {
   tamanioPagina = 10;
   filtroEstado = 'ACTIVO';
   filtroFecha = '';
+  isLoading = true;
   Math = Math;
 
   ngOnInit(): void {
@@ -28,6 +32,7 @@ export class AccesosComponent implements OnInit {
   }
 
   cargarSesiones(page: number = 0): void {
+    this.isLoading = true;
     this.paginaActual = page;
     this.sessionService
       .listarSesiones(page, this.tamanioPagina, this.filtroEstado, this.filtroFecha)
@@ -37,9 +42,11 @@ export class AccesosComponent implements OnInit {
           console.log('Sesiones cargadas:', this.sesiones);
           this.totalElementos = data.totalElements;
           this.paginaActual = data.number;
+          this.isLoading = false;
         },
         error: (err) => {
           console.error('Error al cargar sesiones', err);
+          this.isLoading = false;
         }
       });
   }

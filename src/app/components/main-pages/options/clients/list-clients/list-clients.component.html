@@ -4,6 +4,9 @@
     </div>
 </header>
 <div class="bg-white p-4 border-b border-gray-200">
+    <div class="mb-3 flex justify-end">
+        <app-view-toggle [mode]="viewMode" (modeChange)="viewMode = $event"></app-view-toggle>
+    </div>
     <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
         <!-- Campo de búsqueda -->
         <div class="relative flex-1 lg:flex-[2]">
@@ -62,7 +65,8 @@
 </div>
 
 <!-- Tabla responsiva -->
-<div class="bg-white rounded-lg shadow-sm overflow-hidden">
+<app-loading *ngIf="isListLoading" variant="table" [columns]="6" label="Cargando clientes"></app-loading>
+<div *ngIf="!isListLoading" class="view-surface bg-white rounded-lg shadow-sm overflow-hidden" [class.cards-view]="viewMode === 'cards'">
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
@@ -88,19 +92,19 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 <tr class="hover:bg-gray-50" *ngFor="let cliente of listClientes">
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td data-label="ID" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                         {{ cliente.idCliente }}
                     </td>
 
                     <!-- Nombre: persona o empresa -->
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td data-label="Nombre" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {{ cliente.tipoClientePersonaEmpresa === 'Persona'
                         ? (cliente.persona?.name_people + ' ' + cliente.persona?.ap + ' ' + (cliente.persona?.am || ''))
                         : cliente.empresa?.razonSocial }}
                     </td>
 
                     <!-- Tipo de Cliente (Persona/Empresa) -->
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td data-label="Tipo de cliente" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" [ngClass]="cliente.tipoClientePersonaEmpresa === 'Persona' 
                                 ? 'bg-blue-100 text-blue-800' 
                                 : 'bg-purple-100 text-purple-800'">
@@ -111,7 +115,7 @@
                     </td>
 
                     <!-- Categoría (Normal/Destacado) - NUEVO -->
-                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                    <td data-label="Categoría" class="px-6 py-4 whitespace-nowrap text-sm">
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" [ngClass]="cliente.tipoCliente === 'destacado' 
                                 ? 'bg-yellow-100 text-yellow-800' 
                                 : 'bg-gray-100 text-gray-800'">
@@ -121,14 +125,14 @@
                         </span>
                     </td>
 
-                    <td class="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Estado" class="px-6 py-4 whitespace-nowrap">
                         <span [class]="cliente.estado ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
                             class="px-2 py-1 text-xs font-medium rounded-full">
                             {{ cliente.estado ? 'Activo' : 'Inactivo' }}
                         </span>
                     </td>
 
-                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <td data-label="Acciones" class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <div class="flex justify-end gap-2">
                             <!-- Botón Editar -->
                             <button title="Editar" (click)="openEditModal(cliente)"

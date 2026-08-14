@@ -5,15 +5,18 @@ import { NotificationService } from '../../../../../core/services/notification/n
 import { Category } from '../../../../../core/models/category/category.model';
 import { CategoryService } from '../../../../../core/services/category/category.service';
 import { UnidadMedidaService } from '../../../../../core/services/unidadMedida/unidad-medida.service';
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-unidades',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, LoadingComponent, ViewToggleComponent],
   templateUrl: './unidades.component.html',
   styleUrl: './unidades.component.css'
 })
 export class UnidadesComponent {
+  viewMode: 'list' | 'cards' = 'list';
   notificationService = inject(NotificationService);
   unidadMedida = inject(UnidadMedidaService);
   fb = inject(FormBuilder);
@@ -21,6 +24,7 @@ export class UnidadesComponent {
   nombreYaExiste: boolean = false;
   Math = Math;
   unidades: any[] = [];
+  isLoading = true;
   filteredCategories: Category[] = [];
 
   isModalOpen = false;
@@ -67,6 +71,7 @@ export class UnidadesComponent {
   }
 
   loadUnidades(): void {
+    this.isLoading = true;
     this.unidadMedida.listar(
       this.currentPage - 1,
       this.pageSize,
@@ -76,6 +81,7 @@ export class UnidadesComponent {
       this.unidades = data.content;
       this.totalItems = data.totalElements;
       this.totalPages = data.totalPages;
+      this.isLoading = false;
     });
   }
 

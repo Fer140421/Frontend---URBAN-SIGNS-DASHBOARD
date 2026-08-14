@@ -43,7 +43,11 @@
 </div>
 
 <!-- Tabla responsiva -->
-<div class="bg-white rounded-lg shadow-sm overflow-hidden">
+<div class="flex justify-end bg-white px-4 py-3">
+    <app-view-toggle [mode]="viewMode" (modeChange)="viewMode = $event"></app-view-toggle>
+</div>
+<app-loading *ngIf="isLoading" variant="table" [columns]="5" label="Cargando unidades"></app-loading>
+<div *ngIf="!isLoading" class="view-surface bg-white rounded-lg shadow-sm overflow-hidden" [class.cards-view]="viewMode === 'cards'">
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
@@ -72,17 +76,17 @@
                     </td>
                 </tr>
                 <tr class="hover:bg-gray-50" *ngFor="let unidad of unidades">
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{unidad.idUnidad}}
+                    <td data-label="ID" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{unidad.idUnidad}}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{unidad.nombre}}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{unidad.abreviatura}}</td>
-                    <td class="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Nombre unidad" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{unidad.nombre}}</td>
+                    <td data-label="Abreviatura" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{unidad.abreviatura}}</td>
+                    <td data-label="Estado" class="px-6 py-4 whitespace-nowrap">
                         <span [class]="unidad.estado ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
                             class="px-2 py-1 text-xs font-medium rounded-full">
                             {{unidad.estado ? 'Activo' : 'Eliminado'}}
                         </span>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
+                    <td data-label="Acciones" class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
                         <!-- Editar -->
                         <button title="Editar" (click)="openEditModal(unidad)" *ngIf="unidad.estado"
                             class="text-blue-500 hover:text-blue-700 text-2xl">

@@ -5,6 +5,9 @@
 </header>
 <!-- Filters -->
 <div class="bg-white p-4 border-b border-gray-200">
+    <div class="mb-3 flex justify-end">
+        <app-view-toggle [mode]="viewMode" (modeChange)="viewMode = $event"></app-view-toggle>
+    </div>
     <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
         <div class="relative flex-1 lg:flex-[2]">
             <input type="text"
@@ -38,7 +41,8 @@
     </div>
 </div>
 
-<div class="bg-white rounded-lg shadow-sm overflow-hidden">
+<app-loading *ngIf="isLoading" variant="table" [columns]="6" label="Cargando herramientas"></app-loading>
+<div *ngIf="!isLoading" class="view-surface bg-white rounded-lg shadow-sm overflow-hidden" [class.cards-view]="viewMode === 'cards'">
     <table class="min-w-full divide-y divide-gray-200">
         <thead class="bg-gray-50">
             <tr>
@@ -54,8 +58,8 @@
         </thead>
         <tbody class="bg-white divide-y divide-gray-200">
             <tr class="hover:bg-gray-50" *ngFor="let herramienta of listMaterials">
-                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{herramienta.codigo}}</td>
-                <td class="px-6 py-4 whitespace-nowrap">
+                <td data-label="Código" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{herramienta.codigo}}</td>
+                <td data-label="Herramienta" class="px-6 py-4 whitespace-nowrap">
                     <div class="flex items-center">
                         <div class="flex-shrink-0 h-10 w-10">
                             <img [src]="herramienta.foto" alt="Foto herramienta"
@@ -72,7 +76,7 @@
                         </div>
                     </div>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap">
+                <td data-label="Estado" class="px-6 py-4 whitespace-nowrap">
                     <span [ngClass]="{
         'bg-green-100 text-green-800': herramienta.estadoActual === 'DISPONIBLE',
         'bg-yellow-100 text-yellow-800': herramienta.estadoActual === 'EN_USO',
@@ -82,7 +86,7 @@
                         {{herramienta.estadoActual}}
                     </span>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-2">
+                <td data-label="Acciones" class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-2">
 
                     <button
                         *ngIf="herramienta.estadoActual === 'EN_MANTENIMIENTO' || herramienta.estadoActual === 'DADO_DE_BAJA'"

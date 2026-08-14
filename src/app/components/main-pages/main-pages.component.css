@@ -8,8 +8,63 @@
 }
 
 :host {
-      display: contents;
-    }
+  display: contents;
+}
+
+/* En móvil el menú lateral debe cubrir al header cuando se abre. */
+@media (max-width: 767px) {
+  #sidebar {
+    z-index: 60;
+  }
+}
+
+@media (min-width: 768px) {
+  #sidebar.sidebar-collapsed {
+    width: 5rem;
+  }
+
+  #sidebar.sidebar-collapsed .sidebar-brand-text,
+  #sidebar.sidebar-collapsed nav > div > button,
+  #sidebar.sidebar-collapsed nav > a {
+    font-size: 0;
+  }
+
+  #sidebar.sidebar-collapsed .sidebar-brand-text {
+    display: none;
+  }
+
+  #sidebar.sidebar-collapsed .sidebar-link,
+  #sidebar.sidebar-collapsed nav > div > button {
+    justify-content: center;
+  }
+
+  #sidebar.sidebar-collapsed nav > div > button > span,
+  #sidebar.sidebar-collapsed nav > div > button > i.ph-caret-down {
+    font-size: 0;
+  }
+
+  #sidebar.sidebar-collapsed nav > div > button > span > i,
+  #sidebar.sidebar-collapsed nav > a > i {
+    font-size: 1.25rem;
+  }
+
+  #sidebar.sidebar-collapsed nav > div > div {
+    display: none;
+  }
+
+  #sidebar.sidebar-collapsed .sidebar-brand-text + * {
+    display: none;
+  }
+
+  #sidebar.sidebar-collapsed .flex.items-center.gap-2 {
+    justify-content: center;
+  }
+
+  #sidebar.sidebar-collapsed img {
+    width: 3rem;
+    height: 3rem;
+  }
+}
 
     /* Animación de aparición del menú */
     @keyframes menu-open {

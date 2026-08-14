@@ -6,6 +6,8 @@ import { FormsModule } from '@angular/forms';
 import { PedidoResumen, PlanificacionSemanal, PlanificacionService, TrabajoDisponible, TrabajoProgramado } from '../../../../../core/services/planificacion/planificacion.service';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
 import { PedidosService } from '../../../../../core/services/pedidos/pedidos.service';
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 // Interfaces
 interface Trabajo {
   id: number;
@@ -43,11 +45,12 @@ interface ColumnaKanban {
 @Component({
   selector: 'app-seguimiento',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, LoadingComponent, ViewToggleComponent],
   templateUrl: './seguimiento.component.html',
   styleUrl: './seguimiento.component.css'
 })
 export class SeguimientoComponent {
+  viewMode: 'list' | 'cards' = 'list';
   private planificacionService = inject(PlanificacionService);
   private pedidosService = inject(PedidosService);
   private notificationService = inject(NotificationService);

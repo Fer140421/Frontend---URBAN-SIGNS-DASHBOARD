@@ -3,6 +3,9 @@
         <div class="flex justify-between items-center">
             <h1 class="text-2xl font-bold text-gray-800">Lista de solicitudes de cotización</h1>
         </div>
+        <div class="flex justify-end">
+            <app-view-toggle [mode]="viewMode" (modeChange)="viewMode = $event"></app-view-toggle>
+        </div>
     </section>
     <div class="bg-white p-4 border-b border-gray-200">
         <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
@@ -54,7 +57,8 @@
         </div>
     </section>
     <div class="p-6">
-        <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+        <app-loading *ngIf="cargando" variant="table" [columns]="5" label="Cargando solicitudes"></app-loading>
+        <div *ngIf="!cargando" class="view-surface bg-white rounded-lg shadow-sm overflow-hidden" [class.cards-view]="viewMode === 'cards'">
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
@@ -85,12 +89,12 @@
                         <tr class="hover:bg-gray-50" *ngFor="let data of Listsolicitudes">
 
                             <!-- Código de cotización -->
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            <td data-label="Código solicitud" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                                 {{ data.codSolicitud }}
                             </td>
 
                             <!-- Cliente -->
-                            <td class="px-6 py-4 whitespace-nowrap">
+                            <td data-label="Cliente" class="px-6 py-4 whitespace-nowrap">
                                 <ng-container
                                     *ngIf="data.cliente.tipoClientePersonaEmpresa === 'Empresa'; else persona">
                                     <div class="font-semibold">{{ data.cliente.empresa?.razonSocial || '—' }}</div>
@@ -109,11 +113,11 @@
                             </td>
 
                             <!-- Fecha de solicitud -->
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td data-label="Fecha de solicitud" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                 {{ data.fechaSolicitud | date:'dd/MM/yyyy' }}
                             </td>
                             <!-- Estado -->
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium" [ngClass]="{
+                            <td data-label="Estado" class="px-6 py-4 whitespace-nowrap text-sm font-medium" [ngClass]="{
         'bg-green-100 text-green-800': data.estado === 'COTIZADA',
         'bg-red-100 text-red-800': data.estado === 'CANCELADA',
         'bg-yellow-100 text-yellow-800': data.estado === 'PENDIENTE'
@@ -122,7 +126,7 @@
                             </td>
 
                             <!-- Acciones -->
-                            <td
+                            <td data-label="Acciones"
                                 class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
                                 <button title="Editar" class="text-blue-500 hover:text-blue-700 text-2xl"
                                     (click)="abrirModal(data)" *ngIf="data.estado !== 'CANCELADA'">
@@ -212,7 +216,7 @@
                         </nav>
                     </div>
                     <ng-template #loading>
-                        <div class="text-center py-4 text-gray-500">Cargando solicitudes...</div>
+                        <app-loading variant="table" [columns]="5" label="Cargando solicitudes"></app-loading>
                     </ng-template>
                 </div>
             </div>

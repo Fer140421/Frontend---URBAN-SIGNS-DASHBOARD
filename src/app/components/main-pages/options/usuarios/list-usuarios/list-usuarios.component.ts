@@ -5,16 +5,19 @@ import { EmployeeService } from '../../../../../core/services/employee/employee.
 import { UsuarioEmpleadoDTO } from '../../../../../core/models/employee/usuarioEmpleado.model';
 import { UsersService } from '../../../../../core/services/users/users.service';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 
 @Component({
   selector: 'app-list-usuarios',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, LoadingComponent, ViewToggleComponent],
   templateUrl: './list-usuarios.component.html',
   styleUrl: './list-usuarios.component.css'
 })
 export class ListUsuariosComponent implements OnDestroy {
+  viewMode: 'list' | 'cards' = 'list';
   empleadoService = inject(EmployeeService);
   userService = inject(UsersService);
   notificationService = inject(NotificationService);
@@ -61,6 +64,7 @@ export class ListUsuariosComponent implements OnDestroy {
   totalPages = 0;
   totalItems = 0;
   filterStatus: boolean = true;
+  isLoading = true;
 
   constructor(private fb: FormBuilder) {
     this.generatePassword();
@@ -82,6 +86,7 @@ export class ListUsuariosComponent implements OnDestroy {
   }
 
   loadUsers(page: number = 0) {
+    this.isLoading = true;
     this.empleadoService.getEmployeeList(page, this.pageSize, this.searchTerm, this.statusFilter).subscribe({
       next: (data) => {
         this.listUsers = data.content;
@@ -89,10 +94,12 @@ export class ListUsuariosComponent implements OnDestroy {
         this.totalPages = data.totalPages;
         this.totalItems = data.totalElements;
         this.currentPage = page;
+        this.isLoading = false;
       },
       error: (error) => {
         console.error('Error al cargar usuarios:', error);
         this.notificationService.show('Error al cargar usuarios', 'error');
+        this.isLoading = false;
       }
     });
   }

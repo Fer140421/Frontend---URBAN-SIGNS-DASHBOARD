@@ -7,15 +7,18 @@ import { Employee } from '../../../../../core/models/employee/employee.model';
 import { EmployeeService } from '../../../../../core/services/employee/employee.service';
 import { UsuariosRolesService } from '../../../../../core/services/usuarios-roles/usuarios-roles.service';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-roles',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, LoadingComponent, ViewToggleComponent],
   templateUrl: './roles.component.html',
   styleUrl: './roles.component.css'
 })
 export class RolesComponent implements OnInit {
+  viewMode: 'list' | 'cards' = 'list';
   employeeService = inject(EmployeeService);
   roleService = inject(RoleService);
   usuarioRoles = inject(UsuariosRolesService);
@@ -36,6 +39,7 @@ export class RolesComponent implements OnInit {
   totalPages = 0;
   totalItems = 0;
   filterStatus: boolean = true;
+  isLoading = true;
 
   ngOnInit(): void {
     this.loadRoles();
@@ -55,6 +59,7 @@ export class RolesComponent implements OnInit {
   }
 
   loadEmployees(page: number) {
+    this.isLoading = true;
     this.employeeService.listEmployees(
       this.filterStatus,
       page,
@@ -75,10 +80,12 @@ export class RolesComponent implements OnInit {
         this.totalPages = response.totalPages;
         this.totalItems = response.totalElements;
         this.currentPage = page;
+        this.isLoading = false;
       },
       error: err => {
         console.error('Error al listar empleados:', err);
         this.notificacion.error('Error al cargar empleados');
+        this.isLoading = false;
       }
     });
   }

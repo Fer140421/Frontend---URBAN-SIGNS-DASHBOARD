@@ -10,15 +10,18 @@ import { DetallesCotizacionComponent } from "../../cotizaciones/detalles-cotizac
 import { VerDetallesComponent } from "../../pedidos/ver-detalles/ver-detalles.component";
 import { DetallesPedidoComponent } from "./detalles-pedido/detalles-pedido.component";
 import { ModificarOrdenImpresionComponent } from "./modificar-orden-impresion/modificar-orden-impresion.component";
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-emision-orden-impresion',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, DetallesPedidoComponent, ModificarOrdenImpresionComponent],
+  imports: [CommonModule, FormsModule, RouterModule, DetallesPedidoComponent, ModificarOrdenImpresionComponent, LoadingComponent, ViewToggleComponent],
   templateUrl: './emision-orden-impresion.component.html',
   styleUrl: './emision-orden-impresion.component.css'
 })
 export class EmisionOrdenImpresionComponent {
+  viewMode: 'list' | 'cards' = 'list';
   notificationService = inject(NotificationService)
   private pedidoService = inject(PedidosService);
   private ordenImpresion = inject(OrdenImpresionService);
@@ -30,7 +33,7 @@ export class EmisionOrdenImpresionComponent {
   listPedidos: any[] = [];
   ListOrdenImpresion: any[] = [];
   Math = Math;
-  cargando = false;
+  cargando = true;
   mostrarModalModificacion = false;
   mostrarModalVisualizacion = false;
   searchTerm = '';
@@ -61,6 +64,7 @@ export class EmisionOrdenImpresionComponent {
   }
 
   loadPedidos(page: number = 1) {
+    this.cargando = true;
     this.pedidoService.listarPedidos(
       page - 1,
       this.pageSize,
@@ -73,6 +77,7 @@ export class EmisionOrdenImpresionComponent {
         console.log('Pedidos:', this.listPedidos);
         this.totalItems = data.totalElements;
         this.totalPages = data.totalPages;
+        this.cargando = false;
         this.currentPage = data.number + 1;
       },
       error: (error) => {
@@ -83,12 +88,14 @@ export class EmisionOrdenImpresionComponent {
   }
 
   loadOrdenImpresion(page: number = 1) {
+    this.cargando = true;
     this.ordenImpresion.getOrdenesPaginadas(page - 1, this.pageSize).subscribe({
       next: (data) => {
         this.ListOrdenImpresion = data.content;
         console.log('Órdenes:', this.ListOrdenImpresion);
         this.totalItems = data.totalElements;
         this.totalPages = data.totalPages;
+        this.cargando = false;
         this.currentPage = data.number + 1;
       },
       error: (error) => {

@@ -1,5 +1,8 @@
 <div class="flex-1 overflow-auto">
     <section class="bg-white border-b border-gray-200 p-6">
+        <div class="mb-3 flex justify-end">
+            <app-view-toggle [mode]="viewMode" (modeChange)="viewMode = $event"></app-view-toggle>
+        </div>
         <div class="flex justify-between items-center">
             <h1 class="text-2xl font-bold text-gray-800">Lista de Cotizaciones</h1>
         </div>
@@ -41,7 +44,8 @@
         </div>
     </section>
     <div class="p-6">
-        <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+        <app-loading *ngIf="cargando" variant="table" [columns]="6" label="Cargando cotizaciones"></app-loading>
+        <div *ngIf="!cargando" class="view-surface bg-white rounded-lg shadow-sm overflow-hidden" [class.cards-view]="viewMode === 'cards'">
             <div class="bg-white rounded-lg shadow-sm overflow-hidden">
                 <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
@@ -77,27 +81,27 @@
                         <tr class="hover:bg-gray-50" *ngFor="let data of ListCotizaciones">
 
                             <!-- Código Cotización -->
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            <td data-label="Código cotización" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                                 {{ data.codCotizacion }}
                             </td>
 
                             <!-- Fecha Emisión -->
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td data-label="Fecha de emisión" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                 {{ data.fechaEmision | date:'dd/MM/yyyy' }}
                             </td>
 
                             <!-- Fecha Caducado -->
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td data-label="Fecha de caducidad" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                 {{ data.fechaCaducado | date:'dd/MM/yyyy' }}
                             </td>
 
                             <!-- Costo Total -->
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td data-label="Costo total" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                 {{ data.costoTotal | currency:'BOB':'symbol':'1.2-2' }}
                             </td>
 
                             <!-- Estado -->
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium" [ngClass]="{
+                            <td data-label="Estado" class="px-6 py-4 whitespace-nowrap text-sm font-medium" [ngClass]="{
             'bg-green-100 text-green-800': data.estado === 'COTIZADA',
             'bg-red-100 text-red-800': data.estado === 'CADUCADA',
             'bg-yellow-100 text-yellow-800': data.estado === 'PENDIENTE'
@@ -105,7 +109,7 @@
                                 <strong>{{ data.estado }}</strong>
                             </td>
                             <!-- Acciones -->
-                            <td
+                            <td data-label="Acciones"
                                 class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
                                 <button title="Ver Detalles" (click)="visualizarModal(data)"
                                     class="text-gray-500 hover:text-gray-700 text-2xl">
@@ -181,7 +185,7 @@
                         </nav>
                     </div>
                     <ng-template #loading>
-                        <div class="text-center py-4 text-gray-500">Cargando solicitudes...</div>
+                        <app-loading variant="table" [columns]="6" label="Cargando cotizaciones"></app-loading>
                     </ng-template>
                 </div>
             </div>

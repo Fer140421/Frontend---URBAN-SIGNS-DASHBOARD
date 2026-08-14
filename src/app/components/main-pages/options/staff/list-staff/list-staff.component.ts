@@ -5,15 +5,18 @@ import { CommonModule } from '@angular/common';
 import { Employee } from '../../../../../core/models/employee/employee.model';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-list-staff',
   standalone: true,
-  imports: [RouterModule, CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [RouterModule, CommonModule, ReactiveFormsModule, FormsModule, LoadingComponent, ViewToggleComponent],
   templateUrl: './list-staff.component.html',
   styleUrl: './list-staff.component.css'
 })
 export class ListStaffComponent implements OnInit {
+  viewMode: 'list' | 'cards' = 'cards';
   employeeService = inject(EmployeeService);
   notificationService = inject(NotificationService)
   listEmployee: Employee[] = [];
@@ -37,12 +40,14 @@ export class ListStaffComponent implements OnInit {
   confirmMessage = '';
   confirmAction: (() => void) | null = null;
   confirmTitle: string = '';
+  isLoading = true;
 
   ngOnInit(): void {
     this.loadEmployees(this.currentPage);
   }
 
   loadEmployees(page: number) {
+    this.isLoading = true;
     this.employeeService.listEmployees(this.filterStatus, page, this.pageSize, this.searchTerm || undefined).subscribe({
       next: response => {
         this.listEmployee = response.content;
@@ -51,9 +56,11 @@ export class ListStaffComponent implements OnInit {
         this.totalPages = response.totalPages;
         this.totalItems = response.totalElements;
         this.currentPage = page;
+        this.isLoading = false;
       },
       error: err => {
         console.error('Error al listar empleados:', err);
+        this.isLoading = false;
       }
     });
   }

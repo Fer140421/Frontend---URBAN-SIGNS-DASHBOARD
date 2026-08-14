@@ -133,12 +133,12 @@
         </div>
 
         <!-- Tabla de Trabajos -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <app-loading *ngIf="cargando" variant="table" [columns]="8" label="Cargando trabajos"></app-loading>
+        <div *ngIf="!cargando" class="view-surface bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden" [class.cards-view]="viewMode === 'cards'">
             <!-- Header de la Tabla -->
-            <div class="bg-gray-50 px-6 py-4 border-b border-gray-200">
-                <h2 class="text-lg font-semibold text-gray-900">
-                    Lista de Trabajos ({{trabajosFiltrados.length}} resultados)
-                </h2>
+            <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <h2 class="text-lg font-semibold text-gray-900">Lista de Trabajos ({{trabajosFiltrados.length}} resultados)</h2>
+                <app-view-toggle [mode]="viewMode" (modeChange)="viewMode = $event"></app-view-toggle>
             </div>
 
             <!-- Tabla -->
@@ -160,19 +160,19 @@
                     <tbody class="bg-white divide-y divide-gray-200">
                         <tr *ngFor="let trabajo of trabajosPaginados" class="hover:bg-gray-50">
                             <!-- Cliente -->
-                            <td class="px-6 py-4 whitespace-nowrap">
+                            <td data-label="Cliente" class="px-6 py-4 whitespace-nowrap">
                                 <div class="text-sm font-medium text-gray-900">{{trabajo.cliente || 'Sin cliente'}}
                                 </div>
                                 <div class="text-xs text-gray-500">Cotizador: {{trabajo.cotizador}}</div>
                             </td>
 
                             <!-- Descripción -->
-                            <td class="px-6 py-4">
+                            <td data-label="Descripción" class="px-6 py-4">
                                 <div class="text-sm text-gray-900 max-w-xs">{{trabajo.descripcionTrabajo}}</div>
                             </td>
 
                             <!-- Área -->
-                            <td class="px-6 py-4 whitespace-nowrap">
+                            <td data-label="Área" class="px-6 py-4 whitespace-nowrap">
                                 <span
                                     class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                                     {{trabajo.areaTrabajo}}
@@ -180,12 +180,12 @@
                             </td>
 
                             <!-- Dirección -->
-                            <td class="px-6 py-4">
+                            <td data-label="Dirección" class="px-6 py-4">
                                 <div class="text-sm text-gray-700 max-w-xs truncate">{{trabajo.direccion || '-'}}</div>
                             </td>
 
                             <!-- Trabajador -->
-                            <td class="px-6 py-4 whitespace-nowrap">
+                            <td data-label="Trabajador" class="px-6 py-4 whitespace-nowrap">
                                 <div class="flex items-center">
                                     <div
                                         class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-700 mr-2">
@@ -196,7 +196,7 @@
                             </td>
 
                             <!-- Fecha Programada -->
-                            <td class="px-6 py-4 whitespace-nowrap">
+                            <td data-label="Fecha programada" class="px-6 py-4 whitespace-nowrap">
                                 <div class="text-sm font-medium"
                                     [ngClass]="getClaseFechaEntrega(trabajo.fechaProgramada)">
                                     {{trabajo.fechaProgramada | date:'dd/MM/yyyy'}}
@@ -208,14 +208,14 @@
                             </td>
 
                             <!-- Estado -->
-                            <td class="px-6 py-4 whitespace-nowrap">
+                            <td data-label="Estado" class="px-6 py-4 whitespace-nowrap">
                                 <span [ngClass]="getClaseEstado(trabajo.estado)">
                                     {{trabajo.estado}}
                                 </span>
                             </td>
 
                             <!-- Acciones -->
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <td data-label="Acciones" class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                 <div class="flex items-center gap-2">
                                     <button (click)="marcarCompletado(trabajo)" *ngIf="trabajo.estado !== 'COMPLETADO'"
                                         class="text-green-600 hover:text-green-900 p-1 rounded hover:bg-green-50"

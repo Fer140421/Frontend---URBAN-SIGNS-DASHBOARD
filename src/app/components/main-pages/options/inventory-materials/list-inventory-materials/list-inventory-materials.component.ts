@@ -8,15 +8,18 @@ import { CategorySimpleDTO } from '../../../../../core/models/category/CategoryS
 import { MaterialTrabajoRegistroDTO } from '../../../../../core/models/materialTrabajo/MaterialTrabajoRegistroDTO.model';
 import imageCompression from 'browser-image-compression';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-list-inventory-materials',
   standalone: true,
-  imports: [RouterModule, CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [RouterModule, CommonModule, ReactiveFormsModule, FormsModule, LoadingComponent, ViewToggleComponent],
   templateUrl: './list-inventory-materials.component.html',
   styleUrl: './list-inventory-materials.component.css'
 })
 export class ListInventoryMaterialsComponent implements OnInit {
+  viewMode: 'list' | 'cards' = 'list';
 
   isModalOpen = false;
   form!: FormGroup;
@@ -31,6 +34,7 @@ export class ListInventoryMaterialsComponent implements OnInit {
   selectedFile!: File;
   listCategorias: CategorySimpleDTO[] = [];
   listMaterials: any[] = [];
+  isLoading = true;
   selectedCategoriaId: number | null = null;
   filterStatus:  'EN_MANTENIMIENTO' | 'DADO_DE_BAJA' | 'DISPONIBLE' | 'EN_USO' = 'DISPONIBLE';
   materialSelected: any;
@@ -85,11 +89,15 @@ export class ListInventoryMaterialsComponent implements OnInit {
   }
 
   loadMateriales() {
+    this.isLoading = true;
     this.materialService.getMateriales(this.currentPage - 1, this.pageSize, this.filterStatus, this.searchTerm).subscribe(data => {
       this.listMaterials = data.content;
       this.totalItems = data.totalElements
       this.totalPages = data.totalPages
       console.log(this.listMaterials);
+      this.isLoading = false;
+    }, () => {
+      this.isLoading = false;
     });
   }
 

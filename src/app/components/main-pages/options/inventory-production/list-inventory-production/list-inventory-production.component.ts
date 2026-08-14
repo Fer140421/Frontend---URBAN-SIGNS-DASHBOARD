@@ -7,15 +7,18 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import imageCompression from 'browser-image-compression';
 import { UnidadMedidaService } from '../../../../../core/services/unidadMedida/unidad-medida.service';
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-list-inventory-production',
   standalone: true,
-  imports: [RouterModule, CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [RouterModule, CommonModule, ReactiveFormsModule, FormsModule, LoadingComponent, ViewToggleComponent],
   templateUrl: './list-inventory-production.component.html',
   styleUrl: './list-inventory-production.component.css'
 })
 export class ListInventoryProductionComponent {
+  viewMode: 'list' | 'cards' = 'list';
   materiales: any[] = [];
   lisCategorias: any[] = [];
   listMaterials: any[] = [];
@@ -43,6 +46,7 @@ export class ListInventoryProductionComponent {
   itemsPerPage = 5;
   filteredCategories: any[] = [];
   listMateriales: any[] = [];
+  isLoading = true;
 
   ngOnInit(): void {
     this.loadMaterials();
@@ -98,11 +102,15 @@ export class ListInventoryProductionComponent {
   }
 
   loadMaterials() {
+    this.isLoading = true;
     this.materialService.listar(this.searchTerm, this.filterStatus, this.currentPage - 1, this.pageSize).subscribe((data) => {
       this.totalItems = data.totalItems;
       this.totalPages = data.totalPages;
       this.materiales = data.content;
       console.log(this.materiales)
+      this.isLoading = false;
+    }, () => {
+      this.isLoading = false;
     });
   }
 

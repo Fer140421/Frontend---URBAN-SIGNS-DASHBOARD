@@ -8,19 +8,23 @@ import { DetallesCotizacionComponent } from "../../cotizaciones/detalles-cotizac
 import { ModificarCotizacionComponent } from "../../cotizaciones/modificar-cotizacion/modificar-cotizacion.component";
 import { RouterModule } from '@angular/router';
 import { FacturacionService } from '../../../../../core/services/facturacion/facturacion.service';
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-list-facturaciones',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, FormsModule, LoadingComponent, ViewToggleComponent],
   templateUrl: './list-facturaciones.component.html',
   styleUrl: './list-facturaciones.component.css'
 })
 export class ListFacturacionesComponent implements OnInit {
+  viewMode: 'list' | 'cards' = 'list';
 
   private facturacionService = inject(FacturacionService);
 
   facturas: any[] = [];
+  isLoading = true;
   paginaActual = 1;
   totalPaginas = 0;
   totalItems = 0;
@@ -65,11 +69,13 @@ export class ListFacturacionesComponent implements OnInit {
   }
 
   cargarFacturas() {
+    this.isLoading = true;
     this.facturacionService.listarFacturas(this.paginaActual, this.pageSize)
       .subscribe(data => {
         this.facturas = data.content;
         this.totalPaginas = data.totalPages;
         this.totalItems = data.totalElements;
+        this.isLoading = false;
       });
   }
 

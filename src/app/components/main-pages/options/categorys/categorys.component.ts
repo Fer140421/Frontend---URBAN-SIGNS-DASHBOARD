@@ -4,21 +4,25 @@ import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Category } from '../../../../core/models/category/category.model';
 import { NotificationService } from '../../../../core/services/notification/notification.service';
+import { LoadingComponent } from '../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-categorys',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, LoadingComponent, ViewToggleComponent],
   templateUrl: './categorys.component.html',
   styleUrl: './categorys.component.css'
 })
 export class CategorysComponent implements OnInit {
+  viewMode: 'list' | 'cards' = 'list';
   notificationService = inject(NotificationService)
   fb = inject(FormBuilder);
 
   nombreYaExiste: boolean = false;
   Math = Math;
   categories: any[] = [];
+  isLoading = true;
   filteredCategories: any[] = [];
   selectedCategory: any = {
     idCategoria: 0,
@@ -156,6 +160,7 @@ export class CategorysComponent implements OnInit {
   }
 
   loadCategories(): void {
+    this.isLoading = true;
     let estadoParam: 'true' | 'false' | 'todos' = this.statusFilter;
     this.categoryService.listarCategorias(
       this.searchTerm || undefined,
@@ -166,6 +171,9 @@ export class CategorysComponent implements OnInit {
       this.categories = data.content;
       this.totalItems = data.totalElements;
       this.totalPages = data.totalPages;
+      this.isLoading = false;
+    }, () => {
+      this.isLoading = false;
     });
   }
 

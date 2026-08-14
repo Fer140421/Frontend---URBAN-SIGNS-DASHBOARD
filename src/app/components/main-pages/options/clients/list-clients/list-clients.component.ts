@@ -6,15 +6,18 @@ import { CategoryService } from '../../../../../core/services/category/category.
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
 import { CommonModule } from '@angular/common';
 import { ClientesService } from '../../../../../core/services/clientes/clientes.service';
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-list-clients',
   standalone: true,
-  imports: [RouterModule, CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [RouterModule, CommonModule, ReactiveFormsModule, FormsModule, LoadingComponent, ViewToggleComponent],
   templateUrl: './list-clients.component.html',
   styleUrl: './list-clients.component.css'
 })
 export class ListClientsComponent implements OnInit {
+  viewMode: 'list' | 'cards' = 'list';
   @Input() cliente: any;
   @Output() closed = new EventEmitter<void>();
   @Output() saved = new EventEmitter<any>();
@@ -48,6 +51,7 @@ export class ListClientsComponent implements OnInit {
   clienteForm!: FormGroup;
   tipoCliente: 'Persona' | 'Empresa' = 'Persona';
   isLoading = false;
+  isListLoading = true;
   mostrarErrores = false;
   tipoFilter: string = ''; // Persona | Empresa | ''
 
@@ -231,7 +235,7 @@ export class ListClientsComponent implements OnInit {
   }
 
   loadClientes(): void {
-    this.isLoading = true;
+    this.isListLoading = true;
     let estado!: boolean;
     if (this.statusFilter === 'true') estado = true;
     else if (this.statusFilter === 'false') estado = false;
@@ -249,11 +253,11 @@ export class ListClientsComponent implements OnInit {
         console.log(this.listClientes)
         this.totalItems = data.totalElements;
         this.totalPages = data.totalPages;
-        this.isLoading = false;
+        this.isListLoading = false;
       },
       error: (err) => {
         console.error(err);
-        this.isLoading = false;
+        this.isListLoading = false;
       }
     });
   }

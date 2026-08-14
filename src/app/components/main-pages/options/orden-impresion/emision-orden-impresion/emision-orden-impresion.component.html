@@ -21,6 +21,9 @@
 
 <!-- Tabs -->
 <section class="bg-white border-b border-gray-200 p-6">
+    <div class="mb-3 flex justify-end">
+        <app-view-toggle [mode]="viewMode" (modeChange)="viewMode = $event"></app-view-toggle>
+    </div>
     <div class="flex border-b border-gray-200 mb-4">
         <button [ngClass]="{'tab-active text-black border-b-2 border-black': estadoSeleccionado === 'PEDIDOS', 
                   'text-gray-500 hover:text-gray-700': estadoSeleccionado !== 'PEDIDOS'}"
@@ -36,7 +39,8 @@
 </section>
 
 <!-- Tabla de Pedidos -->
-<div *ngIf="estadoSeleccionado === 'PEDIDOS'" class="bg-white rounded-lg shadow-sm overflow-hidden">
+<app-loading *ngIf="cargando" variant="table" [columns]="5" label="Cargando órdenes"></app-loading>
+<div *ngIf="estadoSeleccionado === 'PEDIDOS' && !cargando" class="view-surface bg-white rounded-lg shadow-sm overflow-hidden" [class.cards-view]="viewMode === 'cards'">
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
@@ -54,23 +58,23 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 <tr *ngFor="let pedido of listPedidos" class="hover:bg-gray-50">
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td data-label="ID" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                         {{pedido.idPedido}}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                    <td data-label="Cliente" class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         {{pedido.nombreCliente}}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-600">
+                    <td data-label="Cotización" class="px-6 py-4 whitespace-nowrap text-sm text-blue-600">
                         {{pedido.codCotizacion}}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Estado" class="px-6 py-4 whitespace-nowrap">
                         <span
                             [class]="pedido.estadoPedido === 'EN_PROCESO' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'"
                             class="px-2 py-1 text-xs font-medium rounded-full">
                             {{pedido.estadoPedido}}
                         </span>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
+                    <td data-label="Acciones" class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
                         <button title="Ver detalles" class="text-blue-500 hover:text-blue-700 text-2xl"
                             (click)="visualizarModal(pedido)">
                             <i class="ph ph-eye"></i>
@@ -133,7 +137,7 @@
 </div>
 
 <!-- Tabla de Órdenes de Impresión -->
-<div *ngIf="estadoSeleccionado === 'ORDENES'" class="bg-white rounded-lg shadow-sm overflow-hidden">
+<div *ngIf="estadoSeleccionado === 'ORDENES' && !cargando" class="view-surface bg-white rounded-lg shadow-sm overflow-hidden" [class.cards-view]="viewMode === 'cards'">
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
@@ -152,16 +156,16 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 <tr *ngFor="let orden of ListOrdenImpresion" class="hover:bg-gray-50">
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">
+                    <td data-label="Nro. orden" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">
                         {{orden.nroOrden}}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                    <td data-label="Cliente" class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         {{orden.usuario.userAcces}}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                    <td data-label="Fecha" class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         {{orden.fechaEmision | date:'dd/MM/yyyy'}}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
+                    <td data-label="Estado" class="px-6 py-4 whitespace-nowrap">
                         <span [ngClass]="{
                             'bg-yellow-100 text-yellow-800': orden.estado === 'PENDIENTE',
                             'bg-green-100 text-green-800': orden.estado === 'RECEPCIONADO',
@@ -170,7 +174,7 @@
                             {{orden.estado}}
                         </span>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
+                    <td data-label="Acciones" class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
                         <button title="Ver detalles" class="text-blue-500 hover:text-blue-700 text-2xl">
                             <i class="ph ph-eye"></i>
                         </button>

@@ -1,3 +1,167 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Vistas reutilizables para listados */
+.view-surface.cards-view table {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+
+.view-surface.cards-view thead {
+  display: none;
+}
+
+.view-surface.cards-view .overflow-x-auto {
+  overflow: visible;
+}
+
+.view-surface.cards-view tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  padding: 1rem;
+  background: #f8fafc;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.view-surface.cards-view tbody tr {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.875rem;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgb(15 23 42 / 0.06);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.view-surface.cards-view tbody tr:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgb(15 23 42 / 0.1);
+}
+
+.view-surface.cards-view tbody td {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.25rem;
+  padding: 0.625rem 0.875rem;
+  white-space: normal;
+  border: 0;
+}
+
+.view-surface.cards-view tbody td[data-label]::before {
+  content: attr(data-label);
+  flex: 0 0 7.5rem;
+  color: #6b7280;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.25rem;
+  text-transform: uppercase;
+}
+
+.view-surface.cards-view tbody td[data-label] > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.view-surface.cards-view tbody td[colspan] {
+  display: block;
+  text-align: center;
+}
+
+.view-surface.cards-view tbody td:last-child {
+  margin-top: auto;
+  border-top: 1px solid #f3f4f6;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  text-align: right;
+}
+
+.view-surface.cards-view tbody td:last-child[data-label]::before {
+  margin-right: auto;
+}
+
+.view-surface.cards-view .bg-white.divide-y,
+.view-surface.cards-view.divide-y {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  padding: 1rem;
+  background: #f8fafc;
+}
+
+.view-surface.cards-view .bg-white.divide-y > div,
+.view-surface.cards-view.divide-y > div {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.875rem;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgb(15 23 42 / 0.06);
+}
+
+.view-surface.list-view .view-item {
+  width: 100%;
+  min-width: 0;
+}
+
+.view-surface:not(.cards-view) table {
+  width: 100%;
+}
+
+.view-surface:not(.cards-view) table td {
+  display: table-cell;
+  vertical-align: middle;
+}
+
+.view-surface:not(.cards-view) table td[data-label="Acciones"] {
+  text-align: right;
+}
+
+.view-list-header {
+  color: #6b7280;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 768px) {
+  .view-surface.list-view .view-item {
+    display: flex;
+    align-items: center;
+  }
+
+  .view-surface.list-view .view-item > .relative {
+    flex: 0 0 14rem;
+  }
+
+  .view-surface.list-view .view-item > .relative img {
+    height: 7rem;
+    border-radius: 0.75rem 0 0 0.75rem;
+  }
+
+  .view-surface.list-view .view-item > .p-4,
+  .view-surface.list-view .view-item > .px-4 {
+    flex: 1 1 auto;
+  }
+
+  .view-surface.list-view .view-item > .border-t {
+    flex: 0 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-surface.cards-view tbody tr {
+    transition: none;
+  }
+
+  .view-surface.cards-view tbody tr:hover {
+    transform: none;
+  }
+}

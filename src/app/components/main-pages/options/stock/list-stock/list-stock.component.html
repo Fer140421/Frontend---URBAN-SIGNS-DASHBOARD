@@ -37,7 +37,11 @@
         </div>
     </div>
     <div class="p-6">
-        <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+        <div class="mb-3 flex justify-end">
+            <app-view-toggle [mode]="viewMode" (modeChange)="viewMode = $event"></app-view-toggle>
+        </div>
+        <app-loading *ngIf="cargando" variant="table" [columns]="7" label="Cargando stock"></app-loading>
+        <div class="view-surface bg-white rounded-lg shadow-sm overflow-hidden" [class.cards-view]="viewMode === 'cards'">
             <div class="overflow-x-auto">
                 <table *ngIf="!cargando" class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
@@ -61,10 +65,10 @@
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
                         <tr *ngFor="let item of stock" class="hover:bg-gray-50">
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            <td data-label="Código" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                                 {{ item.idMaterial }}
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
+                            <td data-label="Material" class="px-6 py-4 whitespace-nowrap">
                                 <div class="flex items-center">
                                     <div class="flex-shrink-0 h-10 w-10">
                                         <img *ngIf="item.foto" [src]="item.foto" alt="{{ item.nombreMaterial }}"
@@ -84,16 +88,16 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.nombreCategoria }}
+                            <td data-label="Categoría" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.nombreCategoria }}
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.unidadAbrev }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <td data-label="Unidad" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.unidadAbrev }}</td>
+                            <td data-label="Stock" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                 <div class="flex items-center">
                                     <span class="font-medium">{{ item.stockTotal }}</span>
                                     <span class="ml-1 text-gray-500">/ {{ item.stockMinimo }} min</span>
                                 </div>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
+                            <td data-label="Estado" class="px-6 py-4 whitespace-nowrap">
                                 <span [ngClass]="{
             'status-in-stock px-2 py-1 text-xs font-medium rounded-full': item.estadoStock === 'EN STOCK',
             'status-low-stock px-2 py-1 text-xs font-medium rounded-full': item.estadoStock === 'BAJO STOCK',
@@ -102,7 +106,7 @@
                                     {{ item.estadoStock }}
                                 </span>
                             </td>
-                            <td
+                            <td data-label="Acciones"
                                 class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
 
                                 <!-- Ver detalle / lotes -->

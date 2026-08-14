@@ -1,23 +1,27 @@
-<div class="flex h-screen overflow-hidden">
+<div class="flex h-screen overflow-hidden bg-gray-100">
     <!-- Sidebar -->
     <aside id="sidebar"
-        class="fixed md:relative z-50 w-80 bg-black text-[#FFD000] flex flex-col p-4 overflow-y-auto no-scrollbar transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out h-full">
+        [class.sidebar-collapsed]="sidebarCollapsed"
+        [class.translate-x-0]="sidebarMobileOpen"
+        [class.-translate-x-full]="!sidebarMobileOpen"
+        class="fixed md:relative z-50 w-80 bg-black text-[#FFD000] flex flex-col p-4 overflow-y-auto no-scrollbar transform -translate-x-full md:translate-x-0 transition-[width,transform] duration-300 ease-in-out h-full">
 
         <!-- Encabezado del sidebar -->
         <div class="flex justify-between items-center mb-8">
             <div class="flex items-center gap-2">
                 <img src="/img-logos/foto.png" alt="Urban Signs Logo" class="w-20 h-20" />
-                <span class="text-xl font-bold">Urban Works</span>
+                <span class="text-xl font-bold sidebar-brand-text">Urban Works</span>
             </div>
-            <button id="close-sidebar" class="md:hidden text-[#FFD000] text-2xl focus:outline-none">
+            <button (click)="closeSidebar()" class="md:hidden text-[#FFD000] text-2xl focus:outline-none"
+                aria-label="Cerrar menú lateral">
                 &times;
             </button>
         </div>
 
-        <nav class="space-y-4">
+        <nav (click)="closeSidebarOnMobile()" class="space-y-4" aria-label="Navegación principal">
             <!-- ✅ SECCIÓN PERSONAL - Solo Administrador -->
             <div *hasRole="'ROLE_Gerente'">
-                <button (click)="toggleSubmenu('personal')"
+                <button (click)="$event.stopPropagation(); toggleSubmenu('personal')"
                     class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
                     <span><i class="ph ph-user-gear"></i> Personal</span>
                     <i class="ph ph-caret-down text-lg transition-transform"
@@ -46,7 +50,7 @@
 
             <!-- ✅ SECCIÓN COTIZACIONES - Administrador y Vendedor -->
             <div *hasRole="['ROLE_Administrador', 'ROLE_Gerente', 'ROLE_Vendedor']">
-                <button (click)="toggleSubmenu('cotizacion')"
+                <button (click)="$event.stopPropagation(); toggleSubmenu('cotizacion')"
                     class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
                     <span><i class="ph ph-file-text"></i> Cotizaciones</span>
                     <i class="ph ph-caret-down text-lg transition-transform"
@@ -66,7 +70,7 @@
             </div>
 
             <div *hasRole="['ROLE_Administrador','ROLE_Gerente', 'ROLE_Vendedor']">
-                <button (click)="toggleSubmenu('orden-impresion')"
+                <button (click)="$event.stopPropagation(); toggleSubmenu('orden-impresion')"
                     class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
                     <span><i class="ph ph-file-text"></i> Orden de Impresion</span>
                     <i class="ph ph-caret-down text-lg transition-transform"
@@ -86,7 +90,7 @@
             </div>
 
             <div *hasRole="['ROLE_Administrador','ROLE_Gerente','ROLE_Almacen']">
-                <button (click)="toggleSubmenu('inventarios')"
+                <button (click)="$event.stopPropagation(); toggleSubmenu('inventarios')"
                     class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
                     <span><i class="ph ph-package"></i> Inventarios</span>
                     <i class="ph ph-caret-down text-lg transition-transform"
@@ -181,17 +185,26 @@
         </nav>
     </aside>
 
-    <div id="sidebar-overlay" class="fixed inset-0 bg-black/10 z-40 md:hidden hidden transition-opacity duration-300">
+    <div *ngIf="sidebarMobileOpen" (click)="closeSidebar()"
+        class="fixed inset-0 bg-black/30 z-40 md:hidden transition-opacity duration-300" aria-hidden="true">
     </div>
 
-    <main class="flex-1 p-2 overflow-y-auto">
-        <header class="flex justify-between p-3 mb-2 bg-black rounded-md">
+    <main class="flex-1 min-w-0 p-2 overflow-y-auto bg-gray-100">
+        <header class="sticky top-0 z-50 flex justify-between p-3 mb-2 bg-black rounded-md shadow-lg">
             <div class="flex items-center gap-4">
-                <button id="menu-toggle" class="md:hidden text-[#FFD000] focus:outline-none">
+                <button (click)="openSidebarOnMobile()" class="md:hidden text-[#FFD000] focus:outline-none"
+                    aria-label="Abrir menú lateral">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M4 6h16M4 12h16M4 18h16"></path>
                     </svg>
+                </button>
+                <button (click)="toggleSidebar()"
+                    class="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#FFD000] hover:bg-[#FFD000] hover:text-black transition-colors focus:outline-none focus:ring-2 focus:ring-[#FFD000]"
+                    [attr.aria-label]="sidebarCollapsed ? 'Abrir sidebar' : 'Cerrar sidebar'"
+                    [attr.title]="sidebarCollapsed ? 'Abrir sidebar' : 'Cerrar sidebar'">
+                    <i class="ph text-xl" [ngClass]="sidebarCollapsed ? 'ph-sidebar-simple' : 'ph-sidebar'"
+                        aria-hidden="true"></i>
                 </button>
                 <h1 class="text-2xl font-bold text-[#FFD000]">URBAN SIGNS SRL</h1>
             </div>
@@ -216,7 +229,7 @@
                     </div>
 
                     <div *ngIf="menuAbierto"
-                        class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl py-2 z-50 border border-gray-100">
+                        class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl py-2 z-10 border border-gray-100">
 
                         <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
                             <p class="text-sm font-semibold text-gray-900">{{ loginService.getUsername() }}</p>
@@ -252,7 +265,7 @@
                         </a>
                     </div>
 
-                    <div *ngIf="menuAbierto" (click)="toggleMenu()" class="fixed inset-0 z-40"></div>
+                    <div *ngIf="menuAbierto" (click)="toggleMenu()" class="fixed inset-0 z-0"></div>
                 </div>
             </div>
         </header>

@@ -5,15 +5,18 @@ import { PedidosService } from '../../../../../core/services/pedidos/pedidos.ser
 import { Category } from '../../../../../core/models/category/category.model';
 import { OrdenImpresionService } from '../../../../../core/services/orden-impresion/orden-impresion.service';
 import { CommonModule } from '@angular/common';
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-recepcion-orden-impresion',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, LoadingComponent, ViewToggleComponent],
   templateUrl: './recepcion-orden-impresion.component.html',
   styleUrl: './recepcion-orden-impresion.component.css'
 })
 export class RecepcionOrdenImpresionComponent {
+  viewMode: 'list' | 'cards' = 'list';
   notificationService = inject(NotificationService);
   private pedidoService = inject(PedidosService);
   private ordenImpresionService = inject(OrdenImpresionService);
@@ -39,12 +42,14 @@ export class RecepcionOrdenImpresionComponent {
 
   // Contador de pendientes
   listPendientes = 0;
+  isLoading = true;
 
   ngOnInit(): void {
     this.loadOrdenImpresion();
   }
 
   loadOrdenImpresion() {
+    this.isLoading = true;
     this.ordenImpresionService.getOrdenesPorEstado(this.statusFilter,this.currentPage - 1, this.pageSize)
       .subscribe({
         next: (data) => {
@@ -53,6 +58,7 @@ export class RecepcionOrdenImpresionComponent {
           this.totalPages = data.totalPages;
           this.currentPage = data.number + 1;
           this.calculatePendientes();
+          this.isLoading = false;
           console.log('Órdenes cargadas:', this.ListOrdenImpresion);
         },
         error: (error) => {
@@ -94,6 +100,7 @@ export class RecepcionOrdenImpresionComponent {
   }
 
   filtrarPorEstado() {
+    this.isLoading = true;
     this.ordenImpresionService.getOrdenesPorEstado(
       this.statusFilter,
       this.currentPage - 1,
@@ -103,6 +110,7 @@ export class RecepcionOrdenImpresionComponent {
         this.ListOrdenImpresion = data.content;
         this.totalItems = data.totalElements;
         this.totalPages = data.totalPages;
+        this.isLoading = false;
       },
       error: (error) => {
         this.notificationService.error('Error al filtrar órdenes');

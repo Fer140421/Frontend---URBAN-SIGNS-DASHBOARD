@@ -11,11 +11,13 @@ import { LoteServiceService } from '../../../../../core/services/loteService/lot
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
 import { ModificarSobranteComponent } from "../../sobrantes/modificar-sobrante/modificar-sobrante.component";
 import { SobrantesService } from '../../../../../core/services/sobrantes/sobrantes.service';
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-list-stock',
   standalone: true,
-  imports: [CommonModule, FormsModule, DetalleLoteComponent],
+  imports: [CommonModule, FormsModule, DetalleLoteComponent, LoadingComponent, ViewToggleComponent],
   templateUrl: './list-stock.component.html',
   styleUrl: './list-stock.component.css'
 })

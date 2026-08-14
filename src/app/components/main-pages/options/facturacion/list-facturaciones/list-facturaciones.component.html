@@ -1,6 +1,9 @@
 <div class="flex-1 overflow-auto">
     <!-- Encabezado -->
     <section class="bg-white border-b border-gray-200 p-6">
+        <div class="mb-3 flex justify-end">
+            <app-view-toggle [mode]="viewMode" (modeChange)="viewMode = $event"></app-view-toggle>
+        </div>
         <div class="flex justify-between items-center">
             <h1 class="text-2xl font-bold text-gray-800">Facturas emitidas</h1>
         </div>
@@ -22,7 +25,8 @@
 
     <!-- Tabla de facturas -->
     <div class="p-6">
-        <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+        <app-loading *ngIf="isLoading" variant="table" [columns]="5" label="Cargando facturas"></app-loading>
+        <div *ngIf="!isLoading" class="view-surface bg-white rounded-lg shadow-sm overflow-hidden" [class.cards-view]="viewMode === 'cards'">
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
@@ -42,22 +46,22 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                     <tr class="hover:bg-gray-50" *ngFor="let data of facturas">
                         <!-- Código Pedido -->
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        <td data-label="Código pedido" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             {{ data.idPedido }}
                         </td>
 
                         <!-- Fecha Emisión SIAT -->
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td data-label="Fecha de emisión SIAT" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {{ data.fechaEmisionSiat ? (data.fechaEmisionSiat | date:'dd/MM/yyyy') : 'Sin fecha' }}
                         </td>
 
                         <!-- Mensajes / Error -->
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td data-label="Mensajes / error" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {{ data.mensajesError || '-' }}
                         </td>
 
                         <!-- Estado -->
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium" [ngClass]="{
+                        <td data-label="Estado" class="px-6 py-4 whitespace-nowrap text-sm font-medium" [ngClass]="{
                 'bg-green-100 text-green-800': data.estado === 'ACEPTADA',
                 'bg-red-100 text-red-800': data.estado === 'RECHAZADA' || data.estado === 'ERROR',
                 'bg-yellow-100 text-yellow-800': data.estado === 'PENDIENTE'
@@ -66,7 +70,7 @@
                         </td>
 
                         <!-- Acciones -->
-                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
+                        <td data-label="Acciones" class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
                             <button title="Ver Detalles" (click)="visualizarModal(data)"
                                 class="text-gray-500 hover:text-gray-700 text-2xl">
                                 <i class="ph ph-eye"></i>

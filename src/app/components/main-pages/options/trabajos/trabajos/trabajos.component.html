@@ -44,14 +44,23 @@
     </div>
 </div>
 
+<div class="flex justify-end bg-white px-4 py-3">
+    <app-view-toggle [mode]="viewMode" (modeChange)="viewMode = $event"></app-view-toggle>
+</div>
 
 <!-- Listado con Cards -->
-<div class="bg-white rounded-lg shadow-sm">
+<app-loading *ngIf="isLoading" variant="cards" label="Cargando servicios"></app-loading>
+<div *ngIf="!isLoading" class="view-surface bg-white rounded-lg shadow-sm" [class.list-view]="viewMode === 'list'">
+    <div *ngIf="viewMode === 'list'" class="view-list-header hidden md:grid grid-cols-12 gap-4 px-6 py-3 border-b border-gray-200 bg-gray-50">
+        <span class="col-span-3">Servicio</span>
+        <span class="col-span-6">Descripción</span>
+        <span class="col-span-3 text-right">Acciones</span>
+    </div>
     <!-- Grid de Cards -->
     <div class="p-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div [ngClass]="viewMode === 'cards' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6' : 'flex flex-col gap-3'">
             <div *ngFor="let category of trabajos"
-                class="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 hover:border-gray-300">
+                class="view-item bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 hover:border-gray-300">
 
                 <!-- Imagen del servicio -->
                 <div class="relative">

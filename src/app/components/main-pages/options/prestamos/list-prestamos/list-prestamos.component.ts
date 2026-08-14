@@ -6,22 +6,26 @@ import { CommonModule } from '@angular/common';
 import { EmployeeService } from '../../../../../core/services/employee/employee.service';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
 import { MaterialService } from '../../../../../core/services/materials/material.service';
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 
 @Component({
   selector: 'app-list-prestamos',
   standalone: true,
-  imports: [RouterModule, FormsModule, CommonModule],
+  imports: [RouterModule, FormsModule, CommonModule, LoadingComponent, ViewToggleComponent],
   templateUrl: './list-prestamos.component.html',
   styleUrl: './list-prestamos.component.css'
 })
 export class ListPrestamosComponent implements OnInit {
+  viewMode: 'list' | 'cards' = 'list';
   private empleadoService = inject(EmployeeService);
   private herramientaService = inject(MaterialService);
   private prestamoService = inject(PrestamoService);
   private notificationService = inject(NotificationService);
 
   prestamos: any[] = [];
+  isLoading = true;
   ListEmpleadosActivos: any[] = [];
   ListHerramientasActivas: any[] = [];
   totalElementos = 0;
@@ -68,11 +72,13 @@ export class ListPrestamosComponent implements OnInit {
   }
 
   cargarPrestamos() {
+    this.isLoading = true;
     this.prestamoService
       .listPrestamos(this.estadoSeleccionado, this.tipoSeleccionado, this.paginaActual, this.tamanioPagina)
       .subscribe((data) => {
         this.prestamos = data.content;
         this.totalElementos = data.totalElements || 0;
+        this.isLoading = false;
         console.log('Préstamos cargados:', data);
       });
   }

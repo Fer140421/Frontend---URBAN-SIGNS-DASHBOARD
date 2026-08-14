@@ -46,10 +46,19 @@
             <span>{{ totalItems }} usuarios encontrados</span>
           </div>
         </div>
+        <div class="mt-3 flex justify-end">
+          <app-view-toggle [mode]="viewMode" (modeChange)="viewMode = $event"></app-view-toggle>
+        </div>
       </div>
 
       <!-- Lista de Usuarios -->
-      <div class="divide-y divide-gray-200">
+      <app-loading *ngIf="isLoading" variant="list" label="Cargando roles"></app-loading>
+      <div *ngIf="!isLoading" class="view-surface divide-y divide-gray-200" [class.cards-view]="viewMode === 'cards'">
+        <div *ngIf="viewMode === 'list'" class="view-list-header hidden md:grid grid-cols-12 gap-4 items-center px-6 py-3 bg-gray-50 border-b border-gray-200">
+          <span class="col-span-5">Empleado</span>
+          <span class="col-span-4">Roles asignados</span>
+          <span class="col-span-3 text-right">Acciones</span>
+        </div>
         <div *ngFor="let emp of filteredEmployees" class="p-6 hover:bg-gray-50 transition-colors">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <!-- Información del Empleado -->

@@ -7,15 +7,18 @@ import { CommonModule } from '@angular/common';
 import { PedidosService } from '../../../../../core/services/pedidos/pedidos.service';
 import { VerDetallesComponent } from "../ver-detalles/ver-detalles.component";
 import { CompletarPedidoComponent } from "../completar-pedido/completar-pedido.component";
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-pedidos',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, VerDetallesComponent, CompletarPedidoComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, VerDetallesComponent, CompletarPedidoComponent, LoadingComponent, ViewToggleComponent],
   templateUrl: './pedidos.component.html',
   styleUrl: './pedidos.component.css'
 })
 export class PedidosComponent {
+  viewMode: 'list' | 'cards' = 'list';
   @ViewChild(CompletarPedidoComponent) modalCompletarPedido!: CompletarPedidoComponent;
 
   notificationService = inject(NotificationService)
@@ -113,12 +116,14 @@ export class PedidosComponent {
 
 
   loadPedidos(page: number = 1) {
+    this.cargando = true;
     this.pedidoService.listarPedidos(page - 1, this.pageSize).subscribe(data => {
       this.listPedidos = data.content;
       console.log('Pedidos cargados:', this.listPedidos);
       this.totalItems = data.totalElements;
       this.totalPages = data.totalPages;
       this.currentPage = data.number + 1;
+      this.cargando = false;
     });
   }
 
