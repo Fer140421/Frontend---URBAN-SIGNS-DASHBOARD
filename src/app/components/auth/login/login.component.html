@@ -45,7 +45,7 @@
               'hover:border-gray-600': !fu.usuario.touched
             }">
               <span class="text-xl mr-3 filter drop-shadow-md">👤</span>
-              <input type="text"
+              <input type="text" data-preserve-case autocomplete="username"
                 class="w-full bg-transparent focus:outline-none text-white placeholder-gray-500 text-sm sm:text-base"
                 placeholder="Ingresa tu usuario" formControlName="usuario" />
             </div>
@@ -73,7 +73,7 @@
               'hover:border-gray-600': !fu.contrasenia.touched
             }">
               <span class="text-xl mr-3 filter drop-shadow-md">🔒</span>
-              <input [type]="mostrarContrasenia ? 'text' : 'password'"
+              <input [type]="mostrarContrasenia ? 'text' : 'password'" data-preserve-case autocomplete="current-password"
                 class="w-full bg-transparent focus:outline-none text-white placeholder-gray-500 text-sm sm:text-base"
                 placeholder="Ingresa tu clave" formControlName="contrasenia" />
             </div>

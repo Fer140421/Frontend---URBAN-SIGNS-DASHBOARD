@@ -57,7 +57,7 @@
                 'hover:border-gray-600': !nuevaContrasena.touched
               }">
               <span class="text-xl mr-3 filter drop-shadow-md">🔒</span>
-              <input [type]="mostrarNuevaContrasena ? 'text' : 'password'"
+              <input [type]="mostrarNuevaContrasena ? 'text' : 'password'" data-preserve-case autocomplete="new-password"
                 class="w-full bg-transparent focus:outline-none text-white placeholder-gray-500 text-sm sm:text-base"
                 placeholder="Mínimo 8 caracteres" formControlName="nuevaContrasena" />
               <button type="button" (click)="mostrarNuevaContrasena = !mostrarNuevaContrasena"
@@ -161,7 +161,7 @@
                 'hover:border-gray-600': !confirmarContrasena.touched
               }">
               <span class="text-xl mr-3 filter drop-shadow-md">🔒</span>
-              <input [type]="mostrarConfirmarContrasena ? 'text' : 'password'"
+              <input [type]="mostrarConfirmarContrasena ? 'text' : 'password'" data-preserve-case autocomplete="new-password"
                 class="w-full bg-transparent focus:outline-none text-white placeholder-gray-500 text-sm sm:text-base"
                 placeholder="Confirma tu contraseña" formControlName="confirmarContrasena" />
               <button type="button" (click)="mostrarConfirmarContrasena = !mostrarConfirmarContrasena"

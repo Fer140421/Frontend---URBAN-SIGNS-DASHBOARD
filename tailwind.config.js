@@ -4,7 +4,11 @@ module.exports = {
     "./src/**/*.{html,ts}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      fontFamily: {
+        sans: ['Inter', '"Segoe UI"', 'Roboto', 'Arial', 'sans-serif'],
+      },
+    },
   },
   plugins: [],
 }

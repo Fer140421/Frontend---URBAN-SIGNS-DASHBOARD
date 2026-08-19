@@ -1,7 +1,6 @@
 import { inject, PLATFORM_ID } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { LoginService } from '../services/login/login.service';
-import { catchError, map, of, take } from 'rxjs';
 import { isPlatformBrowser } from '@angular/common';
 export const noAuthGuard: CanActivateFn = (route, state) => {
   const authService = inject(LoginService);
@@ -23,6 +22,6 @@ export const noAuthGuard: CanActivateFn = (route, state) => {
   }
 
   console.log('✅ No autenticado localmente → Permitiendo acceso a login (sin verificar backend)');
-  authService.clearAuthState();
+  authService.clearCurrentUser();
   return true;
 };

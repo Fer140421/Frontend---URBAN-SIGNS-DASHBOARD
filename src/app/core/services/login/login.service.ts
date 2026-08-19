@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject, catchError, Observable, of, tap } from 'rxjs';
@@ -9,17 +9,20 @@ interface LoginResponse {
   message: string;
   usuario: string;
   roles: string[];
-  token?: string;
+  permissions?: string[];
 }
 
 interface User {
   username: string;
   roles: string[];
+  permissions: string[];
 }
 
 interface UserMeResponse {
-  username: string;
+  username?: string;
+  usuario?: string;
   roles: string[];
+  permissions?: string[];
   email?: string; // si tu backend lo envía
 }
 @Injectable({
@@ -102,7 +105,7 @@ export class LoginService {
       catchError(error => {
         if (error.status === 401 || error.status === 403) {
           console.warn('⚠️ Sesión expirada detectada');
-          this.clearAuthState();
+          this.clearCurrentUser();
           this.router.navigate(['/login']);
         }
         return of(null);
@@ -124,7 +127,8 @@ export class LoginService {
         if (response.success) {
           const user: User = {
             username: response.usuario,
-            roles: response.roles
+            roles: response.roles || [],
+            permissions: response.permissions || []
           };
 
           this.saveToStorage('currentUser', JSON.stringify(user));
@@ -137,7 +141,7 @@ export class LoginService {
       }),
       catchError(error => {
         console.error('❌ Error en login:', error);
-        this.clearAuthState();
+        this.clearCurrentUser();
         throw error;
       })
     );
@@ -157,15 +161,13 @@ export class LoginService {
     }).pipe(
       tap(() => {
         console.log('✅ Logout exitoso');
-        this.clearAuthState();
-        this.clearStorage();
+        this.clearCurrentUser();
         this.isLoggingOut = false; // ✅ Resetear flag
         this.router.navigate(['/login']);
       }),
       catchError(error => {
         console.error('❌ Error en logout:', error);
-        this.clearAuthState();
-        this.clearStorage();
+        this.clearCurrentUser();
         this.isLoggingOut = false; // ✅ Resetear flag incluso en error
         this.router.navigate(['/login']);
         return of(null);
@@ -178,9 +180,15 @@ export class LoginService {
       withCredentials: true
     }).pipe(
       tap(response => {
+        const username = response.username || response.usuario;
+        if (!username) {
+          throw new Error('La respuesta de sesión no contiene usuario.');
+        }
+
         const user: User = {
-          username: response.username,
-          roles: response.roles || []
+          username,
+          roles: response.roles || [],
+          permissions: response.permissions || []
         };
 
         this.saveToStorage('currentUser', JSON.stringify(user));
@@ -190,7 +198,7 @@ export class LoginService {
       }),
       catchError(error => {
         if (error.status === 401 || error.status === 403) {
-          this.clearAuthState();
+          this.clearCurrentUser();
         }
         throw error;
       })
@@ -203,7 +211,7 @@ export class LoginService {
         if (error.status !== 401) {
           console.error('⚠️ Error verificando autenticación:', error);
         }
-        this.clearAuthState();
+        this.clearCurrentUser();
         return of(null);
       })
     ).subscribe();
@@ -245,7 +253,7 @@ export class LoginService {
     this.router.navigate(['/home']);
   }
 
-  clearAuthState(): void {
+  clearCurrentUser(): void {
     // ✅ Detener verificación periódica al limpiar estado
     if (this.verificationInterval) {
       clearInterval(this.verificationInterval);
@@ -274,16 +282,6 @@ export class LoginService {
         localStorage.removeItem(key);
       } catch (error) {
         console.error('Error al eliminar de localStorage:', error);
-      }
-    }
-  }
-
-  private clearStorage(): void {
-    if (this.isBrowser) {
-      try {
-        localStorage.clear();
-      } catch (error) {
-        console.error('Error al limpiar localStorage:', error);
       }
     }
   }
