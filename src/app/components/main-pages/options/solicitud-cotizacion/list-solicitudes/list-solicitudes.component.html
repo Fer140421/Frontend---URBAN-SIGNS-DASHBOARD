@@ -21,7 +21,7 @@
 
             <!-- Botón de nueva solicitud -->
             <div class="w-full lg:w-auto">
-                <button routerLink="/home/solicitud-cotizacion"
+                <button routerLink="/home/solicitud-cotizacion" *hasPermission="'SOLICITUD_COTIZACION_CREAR'"
                     class="w-full lg:w-auto bg-black text-white hover:bg-gray-900 transition-all duration-200 px-5 py-2 rounded-lg text-sm font-medium flex items-center justify-center shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 cursor-pointer whitespace-nowrap">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
@@ -129,34 +129,34 @@
                             <td data-label="Acciones"
                                 class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
                                 <button title="Editar" class="text-blue-500 hover:text-blue-700 text-2xl"
-                                    (click)="abrirModal(data)" *ngIf="data.estado !== 'CANCELADA'">
+                                    (click)="abrirModal(data)" *hasPermission="'SOLICITUD_COTIZACION_EDITAR'" [hidden]="data.estado === 'CANCELADA'">
                                     <i class="ph ph-pencil-simple"></i>
                                 </button>
 
-                                <button title="Ver Detalles" (click)="visualizarModal(data)"
+                                <button title="Ver Detalles" (click)="visualizarModal(data)" *hasPermission="'SOLICITUD_COTIZACION_VER'"
                                     class="text-gray-500 hover:text-gray-700 text-2xl">
                                     <i class="ph ph-eye"></i>
                                 </button>
 
-                                <button title="Registrar Cotización" *ngIf="data.estado === 'PENDIENTE'"
+                                <button title="Registrar Cotización" *hasPermission="'COTIZACION_CREAR'" [hidden]="data.estado !== 'PENDIENTE'"
                                     [routerLink]="['/home/registrar-cotizacion', data.idSolicitud]"
                                     class="text-green-400 hover:text-green-600 text-2xl">
                                     <i class="ph ph-file-plus"></i>
                                 </button>
 
-                                <button title="Confirmar Aceptación" *ngIf="data.estado === 'COTIZADA'"
+                                <button title="Confirmar Aceptación" *hasPermission="'COTIZACION_EDITAR'" [hidden]="data.estado !== 'COTIZADA'"
                                     [routerLink]="['/home/confirmar-cotizacion', data.idSolicitud]"
                                     class="text-green-700 hover:text-green-900 text-2xl">
                                     <i class="ph ph-check-circle"></i>
                                 </button>
 
-                                <button title="Anular" (click)="openDeleteModal(data)"
+                                <button title="Anular" (click)="openDeleteModal(data)" *hasPermission="'SOLICITUD_COTIZACION_EDITAR'"
                                     class="text-red-500 hover:text-red-700 text-2xl"
-                                    *ngIf="data.estado !== 'CANCELADA'">
+                                    [hidden]="data.estado === 'CANCELADA'">
                                     <i class="ph ph-x-circle"></i>
                                 </button>
 
-                                <button title="Imprimir" class="text-purple-500 hover:text-purple-700 text-2xl" (click)="imprimirSolicitud(data)">
+                                <button title="Imprimir" class="text-purple-500 hover:text-purple-700 text-2xl" (click)="imprimirSolicitud(data)" *hasPermission="'SOLICITUD_COTIZACION_VER'">
                                     <i class="ph ph-printer"></i>
                                 </button>
 

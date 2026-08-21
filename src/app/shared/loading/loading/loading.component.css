@@ -18,6 +18,14 @@
   content: '';
 }
 
+:host-context(html.dark) .skeleton {
+  background: #374151;
+}
+
+:host-context(html.dark) .skeleton::after {
+  background: linear-gradient(90deg, transparent, rgb(250 204 21 / 0.16), transparent);
+}
+
 @keyframes skeleton-shimmer {
   100% {
     transform: translateX(100%);

@@ -43,6 +43,8 @@ import { ListFacturacionesComponent } from './options/facturacion/list-facturaci
 import { CompletarPedidoComponent } from './options/pedidos/completar-pedido/completar-pedido.component';
 import { DashboardComponent } from './options/reportes/dashboard/dashboard.component';
 import { RegistrarSobranteComponent } from './options/sobrantes/registrar-sobrante/registrar-sobrante.component';
+import { RolePermissionsComponent } from './options/role-permissions/role-permissions/role-permissions.component';
+import { permissionGuard } from '../../core/guards/permission.guard';
 const routes: Routes = [
   {
     path: '',
@@ -55,155 +57,198 @@ const routes: Routes = [
   },
   {
     path: 'list-staff',
-    component: ListStaffComponent
+    component: ListStaffComponent,
+    canActivate: [permissionGuard], data: { permissions: ['EMPLEADO_VER'] }
   },
   {
     path: 'register-staff',
-    component: RegisterStaffComponent
+    component: RegisterStaffComponent,
+    canActivate: [permissionGuard], data: { permissions: ['EMPLEADO_CREAR'] }
   },
   {
     path: 'list-users',
-    component: ListUsuariosComponent
+    component: ListUsuariosComponent,
+    canActivate: [permissionGuard], data: { roles: ['Gerente'] }
   },
   {
     path: 'roles',
-    component: RolesComponent
+    component: RolesComponent,
+    canActivate: [permissionGuard], data: { roles: ['Gerente'] }
+  },
+  {
+    path: 'permisos-por-rol',
+    component: RolePermissionsComponent,
+    canActivate: [permissionGuard], data: { roles: ['Gerente'] }
   },
   {
     path: 'list-suppliers',
-    component: ListSuppliersComponent
+    component: ListSuppliersComponent,
+    canActivate: [permissionGuard], data: { permissions: ['PROVEEDOR_VER'] }
   },
   {
     path: 'register-suppliers',
-    component: RegisterSuppliersComponent
+    component: RegisterSuppliersComponent,
+    canActivate: [permissionGuard], data: { permissions: ['PROVEEDOR_CREAR'] }
   },
   {
     path: 'list-compras',
-    component: ListComprasComponent
+    component: ListComprasComponent,
+    canActivate: [permissionGuard], data: { permissions: ['COMPRA_VER', 'COMPRA_CREAR', 'COMPRA_EDITAR'] }
   },
   {
     path: 'list-trabajos',
-    component: TrabajosComponent
+    component: TrabajosComponent,
+    canActivate: [permissionGuard], data: { permissions: ['TRABAJO_VER'] }
   },
   {
     path: 'registrar-compras',
-    component: RegistrarCompraComponent
+    component: RegistrarCompraComponent,
+    canActivate: [permissionGuard], data: { permissions: ['COMPRA_CREAR'] }
   },
   {
     path: 'list-category',
-    component: CategorysComponent
+    component: CategorysComponent,
+    canActivate: [permissionGuard], data: { permissions: ['CATEGORIA_VER'] }
   },
   {
     path: 'list-inventory-production',
-    component: ListInventoryProductionComponent
+    component: ListInventoryProductionComponent,
+    canActivate: [permissionGuard], data: { permissions: ['MATERIAL_VER'] }
   },
   {
     path: 'register-inventory-production',
-    component: RegisterInventoryProductionComponent
+    component: RegisterInventoryProductionComponent,
+    canActivate: [permissionGuard], data: { permissions: ['MATERIAL_CREAR'] }
   },
   {
     path: 'list-inventory-materials',
-    component: ListInventoryMaterialsComponent
+    component: ListInventoryMaterialsComponent,
+    canActivate: [permissionGuard], data: { permissions: ['HERRAMIENTA_VER'] }
   },
   {
     path: 'list-stock',
-    component: ListStockComponent
+    component: ListStockComponent,
+    canActivate: [permissionGuard], data: { permissions: ['MATERIAL_VER', 'LOTE_VER'] }
   },
   {
     path: 'register-inventory-materials',
-    component: RegisterInventoryMaterialsComponent
+    component: RegisterInventoryMaterialsComponent,
+    canActivate: [permissionGuard], data: { permissions: ['HERRAMIENTA_CREAR'] }
   },
   {
     path: 'list-prestamos',
-    component: ListPrestamosComponent
+    component: ListPrestamosComponent,
+    canActivate: [permissionGuard], data: { permissions: ['PRESTAMO_VER'] }
   },
   {
     path: 'register-prestamo',
-    component: RegistroPrestamoComponent
+    component: RegistroPrestamoComponent,
+    canActivate: [permissionGuard], data: { permissions: ['PRESTAMO_CREAR'] }
   },
   {
     path: 'list-solicitudes',
-    component: ListSolicitudesComponent
+    component: ListSolicitudesComponent,
+    canActivate: [permissionGuard], data: { permissions: ['SOLICITUD_COTIZACION_VER', 'SOLICITUD_COTIZACION_CREAR', 'SOLICITUD_COTIZACION_EDITAR'] }
   },
   {
     path: 'list-cotizaciones',
-    component: ListCotizacionesComponent
+    component: ListCotizacionesComponent,
+    canActivate: [permissionGuard], data: { permissions: ['COTIZACION_VER', 'COTIZACION_CREAR', 'COTIZACION_EDITAR'] }
   },
   {
     path: 'registrar-cotizacion/:id',
-    component: RegistrarCotizacionComponent
+    component: RegistrarCotizacionComponent,
+    canActivate: [permissionGuard], data: { permissions: ['COTIZACION_CREAR'] }
   },
   {
     path: 'confirmar-cotizacion/:id',
-    component: AprobarCotizacionComponent
+    component: AprobarCotizacionComponent,
+    canActivate: [permissionGuard], data: { permissions: ['COTIZACION_EDITAR'] }
   },
   {
     path: 'solicitud-cotizacion',
-    component: SolicitudCotizacionComponent
+    component: SolicitudCotizacionComponent,
+    canActivate: [permissionGuard], data: { permissions: ['SOLICITUD_COTIZACION_CREAR'] }
   },
   {
     path: 'modificar-solicitud',
-    component: ModificarSolicitudComponent
+    component: ModificarSolicitudComponent,
+    canActivate: [permissionGuard], data: { permissions: ['SOLICITUD_COTIZACION_EDITAR'] }
   },
   {
     path: 'seguimiento',
-    component: SeguimientoComponent
+    component: SeguimientoComponent,
+    canActivate: [permissionGuard], data: { permissions: ['PLANIFICACION_VER'] }
   },
   {
     path: 'list-clients',
-    component: ListClientsComponent
+    component: ListClientsComponent,
+    canActivate: [permissionGuard], data: { permissions: ['CLIENTE_VER'] }
   },
   {
     path: 'register-clients',
-    component: RegisterClientsComponent
+    component: RegisterClientsComponent,
+    canActivate: [permissionGuard], data: { permissions: ['CLIENTE_CREAR'] }
   },
   {
     path: 'list-unidades',
-    component: UnidadesComponent
+    component: UnidadesComponent,
+    canActivate: [permissionGuard], data: { permissions: ['UNIDAD_MEDIDA_ACCESO'] }
   },
   {
     path: 'list-pedidos',
-    component: PedidosComponent
+    component: PedidosComponent,
+    canActivate: [permissionGuard], data: { permissions: ['PEDIDO_VER'] }
   },
   {
     path: 'list-ordenes-trabajo',
-    component: OrdenTrabajoComponent
+    component: OrdenTrabajoComponent,
+    canActivate: [permissionGuard], data: { permissions: ['COTIZACION_VER'] }
   },
   {
     path: 'emision-ordenes-impresion',
-    component: EmisionOrdenImpresionComponent
+    component: EmisionOrdenImpresionComponent,
+    canActivate: [permissionGuard], data: { permissions: ['ORDEN_IMPRESION_VER'] }
   },
   {
     path: 'modificar-orden-impresion',
-    component: ModificarOrdenImpresionComponent
+    component: ModificarOrdenImpresionComponent,
+    canActivate: [permissionGuard], data: { permissions: ['ORDEN_IMPRESION_EDITAR'] }
   },
   {
     path: 'recepcion-ordenes-impresion',
-    component: RecepcionOrdenImpresionComponent
+    component: RecepcionOrdenImpresionComponent,
+    canActivate: [permissionGuard], data: { permissions: ['ORDEN_IMPRESION_VER'] }
   },
   {
     path: 'registrar-ordenes-impresion',
-    component: RegistrarOrdenImpresionComponent
+    component: RegistrarOrdenImpresionComponent,
+    canActivate: [permissionGuard], data: { permissions: ['ORDEN_IMPRESION_CREAR'] }
   },
   {
     path: 'ver-detalles-pedido',
-    component: VerDetallesComponent
+    component: VerDetallesComponent,
+    canActivate: [permissionGuard], data: { permissions: ['PEDIDO_VER'] }
   },
   {
     path: 'list-facturacion',
-    component: ListFacturacionesComponent
+    component: ListFacturacionesComponent,
+    canActivate: [permissionGuard], data: { permissions: ['FACTURACION_VER'] }
   },
   {
     path: 'registrar-facturacion',
-    component: FacturacionComponent
+    component: FacturacionComponent,
+    canActivate: [permissionGuard], data: { permissions: ['FACTURACION_CREAR'] }
   },
   {
     path: 'completar-pedido',
-    component: CompletarPedidoComponent
+    component: CompletarPedidoComponent,
+    canActivate: [permissionGuard], data: { permissions: ['PEDIDO_EDITAR'] }
   },
   {
     path: 'registrar-residuos-reutilizables',
-    component: RegistrarSobranteComponent
+    component: RegistrarSobranteComponent,
+    canActivate: [permissionGuard], data: { permissions: ['RESIDUO_CREAR'] }
   },
   {
     path: 'perfil',
@@ -215,11 +260,13 @@ const routes: Routes = [
   },
   {
     path: 'accesos',
-    component: AccesosComponent
+    component: AccesosComponent,
+    canActivate: [permissionGuard], data: { roles: ['Gerente'] }
   },
   {
     path: 'dashboard',
-    component: DashboardComponent
+    component: DashboardComponent,
+    canActivate: [permissionGuard], data: { permissions: ['DASHBOARD_VER'] }
   }
 ];
 

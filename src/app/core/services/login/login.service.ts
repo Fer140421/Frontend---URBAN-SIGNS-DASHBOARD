@@ -66,9 +66,14 @@ export class LoginService {
     if (!this.isBrowser) return;
 
     try {
-      const storedUser = localStorage.getItem('currentUser');
+      const storedUser = localStorage.getItem('currentUser') ?? sessionStorage.getItem('currentUser');
       if (storedUser) {
-        const user: User = JSON.parse(storedUser);
+        const storedUserData = JSON.parse(storedUser);
+        const user: User = {
+          username: storedUserData.username ?? storedUserData.usuario,
+          roles: Array.isArray(storedUserData.roles) ? storedUserData.roles : [],
+          permissions: Array.isArray(storedUserData.permissions) ? storedUserData.permissions : []
+        };
         this.currentUser.set(user);
         this.isAuthenticated.set(true);
         this.authState$.next(true);
@@ -219,16 +224,28 @@ export class LoginService {
 
   hasRole(role: string): boolean {
     const user = this.currentUser();
-    return user?.roles?.includes(role) || false;
+    const normalizedRole = role.startsWith('ROLE_') ? role : `ROLE_${role}`;
+    return user?.roles?.includes(normalizedRole) || false;
   }
 
   hasAnyRole(roles: string[]): boolean {
-    const user = this.currentUser();
-    return roles.some(role => user?.roles?.includes(role)) || false;
+    return roles.some(role => this.hasRole(role));
+  }
+
+  hasPermission(permission: string): boolean {
+    return this.currentUser()?.permissions?.includes(permission) || false;
+  }
+
+  hasAnyPermission(...permissions: string[]): boolean {
+    return permissions.some(permission => this.hasPermission(permission));
   }
 
   getRoles(): string[] {
     return this.currentUser()?.roles || [];
+  }
+
+  getPermissions(): string[] {
+    return this.currentUser()?.permissions || [];
   }
 
   getUsername(): string | null {
@@ -280,6 +297,7 @@ export class LoginService {
     if (this.isBrowser) {
       try {
         localStorage.removeItem(key);
+        sessionStorage.removeItem(key);
       } catch (error) {
         console.error('Error al eliminar de localStorage:', error);
       }

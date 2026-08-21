@@ -111,20 +111,20 @@
                             <!-- Acciones -->
                             <td data-label="Acciones"
                                 class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
-                                <button title="Ver Detalles" (click)="visualizarModal(data)"
+                                <button title="Ver Detalles" (click)="visualizarModal(data)" *hasPermission="'COTIZACION_VER'"
                                     class="text-gray-500 hover:text-gray-700 text-2xl">
                                     <i class="ph ph-eye"></i>
                                 </button>
-                                <button title="Confirmar Aceptación" *ngIf="data.estado === 'PENDIENTE'"
+                                <button title="Confirmar Aceptación" *hasPermission="'COTIZACION_EDITAR'" [hidden]="data.estado !== 'PENDIENTE'"
                                     [routerLink]="['/home/confirmar-cotizacion', data.solicitud.idSolicitud]"
                                     class="text-green-700 hover:text-green-900 text-2xl">
                                     <i class="ph ph-check-circle"></i>
                                 </button>
                                 <button title="Editar" class="text-blue-500 hover:text-blue-700 text-2xl"
-                                    (click)="abrirModal(data)" *ngIf="data.estado !== 'CADUCADA'">
+                                    (click)="abrirModal(data)" *hasPermission="'COTIZACION_EDITAR'" [hidden]="data.estado === 'CADUCADA'">
                                     <i class="ph ph-pencil-simple"></i>
                                 </button>
-                                <button title="Imprimir" class="text-purple-500 hover:text-purple-700 text-2xl"
+                                <button title="Imprimir" class="text-purple-500 hover:text-purple-700 text-2xl" *hasPermission="'COTIZACION_VER'"
                                     (click)="imprimirCotizacion(data)">
                                     <i class="ph ph-printer"></i>
                                 </button>

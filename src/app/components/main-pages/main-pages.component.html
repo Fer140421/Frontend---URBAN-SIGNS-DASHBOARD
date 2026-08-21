@@ -20,7 +20,7 @@
 
         <nav (click)="closeSidebarOnMobile()" class="space-y-4" aria-label="Navegación principal">
             <!-- ✅ SECCIÓN PERSONAL - Solo Administrador -->
-            <div *hasRole="'ROLE_Gerente'">
+            <div *ngIf="canAccessPersonal()">
                 <button (click)="$event.stopPropagation(); toggleSubmenu('personal')"
                     class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
                     <span><i class="ph ph-user-gear"></i> Personal</span>
@@ -29,19 +29,23 @@
                 </button>
 
                 <div *ngIf="submenuAbierto['personal']" class="ml-4 mt-2 flex flex-col gap-1">
-                    <a routerLink="list-staff"
+                    <a routerLink="list-staff" *hasPermission="'EMPLEADO_VER'"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-identification-card"></i>Lista de empleados
                     </a>
-                    <a routerLink="list-users"
+                    <a routerLink="list-users" *hasRole="'Gerente'"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-user-list"></i>Lista de usuarios
                     </a>
-                    <a routerLink="roles"
+                    <a routerLink="roles" *hasRole="'Gerente'"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-identification-card"></i>Asignación de roles
                     </a>
-                    <a routerLink="accesos"
+                    <a routerLink="permisos-por-rol" *hasRole="'Gerente'"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-shield-check"></i>Permisos por rol
+                    </a>
+                    <a routerLink="accesos" *hasRole="'Gerente'"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-identification-card"></i>Accesos
                     </a>
@@ -49,7 +53,7 @@
             </div>
 
             <!-- ✅ SECCIÓN COTIZACIONES - Administrador y Vendedor -->
-            <div *hasRole="['ROLE_Administrador', 'ROLE_Gerente', 'ROLE_Vendedor']">
+            <div *hasPermission="['SOLICITUD_COTIZACION_VER', 'SOLICITUD_COTIZACION_CREAR', 'SOLICITUD_COTIZACION_EDITAR', 'COTIZACION_VER', 'COTIZACION_CREAR', 'COTIZACION_EDITAR']">
                 <button (click)="$event.stopPropagation(); toggleSubmenu('cotizacion')"
                     class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
                     <span><i class="ph ph-file-text"></i> Cotizaciones</span>
@@ -58,18 +62,18 @@
                 </button>
 
                 <div *ngIf="submenuAbierto['cotizacion']" class="ml-4 mt-2 flex flex-col gap-1">
-                    <a routerLink="list-solicitudes"
+                    <a routerLink="list-solicitudes" *hasPermission="['SOLICITUD_COTIZACION_VER', 'SOLICITUD_COTIZACION_CREAR', 'SOLICITUD_COTIZACION_EDITAR']"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-file-plus"></i> Lista de solicitudes
                     </a>
-                    <a routerLink="list-cotizaciones"
+                    <a routerLink="list-cotizaciones" *hasPermission="['COTIZACION_VER', 'COTIZACION_CREAR', 'COTIZACION_EDITAR']"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-files"></i> Lista de cotizaciones
                     </a>
                 </div>
             </div>
 
-            <div *hasRole="['ROLE_Administrador','ROLE_Gerente', 'ROLE_Vendedor']">
+            <div *hasPermission="'ORDEN_IMPRESION_VER'">
                 <button (click)="$event.stopPropagation(); toggleSubmenu('orden-impresion')"
                     class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
                     <span><i class="ph ph-file-text"></i> Orden de Impresion</span>
@@ -89,7 +93,7 @@
                 </div>
             </div>
 
-            <div *hasRole="['ROLE_Administrador','ROLE_Gerente','ROLE_Almacen']">
+            <div *hasPermission="['MATERIAL_VER', 'HERRAMIENTA_VER', 'LOTE_VER', 'CATEGORIA_VER']">
                 <button (click)="$event.stopPropagation(); toggleSubmenu('inventarios')"
                     class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
                     <span><i class="ph ph-package"></i> Inventarios</span>
@@ -98,44 +102,44 @@
                 </button>
 
                 <div *ngIf="submenuAbierto['inventarios']" class="ml-4 mt-2 flex flex-col gap-1">
-                    <a routerLink="list-inventory-production"
+                    <a routerLink="list-inventory-production" *hasPermission="'MATERIAL_VER'"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-package"></i>Materiales de produccion
                     </a>
-                    <a routerLink="list-inventory-materials"
+                    <a routerLink="list-inventory-materials" *hasPermission="'HERRAMIENTA_VER'"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-archive-box"></i>Herramientas de trabajo
                     </a>
-                    <a routerLink="list-stock"
+                    <a routerLink="list-stock" *hasPermission="['MATERIAL_VER', 'LOTE_VER']"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-package"></i>Stock de materiales
                     </a>
-                    <a routerLink="list-category"
+                    <a routerLink="list-category" *hasPermission="'CATEGORIA_VER'"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-clipboard-text"></i> Categorías de materiales
                     </a>
                 </div>
             </div>
 
-            <a routerLink="list-pedidos" *hasRole="['ROLE_Administrador','ROLE_Gerente','ROLE_Almacen', 'ROLE_Vendedor']"
+            <a routerLink="list-pedidos" *hasPermission="'PEDIDO_VER'"
                 class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
                 <i class="ph ph-user-list"></i> Pedidos
             </a>
 
             <!-- ✅ CLIENTES - Administrador y Vendedor -->
-            <a routerLink="list-clients" *hasRole="['ROLE_Administrador','ROLE_Gerente', 'ROLE_Vendedor']"
+            <a routerLink="list-clients" *hasPermission="'CLIENTE_VER'"
                 class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
                 <i class="ph ph-users-three"></i> Clientes
             </a>
 
             <!-- ✅ PROVEEDORES - Administrador y Almacen -->
-            <a routerLink="list-suppliers" *hasRole="['ROLE_Administrador','ROLE_Gerente', 'ROLE_Almacen']"
+            <a routerLink="list-suppliers" *hasPermission="'PROVEEDOR_VER'"
                 class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
                 <i class="ph ph-truck"></i> Proveedores
             </a>
 
             <!-- ✅ COMPRAS - Administrador y Almacen -->
-            <a routerLink="list-compras" *hasRole="['ROLE_Administrador','ROLE_Gerente', 'ROLE_Almacen']"
+            <a routerLink="list-compras" *hasPermission="['COMPRA_VER', 'COMPRA_CREAR', 'COMPRA_EDITAR']"
                 class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
                 <i class="ph ph-package"></i> Compras
             </a>
@@ -143,19 +147,19 @@
 
 
             <!-- ✅ SERVICIOS - Administrador -->
-            <a routerLink="list-trabajos" *hasRole="['ROLE_Administrador','ROLE_Gerente']"
+            <a routerLink="list-trabajos" *hasPermission="'TRABAJO_VER'"
                 class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
                 <i class="ph ph-clipboard-text"></i> Servicios
             </a>
 
             <!-- ✅ SEGUIMIENTO - Administrador, Vendedor y Almacen -->
-            <a routerLink="seguimiento" *hasRole="['ROLE_Gerente', 'ROLE_Vendedor', 'ROLE_Almacen']"
+            <a routerLink="seguimiento" *hasPermission="'PLANIFICACION_VER'"
                 class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
                 <i class="ph ph-clipboard-text"></i> Seguimiento de trabajos
             </a>
 
             <!-- ✅ PRÉSTAMOS - Administrador y Almacen -->
-            <a routerLink="list-prestamos" *hasRole="['ROLE_Gerente', 'ROLE_Almacen']"
+            <a routerLink="list-prestamos" *hasPermission="'PRESTAMO_VER'"
                 class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
                 <i class="ph ph-archive-box"></i> Préstamos de materiales
             </a>
@@ -167,7 +171,7 @@
             </a>-->
 
             <!-- ✅ ORDEN DE TRABAJO - Administrador -->
-            <a routerLink="list-ordenes-trabajo" *hasRole="'ROLE_Gerente'"
+            <a routerLink="list-ordenes-trabajo" *hasPermission="'COTIZACION_VER'"
                 class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
                 <i class="ph ph-clipboard-text"></i> dashboard cotizaciones 
             </a>
@@ -178,7 +182,7 @@
             </a>-->
 
             <!-- ✅ REPORTES - Solo Administrador -->
-            <a routerLink="dashboard" *hasRole="['ROLE_Administrador', 'ROLE_Gerente']"
+            <a routerLink="dashboard" *hasPermission="'DASHBOARD_VER'"
                 class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
                 <i class="ph ph-chart-bar"></i> Reportes
             </a>
@@ -211,6 +215,24 @@
 
             <div class="flex items-center gap-4">
                 <!-- Notificación -->
+                <div class="flex items-center rounded-lg border border-[#FFD000]/50 p-0.5" aria-label="Seleccionar tema">
+                    <button type="button" (click)="setTheme('light')"
+                        [class.bg-[#FFD000]]="themeService.currentTheme() === 'light'"
+                        [class.text-black]="themeService.currentTheme() === 'light'"
+                        [class.text-[#FFD000]]="themeService.currentTheme() !== 'light'"
+                        class="w-8 h-8 inline-flex items-center justify-center rounded-md hover:bg-[#FFD000] hover:text-black transition-colors"
+                        aria-label="Activar modo claro" title="Modo claro">
+                        <i class="ph ph-sun text-lg"></i>
+                    </button>
+                    <button type="button" (click)="setTheme('dark')"
+                        [class.bg-[#FFD000]]="themeService.currentTheme() === 'dark'"
+                        [class.text-black]="themeService.currentTheme() === 'dark'"
+                        [class.text-[#FFD000]]="themeService.currentTheme() !== 'dark'"
+                        class="w-8 h-8 inline-flex items-center justify-center rounded-md hover:bg-[#FFD000] hover:text-black transition-colors"
+                        aria-label="Activar modo oscuro" title="Modo oscuro">
+                        <i class="ph ph-moon text-lg"></i>
+                    </button>
+                </div>
                 <button class="relative text-[#FFD000] hover:text-white transition-colors duration-200 group"
                     (click)="onNotificationClick()">
                     <i class="ph ph-bell text-2xl transform group-hover:scale-110 transition-transform duration-200"

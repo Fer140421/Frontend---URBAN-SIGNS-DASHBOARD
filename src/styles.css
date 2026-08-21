@@ -483,3 +483,64 @@ app-main-pages textarea[readonly] {
     transform: none;
   }
 }
+
+/* Tema oscuro para las superficies, textos y controles del área administrativa. */
+html.dark {
+  color-scheme: dark;
+  --erp-field-border: #475569;
+  --erp-field-border-hover: #64748b;
+  --erp-field-text: #e5e7eb;
+  --erp-field-placeholder: #94a3b8;
+  --erp-modal-border: #475569;
+  --erp-modal-surface: #1f2937;
+  --erp-surface: #1f2937;
+  --erp-canvas: #111827;
+  --erp-border: #374151;
+  --erp-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.24);
+  --erp-shadow-md: 0 8px 20px rgb(0 0 0 / 0.28);
+}
+
+html.dark,
+html.dark body {
+  background-color: #111827;
+}
+
+html.dark app-main-pages { color: #e5e7eb; }
+html.dark app-main-pages .bg-gray-50,
+html.dark app-main-pages .bg-gray-100,
+html.dark app-main-pages .bg-slate-50 { background-color: #111827 !important; }
+html.dark app-main-pages .bg-white { background-color: #1f2937 !important; }
+html.dark app-main-pages .bg-black { background-color: #1f2937 !important; }
+html.dark app-main-pages .bg-gray-200 { background-color: #374151 !important; }
+html.dark app-main-pages .bg-gray-300 { background-color: #4b5563 !important; }
+html.dark app-main-pages .bg-yellow-50 { background-color: #3b3420 !important; }
+html.dark app-main-pages .text-gray-900,
+html.dark app-main-pages .text-gray-800 { color: #f9fafb !important; }
+html.dark app-main-pages .text-gray-700,
+html.dark app-main-pages .text-gray-600 { color: #d1d5db !important; }
+html.dark app-main-pages .text-gray-500,
+html.dark app-main-pages .text-gray-400 { color: #9ca3af !important; }
+html.dark app-main-pages .border-gray-100,
+html.dark app-main-pages .border-gray-200,
+html.dark app-main-pages .border-gray-300,
+html.dark app-main-pages .divide-gray-100,
+html.dark app-main-pages .divide-gray-200 { border-color: #374151 !important; }
+html.dark app-main-pages input:not([type="checkbox"]):not([type="radio"]),
+html.dark app-main-pages select,
+html.dark app-main-pages textarea { background-color: #111827 !important; color: #e5e7eb !important; }
+html.dark app-main-pages .hover\:bg-gray-50:hover,
+html.dark app-main-pages .hover\:bg-gray-100:hover { background-color: #374151 !important; }
+html.dark app-main-pages .hover\:bg-black:hover,
+html.dark app-main-pages .hover\:bg-gray-800:hover { background-color: #374151 !important; }
+
+/* Algunos módulos históricos fijan text-black incluso sobre superficies oscuras. */
+html.dark app-main-pages .text-black { color: #f9fafb !important; }
+
+/* En los controles amarillos el texto negro conserva el contraste correcto. */
+html.dark app-main-pages header .text-black,
+html.dark app-main-pages .bg-yellow-400.text-black,
+html.dark app-main-pages .bg-yellow-500.text-black,
+html.dark app-main-pages .bg-yellow-600.text-black,
+html.dark app-main-pages .bg-yellow-400 .text-black,
+html.dark app-main-pages .bg-yellow-500 .text-black,
+html.dark app-main-pages .bg-yellow-600 .text-black { color: #111827 !important; }

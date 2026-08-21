@@ -9,11 +9,12 @@ import { MaterialProduccionService } from '../../../../../core/services/material
 import { UnidadMedidaService } from '../../../../../core/services/unidadMedida/unidad-medida.service';
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
+import { HasPermissionDirective } from '../../../../../shared/directives/has-permission.directive';
 
 @Component({
   selector: 'app-list-compras',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, FormsModule, LoadingComponent, ViewToggleComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, FormsModule, LoadingComponent, ViewToggleComponent, HasPermissionDirective],
   templateUrl: './list-compras.component.html',
   styleUrl: './list-compras.component.css'
 })

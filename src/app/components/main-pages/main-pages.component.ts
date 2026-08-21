@@ -5,11 +5,13 @@ import { CommonModule } from '@angular/common';
 import { LoginService } from '../../core/services/login/login.service';
 import { NotificacionesComponent } from "../../shared/notificaciones/notificaciones/notificaciones.component";
 import { HasRoleDirective } from '../../shared/directives/has-role.directive';
+import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
+import { Theme, ThemeService } from '../../core/services/theme/theme.service';
 
 @Component({
   selector: 'app-main-pages',
   standalone: true,
-  imports: [RouterModule, CommonModule, NotificacionesComponent, HasRoleDirective],
+  imports: [RouterModule, CommonModule, NotificacionesComponent, HasRoleDirective, HasPermissionDirective],
   templateUrl: './main-pages.component.html',
   styleUrl: './main-pages.component.css'
 })
@@ -18,6 +20,7 @@ export class MainPagesComponent {
   storageService = inject(StorageService);
   loginService = inject(LoginService);
   router = inject(Router);
+  themeService = inject(ThemeService);
   notificationState = '';
   menuAbierto = false;
   submenuAbierto: { [key: string]: boolean } = {};
@@ -27,6 +30,10 @@ export class MainPagesComponent {
 
   logout() {
     this.loginService.logout().subscribe();
+  }
+
+  canAccessPersonal(): boolean {
+    return this.loginService.hasRole('Gerente') || this.loginService.hasPermission('EMPLEADO_VER');
   }
 
   toggleSidebar(): void {
@@ -77,6 +84,10 @@ export class MainPagesComponent {
 
   closeNotifications() {
     this.showNotifications = false;
+  }
+
+  setTheme(theme: Theme): void {
+    this.themeService.setTheme(theme);
   }
 
 

@@ -9,6 +9,7 @@ import { ModificarSolicitudComponent } from '../modificar-solicitud/modificar-so
 import { VisualizarComponent } from "../visualizar/visualizar.component";
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
+import { HasPermissionDirective } from '../../../../../shared/directives/has-permission.directive';
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 (pdfMake as any).vfs = (pdfFonts as any).vfs;
@@ -16,7 +17,7 @@ import pdfFonts from 'pdfmake/build/vfs_fonts';
 @Component({
   selector: 'app-list-cotizacion',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, ModificarSolicitudComponent, VisualizarComponent, LoadingComponent, ViewToggleComponent],
+  imports: [CommonModule, FormsModule, RouterModule, ModificarSolicitudComponent, VisualizarComponent, LoadingComponent, ViewToggleComponent, HasPermissionDirective],
   templateUrl: './list-solicitudes.component.html',
   styleUrl: './list-solicitudes.component.css'
 })

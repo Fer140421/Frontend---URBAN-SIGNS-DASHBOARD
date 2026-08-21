@@ -9,6 +9,7 @@ import { DetallesCotizacionComponent } from "../detalles-cotizacion/detalles-cot
 import { ModificarCotizacionComponent } from "../modificar-cotizacion/modificar-cotizacion.component";
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
+import { HasPermissionDirective } from '../../../../../shared/directives/has-permission.directive';
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 (pdfMake as any).vfs = (pdfFonts as any).vfs;
@@ -16,7 +17,7 @@ import pdfFonts from 'pdfmake/build/vfs_fonts';
 @Component({
   selector: 'app-list-cotizaciones',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, DetallesCotizacionComponent, ModificarCotizacionComponent, LoadingComponent, ViewToggleComponent],
+  imports: [CommonModule, FormsModule, RouterModule, DetallesCotizacionComponent, ModificarCotizacionComponent, LoadingComponent, ViewToggleComponent, HasPermissionDirective],
   templateUrl: './list-cotizaciones.component.html',
   styleUrl: './list-cotizaciones.component.css'
 })
