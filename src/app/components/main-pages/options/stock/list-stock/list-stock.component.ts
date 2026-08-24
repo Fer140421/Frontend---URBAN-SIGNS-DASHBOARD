@@ -13,11 +13,15 @@ import { ModificarSobranteComponent } from "../../sobrantes/modificar-sobrante/m
 import { SobrantesService } from '../../../../../core/services/sobrantes/sobrantes.service';
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
+import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
+import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
+import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 
 @Component({
   selector: 'app-list-stock',
   standalone: true,
-  imports: [CommonModule, FormsModule, DetalleLoteComponent, LoadingComponent, ViewToggleComponent],
+  imports: [CommonModule, FormsModule, DetalleLoteComponent, LoadingComponent, ViewToggleComponent,
+    ResponsiveDataViewComponent, DataHeaderDirective, DataRowDirective, DataCardDirective, ActionIconButtonComponent],
   templateUrl: './list-stock.component.html',
   styleUrl: './list-stock.component.css'
 })
@@ -32,6 +36,7 @@ export class ListStockComponent implements OnInit {
   listCategorias: any[] = [];
   Math = Math;
   cargando = true;
+  cargandoDetalle = false;
   currentPage = 0;
   pageSize = 5;
   totalPages = 0;
@@ -152,10 +157,10 @@ export class ListStockComponent implements OnInit {
       next: (detalle) => {
         this.materialSeleccionado = detalle;
         this.mostrarModalVisualizacion = true;
-        this.cargando = false;
+        this.cargandoDetalle = false;
       },
       error: (err) => {
-        this.cargando = false;
+        this.cargandoDetalle = false;
         this.notificacionService.error('No se pudo cargar el detalle de la solicitud');
       }
     });
@@ -163,7 +168,7 @@ export class ListStockComponent implements OnInit {
 
   abrirModal(material: any): void {
     this.mostrarModalVisualizacion = true;
-    this.cargando = true;
+    this.cargandoDetalle = true;
     this.visualizarLotes(material);
     this.visualizarResiduos(material);
   }
@@ -173,10 +178,10 @@ export class ListStockComponent implements OnInit {
       next: (detalle) => {
         this.sobranteSeleccionado = detalle.content;
         this.mostrarModalVisualizacion = true;
-        this.cargando = false;
+        this.cargandoDetalle = false;
       },
       error: (err) => {
-        this.cargando = false;
+        this.cargandoDetalle = false;
         this.notificacionService.error('No se pudo cargar el detalle de la solicitud');
       }
     });

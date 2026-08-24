@@ -12,11 +12,16 @@ import { DetallesPedidoComponent } from "./detalles-pedido/detalles-pedido.compo
 import { ModificarOrdenImpresionComponent } from "./modificar-orden-impresion/modificar-orden-impresion.component";
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
+import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
+import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
+import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 
 @Component({
   selector: 'app-emision-orden-impresion',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, DetallesPedidoComponent, ModificarOrdenImpresionComponent, LoadingComponent, ViewToggleComponent],
+  imports: [CommonModule, FormsModule, RouterModule, DetallesPedidoComponent, ModificarOrdenImpresionComponent,
+    LoadingComponent, ViewToggleComponent, ResponsiveDataViewComponent, DataHeaderDirective, DataRowDirective,
+    DataCardDirective, ActionIconButtonComponent],
   templateUrl: './emision-orden-impresion.component.html',
   styleUrl: './emision-orden-impresion.component.css'
 })
@@ -34,6 +39,7 @@ export class EmisionOrdenImpresionComponent {
   ListOrdenImpresion: any[] = [];
   Math = Math;
   cargando = true;
+  cargandoDetalle = false;
   mostrarModalModificacion = false;
   mostrarModalVisualizacion = false;
   searchTerm = '';
@@ -45,6 +51,24 @@ export class EmisionOrdenImpresionComponent {
   pedido: any;
   pedidoSeleccionado: any;
   estadoPedidos: string = 'EN_PROCESO'
+
+  get pedidosFiltrados(): any[] {
+    const termino = this.searchTerm.trim().toLowerCase();
+    if (!termino) return this.listPedidos;
+    return this.listPedidos.filter(pedido =>
+      [pedido.idPedido, pedido.nombreCliente, pedido.codCotizacion, pedido.estadoPedido]
+        .some(valor => String(valor ?? '').toLowerCase().includes(termino))
+    );
+  }
+
+  get ordenesFiltradas(): any[] {
+    const termino = this.searchTerm.trim().toLowerCase();
+    if (!termino) return this.ListOrdenImpresion;
+    return this.ListOrdenImpresion.filter(orden =>
+      [orden.nroOrden, orden.usuario?.userAcces, orden.estado]
+        .some(valor => String(valor ?? '').toLowerCase().includes(termino))
+    );
+  }
 
 
   ngOnInit(): void {
@@ -162,15 +186,15 @@ export class EmisionOrdenImpresionComponent {
   }
 
   visualizarModal(pedido: any): void {
-    this.cargando = true;
+    this.cargandoDetalle = true;
     this.pedidoService.obtenerDetallesPedido(pedido.idPedido).subscribe({
       next: (detalle) => {
         this.pedidoSeleccionado = detalle;
         this.mostrarModalVisualizacion = true;
-        this.cargando = false;
+        this.cargandoDetalle = false;
       },
       error: (err) => {
-        this.cargando = false;
+        this.cargandoDetalle = false;
         this.notificationService.error('No se pudo cargar el detalle del pedido');
       }
     });

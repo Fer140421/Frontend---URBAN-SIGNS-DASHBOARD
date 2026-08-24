@@ -7,11 +7,26 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
+import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
+import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
+import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 
 @Component({
   selector: 'app-list-staff',
   standalone: true,
-  imports: [RouterModule, CommonModule, ReactiveFormsModule, FormsModule, LoadingComponent, ViewToggleComponent],
+  imports: [
+    RouterModule,
+    CommonModule,
+    ReactiveFormsModule,
+    FormsModule,
+    LoadingComponent,
+    ViewToggleComponent,
+    ResponsiveDataViewComponent,
+    DataHeaderDirective,
+    DataRowDirective,
+    DataCardDirective,
+    ActionIconButtonComponent
+  ],
   templateUrl: './list-staff.component.html',
   styleUrl: './list-staff.component.css'
 })

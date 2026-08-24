@@ -6,11 +6,15 @@ import { FormsModule } from '@angular/forms';
 import { DetalleAccesoComponent } from "../detalle-acceso/detalle-acceso.component";
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
+import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
+import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
+import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 
 @Component({
   selector: 'app-accesos',
   standalone: true,
-  imports: [CommonModule, FormsModule, DetalleAccesoComponent, LoadingComponent, ViewToggleComponent],
+  imports: [CommonModule, FormsModule, DetalleAccesoComponent, LoadingComponent, ViewToggleComponent,
+    ResponsiveDataViewComponent, DataHeaderDirective, DataRowDirective, DataCardDirective, ActionIconButtonComponent],
   templateUrl: './accesos.component.html',
   styleUrl: './accesos.component.css'
 })

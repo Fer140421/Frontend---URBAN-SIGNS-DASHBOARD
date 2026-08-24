@@ -7,11 +7,15 @@ import { OrdenImpresionService } from '../../../../../core/services/orden-impres
 import { CommonModule } from '@angular/common';
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
+import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
+import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
+import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 
 @Component({
   selector: 'app-recepcion-orden-impresion',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, LoadingComponent, ViewToggleComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, LoadingComponent, ViewToggleComponent,
+    ResponsiveDataViewComponent, DataHeaderDirective, DataRowDirective, DataCardDirective, ActionIconButtonComponent],
   templateUrl: './recepcion-orden-impresion.component.html',
   styleUrl: './recepcion-orden-impresion.component.css'
 })

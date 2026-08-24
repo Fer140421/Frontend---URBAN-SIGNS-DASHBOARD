@@ -1,4 +1,4 @@
-<div class="flex h-screen overflow-hidden bg-gray-100">
+<div class="flex h-screen h-dvh max-h-screen max-h-dvh overflow-hidden overscroll-none bg-gray-100">
     <!-- Sidebar -->
     <aside id="sidebar"
         [class.sidebar-collapsed]="sidebarCollapsed"
@@ -193,7 +193,7 @@
         class="fixed inset-0 bg-black/30 z-40 md:hidden transition-opacity duration-300" aria-hidden="true">
     </div>
 
-    <main class="flex-1 min-w-0 p-2 overflow-y-auto bg-gray-100">
+    <main class="flex-1 min-w-0 min-h-0 h-full p-2 overflow-y-auto overflow-x-hidden overscroll-y-contain bg-gray-100">
         <header class="sticky top-0 z-50 flex justify-between p-3 mb-2 bg-black rounded-md shadow-lg">
             <div class="flex items-center gap-4">
                 <button (click)="openSidebarOnMobile()" class="md:hidden text-[#FFD000] focus:outline-none"

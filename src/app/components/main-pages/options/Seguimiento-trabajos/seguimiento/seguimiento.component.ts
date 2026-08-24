@@ -8,6 +8,9 @@ import { NotificationService } from '../../../../../core/services/notification/n
 import { PedidosService } from '../../../../../core/services/pedidos/pedidos.service';
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
+import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
+import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
+import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 // Interfaces
 interface Trabajo {
   id: number;
@@ -45,7 +48,8 @@ interface ColumnaKanban {
 @Component({
   selector: 'app-seguimiento',
   standalone: true,
-  imports: [CommonModule, FormsModule, LoadingComponent, ViewToggleComponent],
+  imports: [CommonModule, FormsModule, LoadingComponent, ViewToggleComponent, ResponsiveDataViewComponent,
+    DataHeaderDirective, DataRowDirective, DataCardDirective, ActionIconButtonComponent],
   templateUrl: './seguimiento.component.html',
   styleUrl: './seguimiento.component.css'
 })

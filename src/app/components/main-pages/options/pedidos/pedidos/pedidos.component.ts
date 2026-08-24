@@ -9,11 +9,16 @@ import { VerDetallesComponent } from "../ver-detalles/ver-detalles.component";
 import { CompletarPedidoComponent } from "../completar-pedido/completar-pedido.component";
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
+import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
+import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
+import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 
 @Component({
   selector: 'app-pedidos',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, VerDetallesComponent, CompletarPedidoComponent, LoadingComponent, ViewToggleComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, VerDetallesComponent, CompletarPedidoComponent,
+    LoadingComponent, ViewToggleComponent, ResponsiveDataViewComponent, DataHeaderDirective, DataRowDirective,
+    DataCardDirective, ActionIconButtonComponent],
   templateUrl: './pedidos.component.html',
   styleUrl: './pedidos.component.css'
 })
@@ -33,6 +38,7 @@ export class PedidosComponent {
   categories: Category[] = [];
   filteredCategories: Category[] = [];
   cargando = false;
+  cargandoAccion = false;
 
   isModalOpen = false;
   isEditing = false;
@@ -157,15 +163,15 @@ export class PedidosComponent {
 
 
   visualizarModal(pedido: any): void {
-    this.cargando = true;
+    this.cargandoAccion = true;
     this.pedidoService.obtenerDetallesPedido(pedido.idPedido).subscribe({
       next: (detalle) => {
         this.pedidoSeleccionado = detalle;
         this.mostrarModalVisualizacion = true;
-        this.cargando = false;
+        this.cargandoAccion = false;
       },
       error: (err) => {
-        this.cargando = false;
+        this.cargandoAccion = false;
         console.error('Error al cargar detalle:', err);
         this.notificationService.error('No se pudo cargar el detalle del pedido');
       }
@@ -174,15 +180,15 @@ export class PedidosComponent {
 
 
   completarPedido(pedido: any): void {
-    this.cargando = true;
+    this.cargandoAccion = true;
     this.pedidoService.obtenerDetallesPedido(pedido.idPedido).subscribe({
       next: (detalle) => {
         this.pedidoSeleccionado = detalle;
         this.mostrarModalCompletar = true;
-        this.cargando = false;
+        this.cargandoAccion = false;
       },
       error: (err) => {
-        this.cargando = false;
+        this.cargandoAccion = false;
         console.error('Error al cargar detalle:', err);
         this.notificationService.error('No se pudo cargar el detalle del pedido');
       }
@@ -229,10 +235,10 @@ export class PedidosComponent {
 
   verFactura(idPedido: number): void {
     console.log('Verificando factura para el pedido ID:', idPedido);
-    this.cargando = true;
+    this.cargandoAccion = true;
     this.pedidoService.obtenerFactura(idPedido).subscribe({
       next: (factura) => {
-        this.cargando = false;
+        this.cargandoAccion = false;
         if (factura && factura.urlQr) {
           // Abrir la URL en una nueva pestaña
           window.open(factura.urlQr, '_blank');
@@ -241,7 +247,7 @@ export class PedidosComponent {
         }
       },
       error: (err) => {
-        this.cargando = false;
+        this.cargandoAccion = false;
         console.error(err);
         this.notificationService.error('No se encontró factura para este pedido.');
       }

@@ -3,17 +3,22 @@ import { Alerta, Cotizacion, PruebaService, Resumen } from '../../../../../core/
 import { CommonEngine } from '@angular/ssr';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
+import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
+import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 import { Chart, ChartConfiguration, ChartData, ChartType, registerables } from 'chart.js';
 Chart.register(...registerables);
 
 @Component({
   selector: 'app-orden-trabajo',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, ResponsiveDataViewComponent,
+    DataHeaderDirective, DataRowDirective, DataCardDirective, ViewToggleComponent],
   templateUrl: './orden-trabajo.component.html',
   styleUrl: './orden-trabajo.component.css'
 })
 export class OrdenTrabajoComponent {
+  viewMode: 'list' | 'cards' = 'list';
   @ViewChild('chartEstados') chartEstadosRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild('chartMontos') chartMontosRef!: ElementRef<HTMLCanvasElement>;
 
@@ -118,7 +123,7 @@ export class OrdenTrabajoComponent {
                 beginAtZero: true,
                 ticks: {
                   callback: function (value) {
-                    return '$' + value.toLocaleString();
+                    return 'Bs ' + value.toLocaleString('es-BO');
                   }
                 }
               }
@@ -157,7 +162,7 @@ export class OrdenTrabajoComponent {
   }
 
   formatearMonto(monto: number): string {
-    return '$' + monto.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return 'Bs ' + monto.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   formatearFecha(fecha: string): string {

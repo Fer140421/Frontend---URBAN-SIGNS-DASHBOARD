@@ -10,6 +10,9 @@ import { ModificarCotizacionComponent } from "../modificar-cotizacion/modificar-
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 import { HasPermissionDirective } from '../../../../../shared/directives/has-permission.directive';
+import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
+import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
+import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 (pdfMake as any).vfs = (pdfFonts as any).vfs;
@@ -17,7 +20,9 @@ import pdfFonts from 'pdfmake/build/vfs_fonts';
 @Component({
   selector: 'app-list-cotizaciones',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, DetallesCotizacionComponent, ModificarCotizacionComponent, LoadingComponent, ViewToggleComponent, HasPermissionDirective],
+  imports: [CommonModule, FormsModule, RouterModule, DetallesCotizacionComponent, ModificarCotizacionComponent,
+    LoadingComponent, ViewToggleComponent, HasPermissionDirective, ResponsiveDataViewComponent,
+    DataHeaderDirective, DataRowDirective, DataCardDirective, ActionIconButtonComponent],
   templateUrl: './list-cotizaciones.component.html',
   styleUrl: './list-cotizaciones.component.css'
 })
@@ -42,6 +47,7 @@ export class ListCotizacionesComponent {
   cotizacionSeleccionada: any;
   solicitudes: any[] = [];
   cargando = false;
+  cargandoDetalle = false;
   ListCotizaciones: any[] = [];
   isDeleteModalOpen: boolean = false;
   ordenSeleccionada: any = null;
@@ -89,7 +95,8 @@ export class ListCotizacionesComponent {
   }
 
   buscar() {
-    this.currentPage = 0;
+    this.currentPage = 1;
+    this.searchTerm = this.terminoBusqueda.trim();
     this.loadCotizaciones();
   }
 
@@ -278,15 +285,15 @@ export class ListCotizacionesComponent {
 
 
   abrirModal(solicitud: any): void {
-    this.cargando = true;
+    this.cargandoDetalle = true;
     this.cotService.obtenerDetalleCotizacion(solicitud.idCotizacion).subscribe({
       next: (detalle) => {
         this.cotizacionSeleccionada = detalle;
         this.mostrarModalModificacion = true;
-        this.cargando = false;
+        this.cargandoDetalle = false;
       },
       error: (err) => {
-        this.cargando = false;
+        this.cargandoDetalle = false;
         this.notificacionService.error('No se pudo cargar el detalle de la solicitud');
       }
     });
@@ -300,15 +307,15 @@ export class ListCotizacionesComponent {
   }
 
   visualizarModal(solicitud: any): void {
-    this.cargando = true;
+    this.cargandoDetalle = true;
     this.cotService.obtenerDetalleCotizacion(solicitud.idCotizacion).subscribe({
       next: (detalle) => {
         this.cotizacionSeleccionada = detalle;
         this.mostrarModalVisualizacion = true;
-        this.cargando = false;
+        this.cargandoDetalle = false;
       },
       error: (err) => {
-        this.cargando = false;
+        this.cargandoDetalle = false;
         this.notificacionService.error('No se pudo cargar el detalle de la solicitud');
       }
     });

@@ -8,12 +8,26 @@ import { NotificationService } from '../../../../../core/services/notification/n
 import { MaterialService } from '../../../../../core/services/materials/material.service';
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
+import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
+import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
+import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 
 
 @Component({
   selector: 'app-list-prestamos',
   standalone: true,
-  imports: [RouterModule, FormsModule, CommonModule, LoadingComponent, ViewToggleComponent],
+  imports: [
+    RouterModule,
+    FormsModule,
+    CommonModule,
+    LoadingComponent,
+    ViewToggleComponent,
+    ResponsiveDataViewComponent,
+    DataHeaderDirective,
+    DataRowDirective,
+    DataCardDirective,
+    ActionIconButtonComponent
+  ],
   templateUrl: './list-prestamos.component.html',
   styleUrl: './list-prestamos.component.css'
 })

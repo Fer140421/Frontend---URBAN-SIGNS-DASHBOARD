@@ -10,6 +10,9 @@ import { VisualizarComponent } from "../visualizar/visualizar.component";
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 import { HasPermissionDirective } from '../../../../../shared/directives/has-permission.directive';
+import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
+import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
+import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 (pdfMake as any).vfs = (pdfFonts as any).vfs;
@@ -17,7 +20,21 @@ import pdfFonts from 'pdfmake/build/vfs_fonts';
 @Component({
   selector: 'app-list-cotizacion',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, ModificarSolicitudComponent, VisualizarComponent, LoadingComponent, ViewToggleComponent, HasPermissionDirective],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    ModificarSolicitudComponent,
+    VisualizarComponent,
+    LoadingComponent,
+    ViewToggleComponent,
+    HasPermissionDirective,
+    ResponsiveDataViewComponent,
+    DataHeaderDirective,
+    DataRowDirective,
+    DataCardDirective,
+    ActionIconButtonComponent
+  ],
   templateUrl: './list-solicitudes.component.html',
   styleUrl: './list-solicitudes.component.css'
 })
@@ -42,6 +59,7 @@ export class ListSolicitudesComponent implements OnInit {
   solicitudSeleccionada: any;
   solicitudes: any[] = [];
   cargando = false;
+  cargandoDetalle = false;
   isDeleteModalOpen: boolean = false;
   ordenSeleccionada: any = null;
 
@@ -124,30 +142,32 @@ export class ListSolicitudesComponent implements OnInit {
   }
 
   abrirModal(solicitud: any): void {
-    this.cargando = true;
+    if (this.cargandoDetalle) return;
+    this.cargandoDetalle = true;
     this.solicitudesService.obtenerDetalle(solicitud.idSolicitud).subscribe({
       next: (detalle) => {
         this.solicitudSeleccionada = detalle;
         this.mostrarModalModificacion = true;
-        this.cargando = false;
+        this.cargandoDetalle = false;
       },
-      error: (err) => {
-        this.cargando = false;
+      error: () => {
+        this.cargandoDetalle = false;
         this.notificacionService.error('No se pudo cargar el detalle de la solicitud');
       }
     });
   }
 
   visualizarModal(solicitud: any): void {
-    this.cargando = true;
+    if (this.cargandoDetalle) return;
+    this.cargandoDetalle = true;
     this.solicitudesService.obtenerDetalle(solicitud.idSolicitud).subscribe({
       next: (detalle) => {
         this.solicitudSeleccionada = detalle;
         this.mostrarModalVisualizacion = true;
-        this.cargando = false;
+        this.cargandoDetalle = false;
       },
-      error: (err) => {
-        this.cargando = false;
+      error: () => {
+        this.cargandoDetalle = false;
         this.notificacionService.error('No se pudo cargar el detalle de la solicitud');
       }
     });

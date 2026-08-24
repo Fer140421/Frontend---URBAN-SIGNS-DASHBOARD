@@ -10,11 +10,15 @@ import { RouterModule } from '@angular/router';
 import { FacturacionService } from '../../../../../core/services/facturacion/facturacion.service';
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
+import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
+import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
+import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 
 @Component({
   selector: 'app-list-facturaciones',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, FormsModule, LoadingComponent, ViewToggleComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, FormsModule, LoadingComponent, ViewToggleComponent,
+    ResponsiveDataViewComponent, DataHeaderDirective, DataRowDirective, DataCardDirective, ActionIconButtonComponent],
   templateUrl: './list-facturaciones.component.html',
   styleUrl: './list-facturaciones.component.css'
 })
@@ -31,6 +35,15 @@ export class ListFacturacionesComponent implements OnInit {
   pageSize = 10;
   terminoBusqueda = '';
   Math = Math;
+
+  get facturasFiltradas(): any[] {
+    const termino = this.terminoBusqueda.trim().toLowerCase();
+    if (!termino) return this.facturas;
+    return this.facturas.filter(factura =>
+      [factura.idPedido, factura.estado, factura.mensajesError]
+        .some(valor => String(valor ?? '').toLowerCase().includes(termino))
+    );
+  }
 
   ngOnInit(): void {
     this.cargarFacturas();

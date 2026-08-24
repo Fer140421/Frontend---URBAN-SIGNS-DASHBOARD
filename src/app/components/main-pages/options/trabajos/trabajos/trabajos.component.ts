@@ -7,11 +7,25 @@ import { CategoryService } from '../../../../../core/services/category/category.
 import { Trabajo, TrabajosService } from '../../../../../core/services/trabajos/trabajos.service';
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
+import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
+import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
+import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 
 @Component({
   selector: 'app-trabajos',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, LoadingComponent, ViewToggleComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    LoadingComponent,
+    ViewToggleComponent,
+    ResponsiveDataViewComponent,
+    DataHeaderDirective,
+    DataRowDirective,
+    DataCardDirective,
+    ActionIconButtonComponent
+  ],
   templateUrl: './trabajos.component.html',
   styleUrl: './trabajos.component.css'
 })
