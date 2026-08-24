@@ -66,8 +66,8 @@
 
 <!-- Tabla responsiva -->
 <app-loading *ngIf="isListLoading" variant="table" [columns]="6" label="Cargando clientes"></app-loading>
-<div *ngIf="!isListLoading" class="view-surface bg-white rounded-lg shadow-sm overflow-hidden" [class.cards-view]="viewMode === 'cards'">
-    <div class="overflow-x-auto">
+<div *ngIf="!isListLoading" class="view-surface bg-white rounded-lg shadow-sm overflow-hidden">
+    <div *ngIf="viewMode === 'list'" class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
@@ -166,6 +166,71 @@
                 </tr>
             </tbody>
         </table>
+    </div>
+
+    <!-- Cards reales: se mantiene separada de la tabla para evitar filas verticales. -->
+    <div *ngIf="viewMode === 'cards'"
+        class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 p-3 sm:p-6 bg-gray-50">
+        <article *ngFor="let cliente of listClientes"
+            class="min-w-0 bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col">
+            <div class="p-4 flex items-start gap-3 border-b border-gray-100">
+                <div class="w-12 h-12 rounded-full flex-shrink-0 flex items-center justify-center"
+                    [ngClass]="cliente.tipoClientePersonaEmpresa === 'Persona' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700'">
+                    <i [class]="cliente.tipoClientePersonaEmpresa === 'Persona' ? 'ph ph-user text-2xl' : 'ph ph-buildings text-2xl'"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-start justify-between gap-2">
+                        <h3 class="font-semibold text-gray-900 leading-snug break-words">
+                            {{ cliente.tipoClientePersonaEmpresa === 'Persona'
+                            ? (cliente.persona?.name_people + ' ' + cliente.persona?.ap + ' ' + (cliente.persona?.am || ''))
+                            : cliente.empresa?.razonSocial }}
+                        </h3>
+                        <span class="text-xs text-gray-500 whitespace-nowrap">#{{ cliente.idCliente }}</span>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-1">{{ cliente.tipoClientePersonaEmpresa }}</p>
+                </div>
+            </div>
+
+            <div class="p-4 space-y-3 flex-1">
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-xs font-semibold text-gray-500 uppercase">Categoría</span>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium"
+                        [ngClass]="cliente.tipoCliente === 'destacado' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'">
+                        <i [class]="cliente.tipoCliente === 'destacado' ? 'ph ph-star-fill' : 'ph ph-user-circle'" class="mr-1"></i>
+                        {{ cliente.tipoCliente === 'destacado' ? 'Destacado' : 'Normal' }}
+                    </span>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-xs font-semibold text-gray-500 uppercase">Estado</span>
+                    <span class="px-2.5 py-1 text-xs font-medium rounded-full"
+                        [ngClass]="cliente.estado ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+                        {{ cliente.estado ? 'Activo' : 'Inactivo' }}
+                    </span>
+                </div>
+            </div>
+
+            <footer class="px-4 py-3 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-2">
+                <button title="Editar" (click)="openEditModal(cliente)"
+                    class="p-2 text-blue-500 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors">
+                    <i class="ph ph-pencil-simple text-xl"></i>
+                </button>
+                <button *ngIf="cliente.estado" (click)="cambiarTipoCliente(cliente)"
+                    [title]="cliente.tipoCliente === 'normal' ? 'Marcar como destacado' : 'Marcar como normal'"
+                    [ngClass]="cliente.tipoCliente === 'destacado' ? 'text-yellow-500 hover:text-yellow-700' : 'text-gray-400 hover:text-yellow-500'"
+                    class="p-2 hover:bg-yellow-50 rounded-lg transition-colors">
+                    <i [class]="cliente.tipoCliente === 'destacado' ? 'ph ph-star-fill text-xl' : 'ph ph-star text-xl'"></i>
+                </button>
+                <button (click)="toggleClienteStatus(cliente)" [title]="cliente.estado ? 'Desactivar' : 'Activar'"
+                    [ngClass]="cliente.estado ? 'text-red-500 hover:text-red-700 hover:bg-red-50' : 'text-green-500 hover:text-green-700 hover:bg-green-50'"
+                    class="p-2 rounded-lg transition-colors">
+                    <i [ngClass]="cliente.estado ? 'ph ph-x-circle' : 'ph ph-check-circle'" class="text-xl"></i>
+                </button>
+            </footer>
+        </article>
+
+        <div *ngIf="listClientes.length === 0" class="sm:col-span-2 xl:col-span-3 text-center py-10 text-sm text-gray-500">
+            No se encontraron clientes.
+        </div>
     </div>
 
     <!-- Pagination -->

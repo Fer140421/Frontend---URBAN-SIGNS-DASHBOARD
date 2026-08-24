@@ -337,7 +337,7 @@ app-main-pages textarea[readonly] {
 
 .view-surface.cards-view tbody {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 1rem;
   padding: 1rem;
   background: #f8fafc;
@@ -371,6 +371,8 @@ app-main-pages textarea[readonly] {
   padding: 0.625rem 0.875rem;
   white-space: normal;
   border: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .view-surface.cards-view tbody td[data-label]::before {
@@ -387,6 +389,7 @@ app-main-pages textarea[readonly] {
 .view-surface.cards-view tbody td[data-label] > * {
   min-width: 0;
   max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .view-surface.cards-view tbody td[colspan] {
@@ -409,7 +412,7 @@ app-main-pages textarea[readonly] {
 .view-surface.cards-view .bg-white.divide-y,
 .view-surface.cards-view.divide-y {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 1rem;
   padding: 1rem;
   background: #f8fafc;
@@ -425,6 +428,24 @@ app-main-pages textarea[readonly] {
 
 .view-surface.list-view .view-item {
   width: 100%;
+  min-width: 0;
+}
+
+.view-surface,
+.view-surface * {
+  box-sizing: border-box;
+}
+
+.view-surface img,
+.view-surface svg {
+  max-width: 100%;
+}
+
+.view-surface :is(p, span, h2, h3, h4, a) {
+  overflow-wrap: anywhere;
+}
+
+.view-surface :is(.grid, .flex) > * {
   min-width: 0;
 }
 
@@ -451,12 +472,13 @@ app-main-pages textarea[readonly] {
 
 @media (min-width: 768px) {
   .view-surface.list-view .view-item {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(10rem, 3fr);
     align-items: center;
   }
 
   .view-surface.list-view .view-item > .relative {
-    flex: 0 0 14rem;
+    min-width: 0;
   }
 
   .view-surface.list-view .view-item > .relative img {
@@ -466,11 +488,33 @@ app-main-pages textarea[readonly] {
 
   .view-surface.list-view .view-item > .p-4,
   .view-surface.list-view .view-item > .px-4 {
-    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .view-surface.list-view .view-item > .border-t {
-    flex: 0 0 auto;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .view-surface.cards-view tbody {
+    padding: 0.75rem;
+  }
+
+  .view-surface.cards-view tbody td {
+    padding-inline: 0.75rem;
+  }
+
+  .view-surface.cards-view tbody td[data-label]::before {
+    flex-basis: min(7.5rem, 38%);
+  }
+
+  .view-surface.list-view .view-item {
+    overflow: hidden;
+  }
+
+  .view-surface.list-view .view-item > * {
+    width: 100%;
   }
 }
 

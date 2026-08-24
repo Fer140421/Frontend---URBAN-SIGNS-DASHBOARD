@@ -53,16 +53,16 @@
 
       <!-- Lista de Usuarios -->
       <app-loading *ngIf="isLoading" variant="list" label="Cargando roles"></app-loading>
-      <div *ngIf="!isLoading" class="view-surface divide-y divide-gray-200" [class.cards-view]="viewMode === 'cards'">
+      <div *ngIf="!isLoading" class="view-surface">
         <div *ngIf="viewMode === 'list'" class="view-list-header hidden md:grid grid-cols-12 gap-4 items-center px-6 py-3 bg-gray-50 border-b border-gray-200">
           <span class="col-span-5">Empleado</span>
           <span class="col-span-4">Roles asignados</span>
           <span class="col-span-3 text-right">Acciones</span>
         </div>
-        <div *ngFor="let emp of filteredEmployees" class="p-6 hover:bg-gray-50 transition-colors">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div *ngFor="let emp of filteredEmployees" [class.hidden]="viewMode !== 'list'" class="p-4 sm:p-6 border-b border-gray-200 hover:bg-gray-50 transition-colors">
+          <div class="grid grid-cols-12 items-center gap-4">
             <!-- Información del Empleado -->
-            <div class="flex items-center gap-4 flex-1">
+            <div class="col-span-12 lg:col-span-5 flex items-center gap-4 min-w-0">
               <div class="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center">
                 <!-- Si tiene foto -->
                 <img *ngIf="emp.foto; else noFoto" [src]="emp.foto" alt="{{ emp.name }}"
@@ -86,7 +86,7 @@
             </div>
 
             <!-- Roles -->
-            <div class="flex flex-wrap gap-2 lg:w-96">
+            <div class="col-span-12 lg:col-span-4 flex flex-wrap gap-2 min-w-0">
               <span *ngFor="let role of emp.roles"
                 class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 border border-yellow-200">
                 <i class="ph ph-shield-check text-yellow-600"></i>
@@ -99,14 +99,61 @@
             </div>
 
             <!-- Acciones -->
-            <div class="flex items-center gap-3">
-              <button (click)="openRoleModal(emp)"
-                class="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors font-medium text-sm">
-                <i class="ph ph-pencil-simple"></i>
-                Gestionar Roles
+            <div class="col-span-12 lg:col-span-3 flex items-center justify-start lg:justify-end">
+              <button (click)="openRoleModal(emp)" title="Gestionar roles" aria-label="Gestionar roles"
+                class="inline-flex items-center justify-center w-9 h-9 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors">
+                <i class="ph ph-pencil-simple text-lg"></i>
+                <span class="sr-only">Gestionar roles</span>
               </button>
             </div>
           </div>
+        </div>
+
+        <!-- Cards independientes y responsivas. -->
+        <div *ngIf="viewMode === 'cards'" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 p-3 sm:p-6 bg-gray-50">
+          <article *ngFor="let emp of filteredEmployees"
+            class="min-w-0 bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col">
+            <div class="p-4 flex items-center gap-4 border-b border-gray-100">
+              <div class="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0">
+                <img *ngIf="emp.foto; else noFotoCard" [src]="emp.foto" [alt]="emp.name" class="w-full h-full object-cover">
+                <ng-template #noFotoCard>
+                  <div class="w-full h-full bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-white font-semibold text-xl uppercase">
+                    {{ emp.name.charAt(0) }}
+                  </div>
+                </ng-template>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="font-semibold text-gray-900 leading-snug break-words">{{ emp.name }} {{ emp.ap }} {{ emp.am }}</h3>
+                <p class="text-xs text-gray-500 mt-1">ID: {{ emp.idEmployee }}</p>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3 flex-1">
+              <div class="grid grid-cols-[auto,minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
+                <span class="text-gray-500">CI</span>
+                <span class="text-gray-800 text-right break-words">{{ emp.ci }}</span>
+                <span class="text-gray-500">Teléfono</span>
+                <span class="text-gray-800 text-right break-words">{{ emp.phone }}</span>
+              </div>
+              <div class="pt-3 border-t border-gray-100">
+                <p class="text-xs font-semibold text-gray-500 uppercase mb-2">Roles asignados</p>
+                <div class="flex flex-wrap gap-2">
+                  <span *ngFor="let role of emp.roles"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 border border-yellow-200">
+                    <i class="ph ph-shield-check"></i>{{ role }}
+                  </span>
+                  <span *ngIf="!emp.roles || emp.roles.length === 0" class="text-gray-400 text-xs italic">Sin roles asignados</span>
+                </div>
+              </div>
+            </div>
+
+            <footer class="px-4 py-3 border-t border-gray-100 bg-gray-50 flex justify-end">
+              <button (click)="openRoleModal(emp)" title="Gestionar roles" aria-label="Gestionar roles"
+                class="inline-flex items-center justify-center w-9 h-9 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors">
+                <i class="ph ph-pencil-simple text-lg"></i>
+              </button>
+            </footer>
+          </article>
         </div>
       </div>
 
