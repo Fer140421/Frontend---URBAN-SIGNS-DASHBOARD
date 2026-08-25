@@ -7,6 +7,12 @@
   scrollbar-width: none; /* Firefox */
 }
 
+/* Conserva el mismo aspecto del hover en la opción correspondiente a la ruta actual. */
+#sidebar nav a.sidebar-item-active {
+  background-color: #FFD000;
+  color: #000;
+}
+
 :host {
   display: block;
   position: fixed;

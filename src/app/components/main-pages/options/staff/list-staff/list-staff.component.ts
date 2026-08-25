@@ -154,6 +154,8 @@ export class ListStaffComponent implements OnInit {
   openEditModal(employee: any) {
     if (this.isProcessing) return;
 
+    // Cada edición debe comenzar sin archivos seleccionados de otro empleado.
+    this.resetPhotoSelection();
     this.selectedEmployee = JSON.parse(JSON.stringify(employee));
     this.isEditModalOpen = true;
   }
@@ -161,6 +163,12 @@ export class ListStaffComponent implements OnInit {
   closeEditModal() {
     this.isEditModalOpen = false;
     this.selectedEmployee = null;
+    this.resetPhotoSelection();
+  }
+
+  private resetPhotoSelection(): void {
+    this.selectedFile = null;
+    this.photoPreview = null;
   }
 
   normalizeText(text: string): string {
