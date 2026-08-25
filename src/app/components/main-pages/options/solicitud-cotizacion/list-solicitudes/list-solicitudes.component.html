@@ -451,11 +451,11 @@
 
         <!-- Acciones -->
         <div class="flex justify-end space-x-3">
-            <button (click)="closeDeleteModal()" class="px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400">
+            <button (click)="closeDeleteModal()" [disabled]="isProcessing" class="px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400 disabled:opacity-50 disabled:cursor-not-allowed">
                 Cancelar
             </button>
-            <button (click)="onCancelarCompra()" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
-                Eliminar
+            <button (click)="onCancelarCompra()" [disabled]="isProcessing" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                {{ isProcessing ? 'Eliminando...' : 'Eliminar' }}
             </button>
         </div>
     </div>

@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { TRANSACTION_MESSAGE } from '../../interceptors/transaction.interceptor';
 
 export interface Cliente {
   id_cliente: number;
@@ -63,7 +64,8 @@ export class CotizacionService {
   }
 
   registrarCotizacion(request: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/registrar`, request)
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Registrando cotización...');
+    return this.http.post<any>(`${this.apiUrl}/registrar`, request, { context })
   }
 
   obtenerConfirmacionPedido(idSolicitud: number): Observable<any> {
@@ -75,10 +77,11 @@ export class CotizacionService {
   }
 
   modificarCotizacion(idCotizacion: number, request: any): Observable<void> {
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Guardando cambios de la cotización...');
     return this.http.put<void>(
       `${this.apiUrl}/modificar-trabajos/${idCotizacion}`,
       request,
-      { withCredentials: true }
+      { withCredentials: true, context }
     );
   }
 

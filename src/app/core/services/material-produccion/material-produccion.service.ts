@@ -1,9 +1,10 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { UnidadMedida } from '../unidadMedida/unidad-medida.service';
 import { environment } from '../../../../environments/environment';
 import { MaterialStatsDTO } from '../../models/MaterialProduccion/materialDatos.model';
+import { TRANSACTION_MESSAGE } from '../../interceptors/transaction.interceptor';
 
 export interface MaterialProduccion {
   idMaterial?: number;
@@ -46,7 +47,8 @@ export class MaterialProduccionService {
       new Blob([JSON.stringify(material)], { type: 'application/json' })
     );
     formData.append('file', file);
-    return this.http.post<any>(`${this.apiUrl}/create`, formData);
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Registrando material de producción...');
+    return this.http.post<any>(`${this.apiUrl}/create`, formData, { context });
   }
 
   actualizar(id: number, material: any, file?: File): Observable<MaterialProduccion> {
@@ -57,11 +59,13 @@ export class MaterialProduccionService {
       formData.append("file", file);
     }
 
-    return this.http.put<MaterialProduccion>(`${this.apiUrl}/update/${id}`, formData);
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Guardando cambios del material...');
+    return this.http.put<MaterialProduccion>(`${this.apiUrl}/update/${id}`, formData, { context });
   }
 
   eliminar(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/delete/${id}`);
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Eliminando material de producción...');
+    return this.http.delete<void>(`${this.apiUrl}/delete/${id}`, { context });
   }
 
   getSimpleMateriales(): Observable<any[]> {

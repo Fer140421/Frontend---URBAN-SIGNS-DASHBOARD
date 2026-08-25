@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { TRANSACTION_MESSAGE } from '../../interceptors/transaction.interceptor';
 export interface UnidadMedida {
   idUnidad?: number;
   nombre: string;
@@ -54,14 +55,17 @@ export class UnidadMedidaService {
   }
 
   crear(unidad: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/register-unidad`, unidad, { withCredentials: true });
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Registrando unidad de medida...');
+    return this.http.post<any>(`${this.apiUrl}/register-unidad`, unidad, { withCredentials: true, context });
   }
 
   actualizar(id: number, unidad: UnidadMedida): Observable<UnidadMedida> {
-    return this.http.put<UnidadMedida>(`${this.apiUrl}/mod-unidad/${id}`, unidad, { withCredentials: true });
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Guardando cambios de la unidad...');
+    return this.http.put<UnidadMedida>(`${this.apiUrl}/mod-unidad/${id}`, unidad, { withCredentials: true, context });
   }
 
   eliminar(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/delete/${id}`, { withCredentials: true });
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Cambiando estado de la unidad...');
+    return this.http.delete<void>(`${this.apiUrl}/delete/${id}`, { withCredentials: true, context });
   }
 }

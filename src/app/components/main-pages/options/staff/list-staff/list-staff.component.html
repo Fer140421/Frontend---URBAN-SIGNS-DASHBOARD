@@ -499,7 +499,7 @@
                     class="px-5 py-2 rounded-lg border border-gray-300 hover:bg-gray-100 transition-colors font-medium">
                     Cancelar
                 </button>
-                <button type="submit"
+                    <button type="submit" [disabled]="isProcessing"
                     class="px-5 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors font-medium">
                     Guardar Cambios
                 </button>
@@ -526,10 +526,10 @@
 
         <!-- Acciones -->
         <div class="flex justify-end space-x-3">
-            <button (click)="closeConfirmModal()" class="px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400">
+            <button (click)="closeConfirmModal()" [disabled]="isProcessing" class="px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400">
                 Cancelar
             </button>
-            <button (click)="confirm()" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
+            <button (click)="confirm()" [disabled]="isProcessing" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
                 Confirmar
             </button>
         </div>

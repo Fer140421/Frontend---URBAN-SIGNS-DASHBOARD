@@ -5,6 +5,7 @@ import { SobrantesService } from '../../../../../core/services/sobrantes/sobrant
 import { Router } from '@angular/router';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
 import { ResiduoMaterial } from '../../../../../core/models/sobrantes/sobrantes.model';
+import { finalize } from 'rxjs';
 interface LoteDisponible {
   id: number;
   codigo: string;
@@ -120,6 +121,8 @@ export class RegistrarSobranteComponent {
   }
 
   onSubmit(): void {
+    if (this.isSubmitting) return;
+
     this.marcarControlesComoTouched();
 
     if (this.residuoForm.invalid) {
@@ -138,7 +141,9 @@ export class RegistrarSobranteComponent {
       observaciones: this.residuoForm.value.observaciones || ''
     };
 
-    this.sobrantesService.registrar(payload).subscribe({
+    this.sobrantesService.registrar(payload).pipe(
+      finalize(() => this.isSubmitting = false)
+    ).subscribe({
       next: () => {
         this.isSubmitting = false;
         this.notificacionService.success('Residuo registrado exitosamente');

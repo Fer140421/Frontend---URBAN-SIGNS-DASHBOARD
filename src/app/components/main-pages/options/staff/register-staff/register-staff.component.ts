@@ -10,6 +10,7 @@ import { UsersService } from '../../../../../core/services/users/users.service';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import imageCompression from 'browser-image-compression';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-register-staff',
@@ -50,6 +51,7 @@ export class RegisterStaffComponent implements OnInit, OnDestroy {
   readonly MAX_FILE_SIZE_MB = 5;
   // Agregar al inicio de la clase
   isLoadingCode = false;
+  isProcessing = false;
 
   constructor(private fb: FormBuilder) {
     this.employeeForm = this.fb.group({
@@ -124,6 +126,8 @@ export class RegisterStaffComponent implements OnInit, OnDestroy {
   }
 
   registrarEmpleado() {
+    if (this.isProcessing) return;
+
     const formValuePeople = this.employeeForm.value;
     const formValueUser = this.userForm.value;
     const payload = {
@@ -138,7 +142,10 @@ export class RegisterStaffComponent implements OnInit, OnDestroy {
     };
 
     console.log(payload)
-    this.employeeService.createEmployee(payload, this.selectedFile).subscribe(
+    this.isProcessing = true;
+    this.employeeService.createEmployee(payload, this.selectedFile).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe(
       (data: any) => {
         this.generatePdf(data);
         this.notificationService.show('Empleado registrado con éxito', 'success');

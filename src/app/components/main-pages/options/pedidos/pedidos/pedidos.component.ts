@@ -12,6 +12,7 @@ import { ViewToggleComponent } from '../../../../../shared/components/view-toggl
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-pedidos',
@@ -39,6 +40,7 @@ export class PedidosComponent {
   filteredCategories: Category[] = [];
   cargando = false;
   cargandoAccion = false;
+  isProcessing = false;
 
   isModalOpen = false;
   isEditing = false;
@@ -196,6 +198,8 @@ export class PedidosComponent {
   }
 
   manejarCompletacionPedido(datos: { pedidoId: number, pagoFinal?: any }): void {
+    if (this.isProcessing) return;
+
     console.log('Datos recibidos para completar:', datos);
 
     const payload: any = {};
@@ -207,7 +211,10 @@ export class PedidosComponent {
       };
     }
 
-    this.pedidoService.completarPedido(datos.pedidoId, payload).subscribe({
+    this.isProcessing = true;
+    this.pedidoService.completarPedido(datos.pedidoId, payload).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: (response) => {
         console.log('Pedido completado exitosamente:', response);
         if (this.modalCompletarPedido) {

@@ -10,6 +10,7 @@ import { ViewToggleComponent } from '../../../../../shared/components/view-toggl
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-list-staff',
@@ -56,6 +57,7 @@ export class ListStaffComponent implements OnInit {
   confirmAction: (() => void) | null = null;
   confirmTitle: string = '';
   isLoading = true;
+  isProcessing = false;
 
   ngOnInit(): void {
     this.loadEmployees(this.currentPage);
@@ -95,22 +97,30 @@ export class ListStaffComponent implements OnInit {
   }
 
   toggleCategoryStatus(employee: any): void {
+    if (this.isProcessing) return;
+
     const newStatus = !employee.status;
     const actionText = newStatus ? 'ACTIVAR EMPLEADO' : 'ELIMINAR EMPLEADO';
     const message = `¿Estás seguro de ${newStatus ? 'activar' : 'desactivar'} al empleado?`;
 
     this.openConfirmModal(actionText, message, () => {
+      if (this.isProcessing) return;
+
       const action$ = newStatus
         ? this.employeeService.activateEmployee(employee.idEmployee)
         : this.employeeService.deleteEmployee(employee.idEmployee);
 
-      action$.subscribe({
+      this.isProcessing = true;
+      action$.pipe(
+        finalize(() => this.isProcessing = false)
+      ).subscribe({
         next: (response: any) => {
           this.notificationService.show(
             newStatus ? response.body.message : 'Se ha eliminado el empleado, las credeciales de acceso fueron bloqueadas',
             'info'
           );
           this.loadEmployees(0);
+          this.closeConfirmModal();
         },
         error: () => {
           this.notificationService.show(`Error al ${newStatus ? 'activar' : 'eliminar'} empleado`, 'error');
@@ -120,10 +130,11 @@ export class ListStaffComponent implements OnInit {
   }
 
   confirm(): void {
+    if (this.isProcessing) return;
+
     if (this.confirmAction) {
       this.confirmAction();
     }
-    this.closeConfirmModal();
   }
 
   closeConfirmModal(): void {
@@ -141,6 +152,8 @@ export class ListStaffComponent implements OnInit {
   }
 
   openEditModal(employee: any) {
+    if (this.isProcessing) return;
+
     this.selectedEmployee = JSON.parse(JSON.stringify(employee));
     this.isEditModalOpen = true;
   }
@@ -221,6 +234,8 @@ export class ListStaffComponent implements OnInit {
   }
 
   updateEmployee() {
+    if (this.isProcessing) return;
+
     const employeeData = {
       ci: this.selectedEmployee.ci,
       namePeople: this.selectedEmployee.name,
@@ -230,10 +245,13 @@ export class ListStaffComponent implements OnInit {
       address: this.selectedEmployee.address,
     };
 
+    this.isProcessing = true;
     this.employeeService.updateEmployee(
       this.selectedEmployee.idEmployee, 
       employeeData, 
       this.selectedFile || undefined
+    ).pipe(
+      finalize(() => this.isProcessing = false)
     ).subscribe({
       next: (res) => {
         this.loadEmployees(this.currentPage);

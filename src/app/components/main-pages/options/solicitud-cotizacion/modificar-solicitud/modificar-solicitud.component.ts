@@ -3,6 +3,7 @@ import { SolicitudService } from '../../../../../core/services/solicitud/solicit
 import { TrabajosService } from '../../../../../core/services/trabajos/trabajos.service';
 import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { finalize } from 'rxjs';
 
 
 @Component({
@@ -166,6 +167,8 @@ export class ModificarSolicitudComponent implements OnInit, OnChanges {
 
 
   onGuardar(): void {
+    if (this.guardando) return;
+
     const request = {
       idCliente: this.solicitud.cliente.idCliente,
       observaciones: this.modificacionForm.get('observaciones')?.value,
@@ -182,7 +185,9 @@ export class ModificarSolicitudComponent implements OnInit, OnChanges {
 
     this.guardando = true;
 
-    this.solicitudService.modificarSolicitud(this.solicitud.idSolicitud, request).subscribe({
+    this.solicitudService.modificarSolicitud(this.solicitud.idSolicitud, request).pipe(
+      finalize(() => this.guardando = false)
+    ).subscribe({
       next: (response) => {
         console.log('Solicitud modificada correctamente:', response);
         this.guardando = false;

@@ -11,6 +11,7 @@ import { ViewToggleComponent } from '../../../../../shared/components/view-toggl
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-list-clients',
@@ -55,6 +56,7 @@ export class ListClientsComponent implements OnInit {
   clienteForm!: FormGroup;
   tipoCliente: 'Persona' | 'Empresa' = 'Persona';
   isLoading = false;
+  isProcessing = false;
   isListLoading = true;
   mostrarErrores = false;
   tipoFilter: string = ''; // Persona | Empresa | ''
@@ -295,6 +297,8 @@ export class ListClientsComponent implements OnInit {
   }
 
   updateCategory(): void {
+    if (this.isProcessing) return;
+
     this.mostrarErrores = true;
     this.aplicarValidacionesPorTipo();
     this.marcarControlesComoSucios();
@@ -337,7 +341,10 @@ export class ListClientsComponent implements OnInit {
       clientePayload.persona = null;
     }
 
-    this.clientService.actualizarCliente(this.selectedClienteId!, clientePayload).subscribe({
+    this.isProcessing = true;
+    this.clientService.actualizarCliente(this.selectedClienteId!, clientePayload).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: () => {
         this.notificationService.success("Cliente actualizado con éxito");
         this.loadClientes();
@@ -351,25 +358,36 @@ export class ListClientsComponent implements OnInit {
   }
 
   toggleClienteStatus(cliente: any): void {
+    if (this.isProcessing) return;
+
     const actionText = cliente.estado ? 'ELIMINAR CLIENTE' : 'ACTIVAR CLIENTE';
     const message = `¿Estás seguro de ${cliente.estado ? 'eliminar' : 'activar'} el cliente?`;
 
     this.openConfirmModal(actionText, message, () => {
+      if (this.isProcessing) return;
+
+      this.isProcessing = true;
       if (cliente.estado) {
-        this.clientService.eliminarCliente(cliente.idCliente).subscribe({
+        this.clientService.eliminarCliente(cliente.idCliente).pipe(
+          finalize(() => this.isProcessing = false)
+        ).subscribe({
           next: () => {
             this.notificationService.success("Cliente eliminado con éxito");
             this.loadClientes();
+            this.closeConfirmModal();
           },
           error: (err) => {
             this.notificationService.error("Error al eliminar cliente");
           }
         });
       } else {
-        this.clientService.activarCliente(cliente.idCliente).subscribe({
+        this.clientService.activarCliente(cliente.idCliente).pipe(
+          finalize(() => this.isProcessing = false)
+        ).subscribe({
           next: () => {
             this.notificationService.success("Cliente activado con éxito");
             this.loadClientes();
+            this.closeConfirmModal();
           },
           error: (err) => {
             console.error('Error al activar cliente', err);
@@ -388,6 +406,8 @@ export class ListClientsComponent implements OnInit {
   }
 
   openEditModal(cliente: any): void {
+    if (this.isProcessing) return;
+
     this.isEditing = true;
     this.isModalOpen = true;
     this.clienteSeleccionado = cliente;
@@ -438,10 +458,11 @@ export class ListClientsComponent implements OnInit {
   }
 
   confirm(): void {
+    if (this.isProcessing) return;
+
     if (this.confirmAction) {
       this.confirmAction();
     }
-    this.closeConfirmModal();
   }
 
   closeConfirmModal(): void {
@@ -515,17 +536,25 @@ export class ListClientsComponent implements OnInit {
   }
 
   cambiarTipoCliente(cliente: any): void {
+    if (this.isProcessing) return;
+
     const nuevoTipo = cliente.tipoCliente === 'normal' ? 'destacado' : 'normal';
     const accion = nuevoTipo === 'destacado' ? 'MARCAR COMO DESTACADO' : 'MARCAR COMO NORMAL';
     const mensaje = `¿Estás seguro de ${nuevoTipo === 'destacado' ? 'marcar como destacado' : 'marcar como normal'} al cliente "${this.getNombreCliente(cliente)}"?`;
 
     this.openConfirmModal(accion, mensaje, () => {
-      this.clientService.cambiarTipoCliente(cliente.idCliente, nuevoTipo).subscribe({
+      if (this.isProcessing) return;
+
+      this.isProcessing = true;
+      this.clientService.cambiarTipoCliente(cliente.idCliente, nuevoTipo).pipe(
+        finalize(() => this.isProcessing = false)
+      ).subscribe({
         next: () => {
           this.notificationService.success(
             `Cliente marcado como ${nuevoTipo === 'destacado' ? 'destacado' : 'normal'} correctamente`
           );
           this.loadClientes();
+          this.closeConfirmModal();
         },
         error: (err) => {
           console.error('Error al cambiar tipo de cliente:', err);

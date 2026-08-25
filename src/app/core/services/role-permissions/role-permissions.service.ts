@@ -1,8 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { Permission, PermissionApiResponse, RolePermissionsUpdateRequest } from '../../models/permissions/permission.model';
+import { TRANSACTION_MESSAGE } from '../../interceptors/transaction.interceptor';
 
 @Injectable({ providedIn: 'root' })
 export class RolePermissionsService {
@@ -23,7 +24,8 @@ export class RolePermissionsService {
 
   updateRolePermissions(roleId: number, permissionIds: number[]): Observable<void> {
     const body: RolePermissionsUpdateRequest = { permissionIds };
-    return this.http.put<void>(`${this.rolePermissionsUrl}/rol/${roleId}`, body, { withCredentials: true });
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Guardando permisos del rol...');
+    return this.http.put<void>(`${this.rolePermissionsUrl}/rol/${roleId}`, body, { withCredentials: true, context });
   }
 
   private normalizePermission(permission: PermissionApiResponse): Permission {

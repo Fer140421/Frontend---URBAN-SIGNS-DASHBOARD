@@ -292,6 +292,8 @@ export class ModificarOrdenImpresionComponent {
    * Guarda los cambios de la orden
    */
   guardarCambios(): void {
+    if (this.guardando) return;
+
     if (!this.validarFormulario()) {
       return;
     }

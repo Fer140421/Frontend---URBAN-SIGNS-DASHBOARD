@@ -5,6 +5,7 @@ import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators, A
 import { Router } from '@angular/router';
 import { SupplierService } from '../../../../../core/services/supplier/supplier.service';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-register-suppliers',
@@ -68,6 +69,8 @@ export class RegisterSuppliersComponent {
   }
 
   registerSupplier() {
+    if (this.loading) return;
+
     if (this.supplierForm.valid) {
       this.loading = true;
 
@@ -84,7 +87,9 @@ export class RegisterSuppliersComponent {
         }
       };
 
-      this.supplierService.registerSupplier(supplier).subscribe({
+      this.supplierService.registerSupplier(supplier).pipe(
+        finalize(() => this.loading = false)
+      ).subscribe({
         next: () => {
           this.loading = false;
           this.resetForm();
@@ -118,6 +123,8 @@ export class RegisterSuppliersComponent {
   }
 
   cancel() {
+    if (this.loading) return;
+
     if (this.supplierForm.dirty) {
       if (confirm('¿Está seguro de que desea cancelar? Se perderán los cambios no guardados.')) {
         this.resetForm();

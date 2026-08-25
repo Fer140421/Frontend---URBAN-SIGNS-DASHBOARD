@@ -10,6 +10,7 @@ import { SolicitudService } from '../../../../../core/services/solicitud/solicit
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
 import { MaterialService } from '../../../../../core/services/materials/material.service';
 import { MaterialProduccionService } from '../../../../../core/services/material-produccion/material-produccion.service';
+import { finalize } from 'rxjs';
 
 interface TrabajoSolicitud {
   idSolicitudTrabajo: number;
@@ -233,6 +234,8 @@ export class RegistrarCotizacionComponent implements OnInit {
   }
 
   onSubmit(): void {
+    if (this.isLoading) return;
+
     if (this.cotizacionForm.valid) {
       this.isLoading = true;
 
@@ -253,7 +256,9 @@ export class RegistrarCotizacionComponent implements OnInit {
         }))
       };
 
-      this.cotizacionService.registrarCotizacion(cotizacionData).subscribe({
+      this.cotizacionService.registrarCotizacion(cotizacionData).pipe(
+        finalize(() => this.isLoading = false)
+      ).subscribe({
         next: (result) => {
           this.cotizacionResultado = result;
           this.cotizacionCreada = true;

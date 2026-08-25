@@ -5,6 +5,7 @@ import { AbstractControl, FormArray, FormBuilder, FormGroup, FormsModule, Reacti
 import { CotizacionService } from '../../../../../core/services/cotizacion/cotizacion.service';
 import { MaterialProduccionService } from '../../../../../core/services/material-produccion/material-produccion.service';
 import { CommonModule } from '@angular/common';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-modificar-cotizacion',
@@ -366,6 +367,8 @@ export class ModificarCotizacionComponent {
   // ========== GUARDADO ==========
 
   onGuardar(): void {
+    if (this.guardando) return;
+
     if (!this.esFormularioValido() || !this.cotizacion?.idCotizacion) {
       this.marcarControlesComoSucios();
       this.mensajeError = 'Por favor complete todos los campos requeridos correctamente';
@@ -400,7 +403,9 @@ export class ModificarCotizacionComponent {
     this.guardando = true;
     this.mensajeError = '';
 
-    this.cotizacionService.modificarCotizacion(this.cotizacion.idCotizacion, request).subscribe({
+    this.cotizacionService.modificarCotizacion(this.cotizacion.idCotizacion, request).pipe(
+      finalize(() => this.guardando = false)
+    ).subscribe({
       next: () => {
         console.log('✅ Cotización modificada correctamente');
         this.guardando = false;

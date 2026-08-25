@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../../environments/environment'
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { catchError, Observable, throwError } from 'rxjs';
+import { TRANSACTION_MESSAGE } from '../../interceptors/transaction.interceptor';
 
 
 @Injectable({
@@ -37,9 +38,11 @@ export class OrdenImpresionService {
       formData.append('archivo', archivo, archivo.name);
     }
 
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Registrando orden de impresión...');
     return this.http.post<any>(
       `${this.apiUrl}/registrar-orden-impresion`,
-      formData
+      formData,
+      { context }
     );
   }
 
@@ -70,9 +73,10 @@ export class OrdenImpresionService {
    * CORREGIDO: Ahora usa la ruta correcta del backend
    */
   cambiarEstado(idOrden: number, nuevoEstado: string): Observable<any> {
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Actualizando estado de la orden...');
     return this.http.patch(`${this.apiUrl}/${idOrden}/cambiar-estado`, {
       estado: nuevoEstado
-    });
+    }, { context });
   }
 
   /**
@@ -171,9 +175,11 @@ export class OrdenImpresionService {
       formData.append('archivo', archivo, archivo.name);
     }
 
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Guardando cambios de la orden...');
     return this.http.patch<any>(
       `${this.apiUrl}/${idOrden}/modificar`,
-      formData
+      formData,
+      { context }
     );
   }
 

@@ -7,6 +7,7 @@ import { NotificationService } from '../../../../../core/services/notification/n
 import { Router } from '@angular/router';
 import { UnidadMedidaService } from '../../../../../core/services/unidadMedida/unidad-medida.service';
 import imageCompression from 'browser-image-compression';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-register-inventory-production',
@@ -16,6 +17,7 @@ import imageCompression from 'browser-image-compression';
   styleUrl: './register-inventory-production.component.css'
 })
 export class RegisterInventoryProductionComponent implements OnInit {
+  isProcessing = false;
 
   categorias = inject(CategoryService);
   notificationService = inject(NotificationService);
@@ -115,6 +117,8 @@ export class RegisterInventoryProductionComponent implements OnInit {
   }
 
   registrarMaterial(): void {
+    if (this.isProcessing) return;
+
     if (this.materialForm.invalid) {
       this.materialForm.markAllAsTouched();
       this.notificationService.error('Complete todos los campos requeridos');
@@ -148,7 +152,10 @@ export class RegisterInventoryProductionComponent implements OnInit {
 
     console.log('Material a enviar:', material);
 
-    this.materialService.crear(material, this.selectedFile).subscribe({
+    this.isProcessing = true;
+    this.materialService.crear(material, this.selectedFile).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: (response: any) => {
         this.notificationService.show('Material registrado con éxito', 'success');
         console.log('Material creado:', response);
@@ -213,6 +220,8 @@ export class RegisterInventoryProductionComponent implements OnInit {
   }
 
   cancelar() {
+    if (this.isProcessing) return;
+
     this.materialForm.reset();
     this.router.navigate(['/home/list-inventory-production']);
   }

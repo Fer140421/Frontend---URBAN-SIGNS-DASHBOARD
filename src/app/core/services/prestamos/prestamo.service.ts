@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment'
+import { TRANSACTION_MESSAGE } from '../../interceptors/transaction.interceptor';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +13,8 @@ export class PrestamoService {
   constructor(private http: HttpClient) { }
 
   registrarPrestamo(dto: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/registrar`, dto, { withCredentials: true });
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Registrando préstamo...');
+    return this.http.post(`${this.apiUrl}/registrar`, dto, { withCredentials: true, context });
   }
 
   listPrestamos(
@@ -40,11 +42,13 @@ export class PrestamoService {
   }
 
   modificarPrestamo(idPrestamo: number, dto: any): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/modificar/${idPrestamo}`, dto, { withCredentials: true });
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Guardando cambios del préstamo...');
+    return this.http.put<any>(`${this.apiUrl}/modificar/${idPrestamo}`, dto, { withCredentials: true, context });
   }
 
   registrarDevolucion(idPrestamo: number, observacion: string): Observable<any> {
     const params = new HttpParams().set('observacion', observacion);
-    return this.http.put<any>(`${this.apiUrl}/devolucion/${idPrestamo}`, null, { params, withCredentials: true });
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Registrando devolución de herramientas...');
+    return this.http.put<any>(`${this.apiUrl}/devolucion/${idPrestamo}`, null, { params, withCredentials: true, context });
   }
 }

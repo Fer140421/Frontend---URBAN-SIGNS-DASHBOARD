@@ -4,6 +4,7 @@ import { NotificationService } from '../../../../../core/services/notification/n
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ResiduoMaterial } from '../../../../../core/models/sobrantes/sobrantes.model';
+import { finalize } from 'rxjs';
 interface LoteDisponible {
   id: number;
   codigo: string;
@@ -137,6 +138,8 @@ export class ModificarSobranteComponent {
   }
 
   onSubmit(): void {
+    if (this.isSubmitting) return;
+
     this.marcarControlesComoTouched();
 
     if (this.residuoForm.invalid) {
@@ -157,7 +160,9 @@ export class ModificarSobranteComponent {
 
     console.log('Payload para actualizar:', payload);
 
-    this.sobrantesService.actualizar(this.residuoId, payload).subscribe({
+    this.sobrantesService.actualizar(this.residuoId, payload).pipe(
+      finalize(() => this.isSubmitting = false)
+    ).subscribe({
       next: () => {
         this.isSubmitting = false;
         this.notificacionService.success('Residuo actualizado exitosamente');

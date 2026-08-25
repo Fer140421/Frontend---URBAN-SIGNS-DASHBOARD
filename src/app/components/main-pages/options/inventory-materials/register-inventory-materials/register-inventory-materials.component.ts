@@ -8,6 +8,7 @@ import { MaterialService } from '../../../../../core/services/materials/material
 import imageCompression from 'browser-image-compression';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-register-inventory-materials',
@@ -17,6 +18,7 @@ import { Router } from '@angular/router';
   styleUrl: './register-inventory-materials.component.css'
 })
 export class RegisterInventoryMaterialsComponent implements OnInit {
+  isProcessing = false;
 
   form!: FormGroup;
   fb = inject(FormBuilder);
@@ -275,6 +277,8 @@ export class RegisterInventoryMaterialsComponent implements OnInit {
   }
 
   submit(): void {
+    if (this.isProcessing) return;
+
     if (!this.formularioValido()) {
       return;
     }
@@ -289,7 +293,10 @@ export class RegisterInventoryMaterialsComponent implements OnInit {
 
     const nuevoMaterial: MaterialTrabajoRegistroDTO = formValue;
 
-    this.materialService.create(nuevoMaterial, this.selectedFile).subscribe({
+    this.isProcessing = true;
+    this.materialService.create(nuevoMaterial, this.selectedFile).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: (res) => {
         this.notificactionService.success('Herramienta registrada exitosamente');
         this.limpiarFormulario();
@@ -305,6 +312,8 @@ export class RegisterInventoryMaterialsComponent implements OnInit {
   }
 
   cancel(): void {
+    if (this.isProcessing) return;
+
     if (this.form.dirty || this.imagePreview) {
       // Si hay cambios, pedir confirmación
       if (confirm('¿Está seguro de cancelar? Se perderán todos los datos ingresados.')) {

@@ -13,6 +13,7 @@ import { ViewToggleComponent } from '../../../../../shared/components/view-toggl
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-list-inventory-materials',
@@ -39,6 +40,7 @@ export class ListInventoryMaterialsComponent implements OnInit {
   listCategorias: CategorySimpleDTO[] = [];
   listMaterials: any[] = [];
   isLoading = true;
+  isProcessing = false;
   selectedCategoriaId: number | null = null;
   filterStatus:  'EN_MANTENIMIENTO' | 'DADO_DE_BAJA' | 'DISPONIBLE' | 'EN_USO' = 'DISPONIBLE';
   materialSelected: any;
@@ -106,6 +108,8 @@ export class ListInventoryMaterialsComponent implements OnInit {
   }
 
   openEditModal(material: any) {
+    if (this.isProcessing) return;
+
     this.isModalOpen = true;
     this.materialId = material.idHerramienta;
     this.initForm();
@@ -208,6 +212,8 @@ export class ListInventoryMaterialsComponent implements OnInit {
   }
 
   modMaterial() {
+    if (this.isProcessing) return;
+
     if (this.form.invalid) {
       this.marcarControlesComoSucios();
       this.notificationService.error('Por favor complete los campos requeridos correctamente');
@@ -222,7 +228,10 @@ export class ListInventoryMaterialsComponent implements OnInit {
 
     const materialEditado: any = this.form.value;
 
-    this.materialService.update(this.materialId, materialEditado, this.selectedFile).subscribe({
+    this.isProcessing = true;
+    this.materialService.update(this.materialId, materialEditado, this.selectedFile).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: () => {
         this.notificationService.success('Material actualizado con éxito');
         this.form.reset();
@@ -331,9 +340,12 @@ export class ListInventoryMaterialsComponent implements OnInit {
   }
 
   confirmarCambioEstado() {
+    if (this.isProcessing) return;
     if (!this.materialSeleccionado) return;
 
+    this.isProcessing = true;
     this.materialService.darCambiarEstado(this.materialSeleccionado.idHerramienta, this.nuevoEstado)
+      .pipe(finalize(() => this.isProcessing = false))
       .subscribe({
         next: (res) => {
           this.notificationService.success(`Herramienta "${res.nombre}" ahora está ${res.estadoActual}`);

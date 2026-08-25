@@ -10,6 +10,7 @@ import { ViewToggleComponent } from '../../../../../shared/components/view-toggl
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-list-suppliers',
@@ -39,6 +40,7 @@ export class ListSuppliersComponent {
   confirmAction: (() => void) | null = null;
   confirmTitle: string = '';
   isLoading = true;
+  isProcessing = false;
 
   constructor(private supplierService: SupplierService) { }
 
@@ -88,6 +90,8 @@ export class ListSuppliersComponent {
   }
 
   openEditModal(supplier: Supplier) {
+    if (this.isProcessing) return;
+
     this.selectedSupplier = { ...supplier }; // Copiamos para no afectar la lista
     this.isEditModalOpen = true;
   }
@@ -99,6 +103,7 @@ export class ListSuppliersComponent {
   }
 
   updateSupplier() {
+    if (this.isProcessing) return;
     if (!this.selectedSupplier) return;
     console.log(this.selectedSupplier)
 
@@ -117,7 +122,10 @@ export class ListSuppliersComponent {
 
     const id = this.selectedSupplier.idSupplier;
 
-    this.supplierService.updateSupplier(id, updatedSupplier).subscribe({
+    this.isProcessing = true;
+    this.supplierService.updateSupplier(id, updatedSupplier).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: () => {
         this.isEditModalOpen = false;
         this.selectedSupplier = null;
@@ -132,6 +140,8 @@ export class ListSuppliersComponent {
   supplierToDelete: any = null;
 
   openDeleteModal(supplier: any): void {
+    if (this.isProcessing) return;
+
     const newStatus = !supplier.status;
     const actionText = newStatus ? 'ACTIVAR PROVEEDOR' : 'ELIMINAR PROVEEDOR';
     const message = `¿Estás seguro de ${newStatus ? 'activar' : 'desactivar'} al proveedor?`;
@@ -139,16 +149,22 @@ export class ListSuppliersComponent {
     this.supplierToDelete = supplier;
     this.isDeleteModalOpen = true;
     this.openConfirmModal(actionText, message, () => {
+      if (this.isProcessing) return;
+
       const action$ = newStatus
         ? this.supplierService.activateSupplier(supplier.idSupplier)
         : this.supplierService.deleteSupplierLogically(supplier.idSupplier);
-      action$.subscribe({
+      this.isProcessing = true;
+      action$.pipe(
+        finalize(() => this.isProcessing = false)
+      ).subscribe({
         next: (response: any) => {
           this.notificationService.show(
             newStatus ? response.body.message : 'Proveedor eliminado correctamente',
             'info'
           );
           this.loadSuppliers(0);
+          this.closeConfirmModal();
         },
         error: () => {
           this.notificationService.show(`Error al ${newStatus ? 'activar' : 'eliminar'} proveedor`, 'error');
@@ -173,10 +189,11 @@ export class ListSuppliersComponent {
   }
 
   confirm(): void {
+    if (this.isProcessing) return;
+
     if (this.confirmAction) {
       this.confirmAction();
     }
-    this.closeConfirmModal();
   }
 
 }

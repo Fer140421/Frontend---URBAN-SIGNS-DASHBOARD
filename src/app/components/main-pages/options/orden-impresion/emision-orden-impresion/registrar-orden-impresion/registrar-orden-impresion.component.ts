@@ -200,6 +200,8 @@ export class RegistrarOrdenImpresionComponent {
   }
 
   guardarOrden() {
+    if (this.guardando) return;
+
     // Validar que haya pedido
     if (!this.idPedido) {
       this.notificacionService.error('No se ha especificado un pedido válido');

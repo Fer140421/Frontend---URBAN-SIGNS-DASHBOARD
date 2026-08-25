@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
 import { Category } from '../../../../../core/models/category/category.model';
@@ -10,6 +10,7 @@ import { ViewToggleComponent } from '../../../../../shared/components/view-toggl
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-trabajos',
@@ -30,6 +31,8 @@ import { ActionIconButtonComponent } from '../../../../../shared/components/acti
   styleUrl: './trabajos.component.css'
 })
 export class TrabajosComponent {
+  @ViewChild('photoInput') photoInput?: ElementRef<HTMLInputElement>;
+
   viewMode: 'list' | 'cards' = 'cards';
   notificationService = inject(NotificationService);
   trabajoService = inject(TrabajosService);
@@ -41,6 +44,7 @@ export class TrabajosComponent {
 
   isModalOpen = false;
   isEditing = false;
+  isProcessing = false;
   isConfirmModalOpen = false;
   confirmMessage = '';
   confirmTitle: string = '';
@@ -97,14 +101,19 @@ export class TrabajosComponent {
 
   // ✅ Crear trabajo
   createTrabajo(): void {
+    if (this.isProcessing) return;
+
     if (this.trabajoForm.invalid || !this.selectedFile) {
       this.notificationService.show('Debes completar los campos y subir una foto', 'error');
       return;
     }
 
     const dto = this.trabajoForm.value;
+    this.isProcessing = true;
 
-    this.trabajoService.crear(dto, this.selectedFile).subscribe({
+    this.trabajoService.crear(dto, this.selectedFile).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: () => {
         this.loadTrabajos();
         this.closeModal();
@@ -119,6 +128,7 @@ export class TrabajosComponent {
 
   // ✅ Editar trabajo
   updateTrabajo(): void {
+    if (this.isProcessing) return;
     if (!this.selectedTrabajoId) return;
     if (this.trabajoForm.invalid) {
       this.notificationService.show('Debes completar los campos', 'error');
@@ -126,8 +136,11 @@ export class TrabajosComponent {
     }
 
     const dto = this.trabajoForm.value;
+    this.isProcessing = true;
 
-    this.trabajoService.editar(this.selectedTrabajoId, dto, this.selectedFile ?? undefined).subscribe({
+    this.trabajoService.editar(this.selectedTrabajoId, dto, this.selectedFile ?? undefined).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: () => {
         this.loadTrabajos();
         this.closeModal();
@@ -141,6 +154,8 @@ export class TrabajosComponent {
 
   // ✅ Submit (decide entre crear o editar)
   onSubmit(): void {
+    if (this.isProcessing) return;
+
     if (this.isEditing) {
       this.updateTrabajo();
     } else {
@@ -150,17 +165,22 @@ export class TrabajosComponent {
 
   // ✅ Modal crear
   openCreateModal(): void {
+    if (this.isProcessing) return;
+
     this.selectedTrabajoId = null;
     this.isEditing = false;
     this.trabajoForm.reset();
-    this.selectedFile = null;
+    this.resetImageState();
     this.isModalOpen = true;
   }
 
   // ✅ Modal editar
   openEditModal(trabajo: Trabajo): void {
+    if (this.isProcessing) return;
+
     this.selectedTrabajoId = trabajo.idTrabajo;
     this.isEditing = true;
+    this.resetImageState(trabajo.foto);
     this.trabajoForm.patchValue({
       nombre: trabajo.nombre,
       descripcion: trabajo.descripcion
@@ -170,13 +190,15 @@ export class TrabajosComponent {
 
   // ✅ Subida de archivo
   onFileSelected(event: any): void {
-    const file = event.target.files[0];
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
     if (!file) return;
 
     // Validar tamaño máximo (opcional)
     const maxSizeMB = 5;
     if (file.size / 1024 / 1024 > maxSizeMB) {
       this.notificationService.show(`El archivo no puede superar ${maxSizeMB} MB`, 'error');
+      input.value = '';
       return;
     }
 
@@ -193,6 +215,17 @@ export class TrabajosComponent {
   removeImage(): void {
     this.selectedFile = null;
     this.imagePreview = null;
+    if (this.photoInput) {
+      this.photoInput.nativeElement.value = '';
+    }
+  }
+
+  private resetImageState(preview: string | null = null): void {
+    this.selectedFile = null;
+    this.imagePreview = preview;
+    if (this.photoInput) {
+      this.photoInput.nativeElement.value = '';
+    }
   }
 
 
@@ -201,12 +234,17 @@ export class TrabajosComponent {
 
   closeModal(): void {
     this.isModalOpen = false;
+    this.selectedTrabajoId = null;
+    this.isEditing = false;
+    this.trabajoForm.reset();
+    this.resetImageState();
   }
 
   closeConfirmModal(): void {
     this.isConfirmModalOpen = false;
     this.confirmMessage = '';
     this.confirmTitle = '';
+    this.confirmCallback = null;
   }
 
   // ✅ Paginación
@@ -231,19 +269,27 @@ export class TrabajosComponent {
 
 
   openConfirmModal(type: 'eliminar' | 'activar', trabajo: Trabajo): void {
+    if (this.isProcessing) return;
+
     this.confirmTitle = type === 'eliminar' ? 'Eliminar Servicio' : 'Activar Servicio';
     this.confirmMessage = type === 'eliminar'
       ? '¿Estás seguro de eliminar este Servicio?'
       : '¿Quieres activar este Servicio?';
 
     this.confirmCallback = () => {
+      if (this.isProcessing) return;
+
       const serviceCall = type === 'eliminar'
         ? this.trabajoService.eliminarLogico(trabajo.idTrabajo)
         : this.trabajoService.activar(trabajo.idTrabajo);
 
-      serviceCall.subscribe({
+      this.isProcessing = true;
+      serviceCall.pipe(
+        finalize(() => this.isProcessing = false)
+      ).subscribe({
         next: () => {
           this.loadTrabajos();
+          this.closeConfirmModal();
           this.notificationService.show(
             type === 'eliminar' ? 'Trabajo eliminado correctamente' : 'Trabajo activado correctamente',
             type === 'eliminar' ? 'info' : 'success'
@@ -263,10 +309,11 @@ export class TrabajosComponent {
 
 
   confirm(): void {
+    if (this.isProcessing) return;
+
     if (this.confirmCallback) {
       this.confirmCallback();
     }
-    this.closeConfirmModal();
   }
 
 

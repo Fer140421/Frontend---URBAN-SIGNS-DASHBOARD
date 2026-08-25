@@ -7,6 +7,7 @@ import { ConfirmarCotizacionService } from '../../../../../core/services/confirm
 import { MaterialProduccionService } from '../../../../../core/services/material-produccion/material-produccion.service';
 import { PedidosService } from '../../../../../core/services/pedidos/pedidos.service';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
+import { finalize } from 'rxjs';
 interface ConfirmacionPedido {
   cliente: ClienteInfo;
   cotizacion: CotizacionInfo;
@@ -435,6 +436,8 @@ export class AprobarCotizacionComponent {
   }
 
   confirmarYEnviarProduccion(): void {
+    if (this.isLoading) return;
+
     if (!this.formulariosValidos()) {
       this.mostrarError('Por favor corrija los errores en el formulario antes de continuar');
       return;
@@ -452,7 +455,9 @@ export class AprobarCotizacionComponent {
 
     console.log('Enviando pedido:', pedidoRequest);
 
-    this.pedidosService.generarPedido(pedidoRequest).subscribe({
+    this.pedidosService.generarPedido(pedidoRequest).pipe(
+      finalize(() => this.isLoading = false)
+    ).subscribe({
       next: (result) => {
         this.isLoading = false;
         this.notificacionService.success('Se ha generado un pedido exitosamente');

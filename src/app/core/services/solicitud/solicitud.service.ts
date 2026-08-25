@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '../../../../environments/environment'
 import { catchError, Observable, throwError } from 'rxjs';
+import { TRANSACTION_MESSAGE } from '../../interceptors/transaction.interceptor';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +13,8 @@ export class SolicitudService {
   constructor(private http: HttpClient) { }
 
   registrarSolicitud(solicitud: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/registrar`, solicitud)
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Registrando solicitud de cotización...');
+    return this.http.post<any>(`${this.apiUrl}/registrar`, solicitud, { context })
       .pipe(
         catchError(error => {
           return throwError(() => new Error('Error al registrar la solicitud.'));
@@ -43,7 +45,8 @@ export class SolicitudService {
   }
 
   actualizarSolicitud(id: number, request: any): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/modificar/${id}`, request);
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Guardando cambios de la solicitud...');
+    return this.http.put<any>(`${this.apiUrl}/modificar/${id}`, request, { context });
   }
 
   obtenerDetalle(id: number): Observable<any> {
@@ -51,11 +54,13 @@ export class SolicitudService {
   }
 
   modificarSolicitud(id: number, request: any): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/modificar/${id}`, request);
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Guardando cambios de la solicitud...');
+    return this.http.put<any>(`${this.apiUrl}/modificar/${id}`, request, { context });
   }
 
   cancelarSolicitud(id: number): Observable<void> {
-    return this.http.put<void>(`${this.apiUrl}/cancelar/${id}`, {});
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Cancelando solicitud...');
+    return this.http.put<void>(`${this.apiUrl}/cancelar/${id}`, {}, { context });
   }
 
 }

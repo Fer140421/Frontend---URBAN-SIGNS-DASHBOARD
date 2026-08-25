@@ -15,6 +15,7 @@ import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
+import { finalize } from 'rxjs';
 (pdfMake as any).vfs = (pdfFonts as any).vfs;
 
 @Component({
@@ -62,6 +63,7 @@ export class ListSolicitudesComponent implements OnInit {
   cargandoDetalle = false;
   isDeleteModalOpen: boolean = false;
   ordenSeleccionada: any = null;
+  isProcessing = false;
 
   ngOnInit() {
     this.loadCotizaciones();
@@ -197,7 +199,12 @@ export class ListSolicitudesComponent implements OnInit {
   }
 
   onCancelarCompra() {
-    this.solicitudesService.cancelarSolicitud(this.ordenSeleccionada.idSolicitud).subscribe({
+    if (this.isProcessing || !this.ordenSeleccionada?.idSolicitud) return;
+
+    this.isProcessing = true;
+    this.solicitudesService.cancelarSolicitud(this.ordenSeleccionada.idSolicitud).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: (compraCancelada) => {
         this.isDeleteModalOpen = false;
         this.loadCotizaciones();

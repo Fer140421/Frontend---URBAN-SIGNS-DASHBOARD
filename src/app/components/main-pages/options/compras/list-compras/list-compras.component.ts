@@ -13,6 +13,7 @@ import { HasPermissionDirective } from '../../../../../shared/directives/has-per
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-list-compras',
@@ -26,6 +27,7 @@ export class ListComprasComponent implements OnInit {
   viewMode: 'list' | 'cards' = 'list';
   compras: any[] = [];
   isLoading = true;
+  isProcessing = false;
   comprasService = inject(CompraService)
   notificacion = inject(NotificationService);
   materialService = inject(MaterialProduccionService);
@@ -182,6 +184,8 @@ export class ListComprasComponent implements OnInit {
   }
 
   modificarCompra() {
+    if (this.isProcessing) return;
+
     if (!this.proveedor || this.detalles.length === 0) {
       this.notificacion.error('Debe seleccionar un proveedor y agregar al menos un producto.');
       return;
@@ -203,7 +207,10 @@ export class ListComprasComponent implements OnInit {
     };
 
     // Llamar al servicio Angular
-    this.comprasService.modificarCompra(this.idCompra, dto).subscribe({
+    this.isProcessing = true;
+    this.comprasService.modificarCompra(this.idCompra, dto).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: () => {
         this.notificacion.show('Compra modificada correctamente', 'success');
         this.closeCompraModal();
@@ -237,6 +244,8 @@ export class ListComprasComponent implements OnInit {
 
   // Abrir modal
   openDeleteModal(orden: any) {
+    if (this.isProcessing) return;
+
     this.ordenSeleccionada = orden;
     this.isDeleteModalOpen = true;
   }
@@ -253,6 +262,7 @@ export class ListComprasComponent implements OnInit {
   }
 
   confirmarCompra() {
+    if (this.isProcessing) return;
     if (!this.compraSeleccionada) return;
 
     // Validar que haya al menos un detalle activo
@@ -280,7 +290,10 @@ export class ListComprasComponent implements OnInit {
     console.log('Confirmando compra:', confirmarDTO);
 
     // Enviar al backend
-    this.comprasService.confirmarCompra(this.compraSeleccionada.idCompra, confirmarDTO).subscribe({
+    this.isProcessing = true;
+    this.comprasService.confirmarCompra(this.compraSeleccionada.idCompra, confirmarDTO).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: (response) => {
         this.notificacion.show('Compra confirmada exitosamente. Inventario actualizado.', 'success');
         console.log('Compra confirmada:', response);
@@ -306,9 +319,16 @@ export class ListComprasComponent implements OnInit {
   }
 
   onCancelarCompra() {
-    this.comprasService.cancelarCompra(this.ordenSeleccionada.idCompra).subscribe({
+    if (this.isProcessing || !this.ordenSeleccionada) return;
+
+    this.isProcessing = true;
+    this.comprasService.cancelarCompra(this.ordenSeleccionada.idCompra).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: (compraCancelada) => {
         this.notificacion.success('La orden de compra de ha cancelado exitosamente.');
+        this.closeDeleteModal();
+        this.cargarCompras();
       },
       error: (err) =>
         this.notificacion.error('Error al cancelar la orden de compra.')

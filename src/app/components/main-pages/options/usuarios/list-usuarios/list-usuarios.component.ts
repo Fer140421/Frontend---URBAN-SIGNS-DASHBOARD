@@ -10,6 +10,7 @@ import { ViewToggleComponent } from '../../../../../shared/components/view-toggl
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
+import { finalize } from 'rxjs';
 
 
 @Component({
@@ -79,6 +80,7 @@ export class ListUsuariosComponent implements OnDestroy {
   totalItems = 0;
   filterStatus: boolean = true;
   isLoading = true;
+  isProcessing = false;
 
   constructor(private fb: FormBuilder) {
     this.generatePassword();
@@ -304,11 +306,17 @@ export class ListUsuariosComponent implements OnDestroy {
   }
 
   completeEmailReset(): void {
+    if (this.isProcessing) return;
+
     console.log('Actualizando correo a:', this.selectedUser);
 
-    this.userService.resetUserEmail(this.selectedUser.idUsuario, this.newEmail).subscribe({
+    this.isProcessing = true;
+    this.userService.resetUserEmail(this.selectedUser.idUsuario, this.newEmail).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: (res) => {
         this.notificationService.show(`Correo actualizado a: ${this.newEmail}`, 'success');
+        this.closeResetEmailModal();
       },
       error: (err) => {
         this.notificationService.error('No se pudo actualizar el correo. Intenta nuevamente.');
@@ -316,7 +324,6 @@ export class ListUsuariosComponent implements OnDestroy {
       }
     });
 
-    this.closeResetEmailModal();
   }
 
   isEmailCodeComplete(): boolean {
@@ -401,6 +408,8 @@ export class ListUsuariosComponent implements OnDestroy {
   }
 
   resetPassword(): void {
+    if (this.isProcessing) return;
+
     let passwordToUse = '';
     let message = '';
 
@@ -418,7 +427,10 @@ export class ListUsuariosComponent implements OnDestroy {
       return;
     }
 
-    this.userService.restablecerContrasena(this.selectedUser.usuario, passwordToUse).subscribe({
+    this.isProcessing = true;
+    this.userService.restablecerContrasena(this.selectedUser.usuario, passwordToUse).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: (response) => {
         this.notificationService.show(message, 'success');
         this.closeResetPasswordModal();

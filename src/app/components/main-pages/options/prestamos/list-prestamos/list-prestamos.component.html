@@ -446,7 +446,7 @@
                 </button>
                 <button type="submit"
                     class="px-6 py-2 bg-black text-white rounded-lg hover:bg-[#FFD000] hover:text-black transition font-medium"
-                    [disabled]="!idEmpleado || HerramientasSeleccionadas.length === 0">
+                [disabled]="!idEmpleado || HerramientasSeleccionadas.length === 0 || isProcessing">
                     Guardar Cambios
                 </button>
             </div>
@@ -693,7 +693,7 @@
                 class="px-6 py-2.5 bg-gray-100 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium shadow-sm">
                 Cancelar
             </button>
-            <button (click)="confirmarDevolucion()"
+            <button (click)="confirmarDevolucion()" [disabled]="isProcessing"
                 class="px-6 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium shadow-sm flex items-center gap-2">
                 <i class="ph ph-check-circle"></i>
                 Confirmar Devolución

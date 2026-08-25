@@ -291,13 +291,13 @@
         <!-- Footer del Modal -->
         <div class="flex items-center justify-end gap-3 p-6 border-t border-gray-200 bg-gray-50">
             <button 
-                (click)="cerrarModalRecepcion()"
+                (click)="cerrarModalRecepcion()" [disabled]="isProcessing"
                 type="button"
                 class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
                 Cancelar
             </button>
             <button 
-                (click)="confirmarRecepcionOrden()"
+                (click)="confirmarRecepcionOrden()" [disabled]="isProcessing"
                 type="button"
                 class="px-5 py-2 bg-orange-600 text-white rounded-md hover:bg-orange-700 transition-colors text-sm font-medium flex items-center gap-2">
                 <i class="ph ph-check-circle text-lg"></i>

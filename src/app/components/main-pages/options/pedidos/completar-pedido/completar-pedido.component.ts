@@ -69,6 +69,8 @@ export class CompletarPedidoComponent {
 
 
   procesarCompletacion(): void {
+    if (this.procesando) return;
+
     if (!this.puedeCompletar()) {
       alert('Por favor complete todos los campos requeridos y confirme la entrega');
       return;

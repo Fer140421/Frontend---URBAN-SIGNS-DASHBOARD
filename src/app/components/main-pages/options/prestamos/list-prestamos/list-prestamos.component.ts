@@ -11,6 +11,7 @@ import { ViewToggleComponent } from '../../../../../shared/components/view-toggl
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
+import { finalize } from 'rxjs';
 
 
 @Component({
@@ -40,6 +41,7 @@ export class ListPrestamosComponent implements OnInit {
 
   prestamos: any[] = [];
   isLoading = true;
+  isProcessing = false;
   ListEmpleadosActivos: any[] = [];
   ListHerramientasActivas: any[] = [];
   totalElementos = 0;
@@ -98,6 +100,8 @@ export class ListPrestamosComponent implements OnInit {
   }
 
   openEditModal(prestamo: any): void {
+    if (this.isProcessing) return;
+
     this.isConfirmModalOpen = true;
     this.idPrestamo = prestamo.idPrestamo;
     this.idEmpleado = prestamo.idEmpleado;
@@ -127,6 +131,8 @@ export class ListPrestamosComponent implements OnInit {
   }
 
   onUpdate(): void {
+    if (this.isProcessing) return;
+
     if (!this.idEmpleado) {
       this.notificationService.info('Seleccione un trabajador');
       return;
@@ -146,7 +152,10 @@ export class ListPrestamosComponent implements OnInit {
       }))
     };
 
-    this.prestamoService.modificarPrestamo(this.idPrestamo, payload).subscribe({
+    this.isProcessing = true;
+    this.prestamoService.modificarPrestamo(this.idPrestamo, payload).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: () => {
         this.notificationService.show('Préstamo actualizado con éxito', 'success');
         this.isConfirmModalOpen = false;
@@ -225,6 +234,8 @@ export class ListPrestamosComponent implements OnInit {
   }
 
   openDevolucionModal(prestamo: any): void {
+    if (this.isProcessing) return;
+
     this.isDevolucionModal = true;
     this.prestamoSeleccionado = prestamo;
     const ahora = new Date();
@@ -237,14 +248,18 @@ export class ListPrestamosComponent implements OnInit {
   }
 
   confirmarDevolucion(): void {
+    if (this.isProcessing) return;
     if (!this.prestamoSeleccionado) return;
 
+    this.isProcessing = true;
     this.prestamoService
       .registrarDevolucion(this.prestamoSeleccionado.idPrestamo, this.observacion)
+      .pipe(finalize(() => this.isProcessing = false))
       .subscribe({
         next: () => {
           this.notificationService.show('Devolución registrada con éxito', 'success');
           this.closeDevolucionModal();
+          this.cargarPrestamos();
         },
         error: (err) => console.error('Error al registrar devolución:', err)
       });

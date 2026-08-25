@@ -12,6 +12,7 @@ import { ViewToggleComponent } from '../../../../../shared/components/view-toggl
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-list-inventory-production',
@@ -51,6 +52,7 @@ export class ListInventoryProductionComponent {
   filteredCategories: any[] = [];
   listMateriales: any[] = [];
   isLoading = true;
+  isProcessing = false;
 
   ngOnInit(): void {
     this.loadMaterials();
@@ -124,6 +126,8 @@ export class ListInventoryProductionComponent {
   }
 
   openMaterialModal(material: any) {
+    if (this.isProcessing) return;
+
     this.isMaterialModalOpen = true;
     if (!this.materialForm) {
       this.initForm();
@@ -149,6 +153,8 @@ export class ListInventoryProductionComponent {
   }
 
   modificarMaterial() {
+    if (this.isProcessing) return;
+
     if (this.materialForm.invalid) {
       this.notificationService.error('Complete todos los campos requeridos');
       return;
@@ -164,7 +170,10 @@ export class ListInventoryProductionComponent {
       altura: this.materialForm.get('altura')?.value,
     };
 
-    this.materialService.actualizar(this.materialSeleccionadoId, material, this.selectedFile).subscribe({
+    this.isProcessing = true;
+    this.materialService.actualizar(this.materialSeleccionadoId, material, this.selectedFile).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: () => {
         this.notificationService.show('Material actualizado con éxito', 'success');
       },

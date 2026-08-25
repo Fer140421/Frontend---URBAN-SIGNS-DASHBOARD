@@ -1,9 +1,10 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment'
 import { MaterialTrabajoRegistroDTO } from '../../models/materialTrabajo/MaterialTrabajoRegistroDTO.model';
 import { Material } from '../../models/materialTrabajo/materialListActivos.model';
+import { TRANSACTION_MESSAGE } from '../../interceptors/transaction.interceptor';
 
 export interface PageResponse<T> {
   content: T[];
@@ -45,7 +46,8 @@ export class MaterialService {
     const formData = new FormData();
     formData.append('material', new Blob([JSON.stringify(material)], { type: 'application/json' }));
     formData.append('file', file);
-    return this.http.post<MaterialTrabajoRegistroDTO>(`${this.apiUrl}/RegistrarMaterial`, formData, { withCredentials: true });
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Registrando herramienta...');
+    return this.http.post<MaterialTrabajoRegistroDTO>(`${this.apiUrl}/RegistrarMaterial`, formData, { withCredentials: true, context });
   }
 
   update(id: number, material: any, file?: File): Observable<any> {
@@ -54,11 +56,13 @@ export class MaterialService {
     if (file) {
       formData.append('file', file);
     }
-    return this.http.put<any>(`${this.apiUrl}/modificar-Material/${id}`, formData, { withCredentials: true });
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Guardando cambios de la herramienta...');
+    return this.http.put<any>(`${this.apiUrl}/modificar-Material/${id}`, formData, { withCredentials: true, context });
   }
 
   delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/eliminar/${id}`, { withCredentials: true });
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Eliminando herramienta...');
+    return this.http.delete<void>(`${this.apiUrl}/eliminar/${id}`, { withCredentials: true, context });
   }
 
   listarMaterialesActivos(): Observable<Material[]> {
@@ -66,8 +70,9 @@ export class MaterialService {
   }
 
   darCambiarEstado(id: number, estado: 'EN_MANTENIMIENTO' | 'DADO_DE_BAJA'| 'DISPONIBLE'): Observable<any> {
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Actualizando estado de la herramienta...');
     return this.http.put<any>(
-      `${this.apiUrl}/actualizar-estado/${id}?estado=${estado}`, { withCredentials: true }
+      `${this.apiUrl}/actualizar-estado/${id}?estado=${estado}`, {}, { withCredentials: true, context }
     );
   }
 

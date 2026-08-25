@@ -4,6 +4,7 @@ import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModu
 import { Router } from '@angular/router';
 import { ClientesService } from '../../../../../core/services/clientes/clientes.service';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-register-clients',
@@ -185,6 +186,8 @@ export class RegisterClientsComponent implements OnInit {
   }
 
   onSubmit(): void {
+    if (this.isLoading) return;
+
     this.mostrarErrores = true;
     this.aplicarValidacionesPorTipo();
     this.marcarControlesComoSucios();
@@ -225,7 +228,9 @@ export class RegisterClientsComponent implements OnInit {
         };
       }
 
-      this.clienteService.registrarCliente(clienteData).subscribe({
+      this.clienteService.registrarCliente(clienteData).pipe(
+        finalize(() => this.isLoading = false)
+      ).subscribe({
         next: (res) => {
           console.log('Cliente registrado:', res);
           this.notificacionService.show('Cliente registrado con éxito', 'success');
@@ -350,6 +355,8 @@ export class RegisterClientsComponent implements OnInit {
   }
 
   cancelar() {
+    if (this.isLoading) return;
+
     this.notificacionService.show('Registro de cliente cancelado', 'info');
     this.router.navigate(['/home/list-cotizaciones']);
   }

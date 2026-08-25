@@ -8,6 +8,7 @@ import { SupplierService } from '../../../../../core/services/supplier/supplier.
 import { MaterialService } from '../../../../../core/services/materials/material.service';
 import { MaterialProduccionService } from '../../../../../core/services/material-produccion/material-produccion.service';
 import { UnidadMedidaService } from '../../../../../core/services/unidadMedida/unidad-medida.service';
+import { finalize } from 'rxjs';
 
 
 @Component({
@@ -18,6 +19,7 @@ import { UnidadMedidaService } from '../../../../../core/services/unidadMedida/u
   styleUrl: './registrar-compra.component.css'
 })
 export class RegistrarCompraComponent {
+  isProcessing = false;
   comprasService = inject(CompraService);
   materialService = inject(MaterialProduccionService);
   notificacion = inject(NotificationService);
@@ -137,6 +139,8 @@ export class RegistrarCompraComponent {
   }
 
   registrarCompra() {
+    if (this.isProcessing) return;
+
     if (!this.proveedorSeleccionadoId) {
       this.notificacion.error('Seleccione un proveedor');
       return;
@@ -161,7 +165,10 @@ export class RegistrarCompraComponent {
 
     console.log('Orden de compra a enviar:', compra);
 
-    this.comprasService.crearCompra(compra).subscribe({
+    this.isProcessing = true;
+    this.comprasService.crearCompra(compra).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: (response: any) => {
         this.notificacion.show(
           'Orden de compra creada exitosamente (Estado: PENDIENTE)',
@@ -179,6 +186,8 @@ export class RegistrarCompraComponent {
   }
 
   resetForm() {
+    if (this.isProcessing) return;
+
     this.notificacion.show('Registro de compra cancelado', 'info');
     this.router.navigate(['/home/list-compras']);
   }

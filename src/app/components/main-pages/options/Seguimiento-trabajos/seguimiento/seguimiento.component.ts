@@ -11,6 +11,7 @@ import { ViewToggleComponent } from '../../../../../shared/components/view-toggl
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
+import { finalize } from 'rxjs';
 // Interfaces
 interface Trabajo {
   id: number;
@@ -71,6 +72,7 @@ export class SeguimientoComponent {
   trabajosDisponibles: TrabajoDisponible[] = [];
   pedidoSeleccionado: number | null = null;
   cargandoPedidos = false;
+  isProcessing = false;
 
   // Filtros
   filtroBusqueda: string = '';
@@ -174,10 +176,15 @@ export class SeguimientoComponent {
   }
 
   crearNuevaPlanificacion(): void {
+    if (this.isProcessing) return;
+
     const hoy = new Date().toISOString().split('T')[0];
     const usuarioId = 1;
 
-    this.planificacionService.crearPlanificacion(hoy, usuarioId).subscribe({
+    this.isProcessing = true;
+    this.planificacionService.crearPlanificacion(hoy, usuarioId).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: (planificacion) => {
         this.planificacionActual = planificacion;
         this.trabajos = [];
@@ -284,6 +291,8 @@ export class SeguimientoComponent {
 
   // ✅ ACTUALIZAR MÉTODO
   guardarNuevoTrabajo(): void {
+    if (this.isProcessing) return;
+
     if (!this.planificacionActual) return;
 
     if (!this.nuevoTrabajo.idPedido) {
@@ -306,7 +315,10 @@ export class SeguimientoComponent {
       observaciones: this.nuevoTrabajo.observaciones
     };
 
-    this.planificacionService.crearTrabajo(request).subscribe({
+    this.isProcessing = true;
+    this.planificacionService.crearTrabajo(request).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: (trabajo) => {
         this.trabajos.push(trabajo);
         this.calcularEstadisticas();
@@ -333,6 +345,8 @@ export class SeguimientoComponent {
 
   // ✅ ACTUALIZAR MÉTODO
   guardarEdicionTrabajo(): void {
+    if (this.isProcessing) return;
+
     if (!this.trabajoEditando) return;
 
     const request = {
@@ -345,7 +359,10 @@ export class SeguimientoComponent {
       observaciones: this.trabajoEditando.observaciones
     };
 
-    this.planificacionService.actualizarTrabajo(this.trabajoEditando.idTrabajoProgramado, request).subscribe({
+    this.isProcessing = true;
+    this.planificacionService.actualizarTrabajo(this.trabajoEditando.idTrabajoProgramado, request).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: (trabajoActualizado) => {
         const index = this.trabajos.findIndex(t => t.idTrabajoProgramado === trabajoActualizado.idTrabajoProgramado);
         if (index !== -1) {
@@ -363,11 +380,16 @@ export class SeguimientoComponent {
   }
 
   eliminarTrabajo(trabajo: TrabajoProgramado): void {
+    if (this.isProcessing) return;
+
     if (!confirm(`¿Está seguro de eliminar el trabajo "${trabajo.descripcionTrabajo}"?`)) {
       return;
     }
 
-    this.planificacionService.eliminarTrabajo(trabajo.idTrabajoProgramado).subscribe({
+    this.isProcessing = true;
+    this.planificacionService.eliminarTrabajo(trabajo.idTrabajoProgramado).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: () => {
         this.trabajos = this.trabajos.filter(t => t.idTrabajoProgramado !== trabajo.idTrabajoProgramado);
         this.calcularEstadisticas();
@@ -382,11 +404,16 @@ export class SeguimientoComponent {
   }
 
   marcarCompletado(trabajo: TrabajoProgramado): void {
+    if (this.isProcessing) return;
+
     if (!confirm(`¿Marcar como completado: "${trabajo.descripcionTrabajo}"?`)) {
       return;
     }
 
-    this.planificacionService.marcarCompletado(trabajo.idTrabajoProgramado).subscribe({
+    this.isProcessing = true;
+    this.planificacionService.marcarCompletado(trabajo.idTrabajoProgramado).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: (trabajoActualizado) => {
         const index = this.trabajos.findIndex(t => t.idTrabajoProgramado === trabajoActualizado.idTrabajoProgramado);
         if (index !== -1) {

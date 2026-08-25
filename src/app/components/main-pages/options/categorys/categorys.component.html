@@ -36,7 +36,7 @@
         <div class="w-full lg:w-auto">
             <button
                 class="w-full lg:w-auto bg-black text-white hover:bg-gray-900 transition-all duration-200 px-5 py-2 rounded-lg text-sm font-medium flex items-center justify-center shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 cursor-pointer whitespace-nowrap"
-                (click)="openCreateModal()">
+                (click)="openCreateModal()" [disabled]="isProcessing">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -234,11 +234,11 @@
 
             <!-- BOTONES -->
             <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
-                <button type="button" (click)="closeModal()"
+                <button type="button" (click)="closeModal()" [disabled]="isProcessing"
                     class="px-5 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium">
                     Cancelar
                 </button>
-                <button type="submit" [disabled]="categoryForm.invalid" class="px-5 py-2 rounded-md text-white text-sm font-medium
+                <button type="submit" [disabled]="categoryForm.invalid || isProcessing" class="px-5 py-2 rounded-md text-white text-sm font-medium
                         transition-all duration-200
                         bg-black hover:bg-gray-800
                         disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed
@@ -276,11 +276,11 @@
 
         <!-- Acciones -->
         <div class="flex justify-end space-x-3">
-            <button (click)="closeConfirmModal()"
+            <button (click)="closeConfirmModal()" [disabled]="isProcessing"
                 class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 transition-colors text-sm font-medium">
                 Cancelar
             </button>
-            <button (click)="confirm()"
+            <button (click)="confirm()" [disabled]="isProcessing"
                 class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors text-sm font-medium">
                 Confirmar
             </button>
@@ -356,11 +356,11 @@
 
         <!-- Acciones -->
         <div class="flex justify-end space-x-3 pt-4 border-t">
-            <button (click)="closeMaterialsModal()"
+                <button (click)="closeMaterialsModal()" [disabled]="isProcessing"
                 class="px-5 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors font-medium">
                 Cancelar
             </button>
-            <button (click)="confirmarReasignacion()" [disabled]="!selectedNewCategoryId"
+                <button (click)="confirmarReasignacion()" [disabled]="!selectedNewCategoryId || isProcessing"
                 [class.opacity-50]="!selectedNewCategoryId" [class.cursor-not-allowed]="!selectedNewCategoryId"
                 class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:hover:bg-blue-600">
                 Reasignar y Desactivar

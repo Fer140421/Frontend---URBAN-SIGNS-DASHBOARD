@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
 import { MaterialService } from '../../../../../core/services/materials/material.service';
 import { PrestamoService } from '../../../../../core/services/prestamos/prestamo.service';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-registro-prestamo',
@@ -15,6 +16,7 @@ import { NotificationService } from '../../../../../core/services/notification/n
   styleUrl: './registro-prestamo.component.css'
 })
 export class RegistroPrestamoComponent implements OnInit {
+  isProcessing = false;
   private empleadoService = inject(EmployeeService);
   private materialService = inject(MaterialService);
   private prestamoService = inject(PrestamoService);
@@ -87,6 +89,8 @@ export class RegistroPrestamoComponent implements OnInit {
   }
 
   onSubmit() {
+    if (this.isProcessing) return;
+
     if (!this.idEmpleado) {
       this.notificationService.info('Seleccione un empleado');
       return;
@@ -105,7 +109,10 @@ export class RegistroPrestamoComponent implements OnInit {
       }))
     };
     console.log(payload)
-    this.prestamoService.registrarPrestamo(payload).subscribe({
+    this.isProcessing = true;
+    this.prestamoService.registrarPrestamo(payload).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: () => {
         this.notificationService.show('Préstamo registrado con éxito', 'success');
         this.router.navigate(['/home/list-prestamos']);

@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../../environments/environment'
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { ClienteBusquedaDTO } from '../../models/Clientes/busqueda.model';
 import { Observable } from 'rxjs';
+import { TRANSACTION_MESSAGE } from '../../interceptors/transaction.interceptor';
 export interface Cliente {
   idCliente?: number;
   persona?: any;
@@ -36,11 +37,13 @@ export class ClientesService {
   }
 
   registrarCliente(cliente: Cliente): Observable<Cliente> {
-    return this.http.post<Cliente>(`${this.apiUrl}/registrar`, cliente);
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Registrando cliente...');
+    return this.http.post<Cliente>(`${this.apiUrl}/registrar`, cliente, { context });
   }
 
   actualizarCliente(id: number, cliente: Cliente): Observable<Cliente> {
-    return this.http.put<Cliente>(`${this.apiUrl}/actualizar/${id}`, cliente);
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Guardando cambios del cliente...');
+    return this.http.put<Cliente>(`${this.apiUrl}/actualizar/${id}`, cliente, { context });
   }
 
   listarClientesPaginados(
@@ -75,18 +78,21 @@ export class ClientesService {
   }
 
   eliminarCliente(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/eliminar/${id}`);
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Eliminando cliente...');
+    return this.http.delete<void>(`${this.apiUrl}/eliminar/${id}`, { context });
   }
 
   activarCliente(id: number): Observable<void> {
-    return this.http.put<void>(`${this.apiUrl}/activar/${id}`, {});
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Activando cliente...');
+    return this.http.put<void>(`${this.apiUrl}/activar/${id}`, {}, { context });
   }
 
   cambiarTipoCliente(id: number, tipoCliente: string): Observable<any> {
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Actualizando clasificación del cliente...');
     return this.http.put(
       `${this.apiUrl}/cambiar-tipo/${id}`,
       { tipoCliente },
-      { withCredentials: true }
+      { withCredentials: true, context }
     );
   }
 

@@ -10,6 +10,7 @@ import { ViewToggleComponent } from '../../../../../shared/components/view-toggl
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-recepcion-orden-impresion',
@@ -47,6 +48,7 @@ export class RecepcionOrdenImpresionComponent {
   // Contador de pendientes
   listPendientes = 0;
   isLoading = true;
+  isProcessing = false;
 
   ngOnInit(): void {
     this.loadOrdenImpresion();
@@ -192,7 +194,12 @@ export class RecepcionOrdenImpresionComponent {
   }
 
   confirmarRecepcionOrden() {
-    this.ordenImpresionService.cambiarEstado(this.selectedOrden.idOrden, "RECEPCIONADO").subscribe({
+    if (this.isProcessing || !this.selectedOrden?.idOrden) return;
+
+    this.isProcessing = true;
+    this.ordenImpresionService.cambiarEstado(this.selectedOrden.idOrden, "RECEPCIONADO").pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: (response) => {
         this.notificationService.success(`Orden ${this.selectedOrden.nroOrden} recepcionada correctamente`);
         this.cerrarModalRecepcion();
@@ -206,7 +213,12 @@ export class RecepcionOrdenImpresionComponent {
   }
 
   completarTrabajo(orden: any) {
-    this.ordenImpresionService.cambiarEstado(orden.idOrden, 'COMPLETADO').subscribe({
+    if (this.isProcessing || !orden?.idOrden) return;
+
+    this.isProcessing = true;
+    this.ordenImpresionService.cambiarEstado(orden.idOrden, 'COMPLETADO').pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: () => {
         this.notificationService.success(`Trabajo completado: ${orden.nroOrden}`);
         this.loadOrdenImpresion();

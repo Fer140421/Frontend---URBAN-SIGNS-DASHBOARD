@@ -10,6 +10,7 @@ import { ViewToggleComponent } from '../../../../../shared/components/view-toggl
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-unidades',
@@ -33,6 +34,7 @@ export class UnidadesComponent {
 
   isModalOpen = false;
   isEditing = false;
+  isProcessing = false;
   searchTerm: string = '';
   statusFilter: boolean = true;
   itemsPerPage = 5;
@@ -96,6 +98,8 @@ export class UnidadesComponent {
   }
 
   createCategory(): void {
+    if (this.isProcessing) return;
+
     if (this.unidadForm.invalid) {
       this.notificationService.show('Por favor, completa los campos requeridos', 'error');
       return;
@@ -103,7 +107,10 @@ export class UnidadesComponent {
 
     const newCategory = this.unidadForm.value;
 
-    this.unidadMedida.crear(newCategory).subscribe({
+    this.isProcessing = true;
+    this.unidadMedida.crear(newCategory).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: () => {
         this.loadUnidades();
         this.closeModal();
@@ -119,6 +126,7 @@ export class UnidadesComponent {
   }
 
   updateUnidad(): void {
+    if (this.isProcessing) return;
     if (!this.selectedId) return;
     if (this.unidadForm.invalid) {
       this.notificationService.show('Por favor, completa los campos requeridos', 'error');
@@ -127,7 +135,10 @@ export class UnidadesComponent {
 
     const updatedUnidad = this.unidadForm.value;
 
-    this.unidadMedida.actualizar(this.selectedId, updatedUnidad).subscribe({
+    this.isProcessing = true;
+    this.unidadMedida.actualizar(this.selectedId, updatedUnidad).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: () => {
         this.loadUnidades();
         this.closeModal();
@@ -140,6 +151,8 @@ export class UnidadesComponent {
   }
 
   onSubmit(): void {
+    if (this.isProcessing) return;
+
     if (this.isEditing) {
       this.updateUnidad();
     } else {
@@ -148,6 +161,8 @@ export class UnidadesComponent {
   }
 
   toggleCategoryStatus(category: any): void {
+    if (this.isProcessing) return;
+
     const updatedCategory: any = {
       ...category,
       estado: !category.estado
@@ -155,9 +170,15 @@ export class UnidadesComponent {
     const actionText = updatedCategory.estado ? 'ACTIVAR UNIDAD DE MEDIDA' : 'DESACTIVAR UNIDAD DE MEDIDA';
     const message = `¿Estás seguro de ${updatedCategory.estado ? 'activar' : 'desactivar'} la unidad de medida "${category.nombre}"?`;
     this.openConfirmModal(actionText, message, () => {
-      this.unidadMedida.eliminar(category.idUnidad!).subscribe({
+      if (this.isProcessing) return;
+
+      this.isProcessing = true;
+      this.unidadMedida.eliminar(category.idUnidad!).pipe(
+        finalize(() => this.isProcessing = false)
+      ).subscribe({
         next: () => {
           this.loadUnidades();
+          this.closeConfirmModal();
           this.notificationService.show(`Unidad de medida ${updatedCategory.estado ? 'activada' : 'desactivada'} correctamente`, 'info');
         },
         error: () => {
@@ -168,6 +189,8 @@ export class UnidadesComponent {
   }
 
   openCreateModal(): void {
+    if (this.isProcessing) return;
+
     this.selectedId = null;
     this.isEditing = false;
     this.unidadForm.reset();
@@ -175,6 +198,8 @@ export class UnidadesComponent {
   }
 
   openEditModal(unidad: any): void {
+    if (this.isProcessing) return;
+
     this.selectedId = unidad.idUnidad ?? null;
     this.isEditing = true;
     this.unidadForm.patchValue({
@@ -196,10 +221,11 @@ export class UnidadesComponent {
   }
 
   confirm(): void {
+    if (this.isProcessing) return;
+
     if (this.confirmAction) {
       this.confirmAction();
     }
-    this.closeConfirmModal();
   }
 
   closeConfirmModal(): void {

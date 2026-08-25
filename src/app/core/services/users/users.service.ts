@@ -1,9 +1,10 @@
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { EmailRequest } from '../../models/users/EmailRequest.model';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { isPlatformBrowser } from '@angular/common';
+import { TRANSACTION_MESSAGE } from '../../interceptors/transaction.interceptor';
 
 @Injectable({
   providedIn: 'root'
@@ -63,10 +64,11 @@ export class UsersService {
 
   restablecerContrasena(email: string, nuevaContrasena: string): Observable<any> {
     console.log(email, nuevaContrasena)
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Actualizando contraseña del usuario...');
     return this.http.post(`${this.apiUrl}/reset-password`, {
       email,
       newPassword: nuevaContrasena
-    });
+    }, { context });
   }
 
   clearEmail(): void {
@@ -130,16 +132,18 @@ export class UsersService {
   }
 
   resetUserEmail(userId: number, newEmail: string): Observable<any> {
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Actualizando correo del usuario...');
     return this.http.post(`${this.apiUrl}/reset-email`, {
       userId,
       newEmail
-    });
+    }, { context });
   }
 
   updateUserPassword(userId: number, newPassword: string): Observable<any> {
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Actualizando contraseña del usuario...');
     return this.http.patch(`${this.apiUrl}/reset-password`, {
       userId,
       newPassword
-    });
+    }, { context });
   }
 }

@@ -1,10 +1,11 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Category } from '../../models/category/category.model';
 import { environment } from '../../../../environments/environment'
 import { PageResponse } from '../../models/pageable/page-response.model';
 import { CategorySimpleDTO } from '../../models/category/CategorySimpleDTO.model';
+import { TRANSACTION_MESSAGE } from '../../interceptors/transaction.interceptor';
 
 @Injectable({
   providedIn: 'root'
@@ -19,7 +20,7 @@ export class CategoryService {
     return this.http.post<Category>(
       `${this.apiUrl}/register-cat`,
       categoria,
-      { withCredentials: true }
+      { withCredentials: true, context: new HttpContext().set(TRANSACTION_MESSAGE, 'Registrando categoría...') }
     );
   }
 
@@ -27,7 +28,7 @@ export class CategoryService {
     return this.http.put<Category>(
       `${this.apiUrl}/mod-cat/${id}`,
       categoria,
-      { withCredentials: true }
+      { withCredentials: true, context: new HttpContext().set(TRANSACTION_MESSAGE, 'Guardando cambios de la categoría...') }
     );
   }
 
@@ -55,7 +56,11 @@ export class CategoryService {
   eliminarCategoria(id: number): Observable<any> {
     return this.http.delete(
       `${this.apiUrl}/Del-cat/${id}`,
-      { responseType: 'text', withCredentials: true }
+      {
+        responseType: 'text',
+        withCredentials: true,
+        context: new HttpContext().set(TRANSACTION_MESSAGE, 'Eliminando categoría...')
+      }
     );
   }
 
@@ -71,10 +76,11 @@ export class CategoryService {
   }
 
   reasignarMateriales(categoryId: number, nuevaCategoriaId: number): Observable<any> {
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Reasignando materiales...');
     return this.http.put(
       `${this.apiUrl}/reassign-materials/${categoryId}`,
       { nuevaCategoriaId },
-      { withCredentials: true }
+      { withCredentials: true, context }
     );
   }
 }

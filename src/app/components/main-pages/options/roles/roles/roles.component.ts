@@ -12,6 +12,7 @@ import { ViewToggleComponent } from '../../../../../shared/components/view-toggl
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-roles',
@@ -44,6 +45,7 @@ export class RolesComponent implements OnInit {
   totalItems = 0;
   filterStatus: boolean = true;
   isLoading = true;
+  isSaving = false;
 
   ngOnInit(): void {
     this.loadRoles();
@@ -109,6 +111,8 @@ export class RolesComponent implements OnInit {
   }
 
   openRoleModal(emp: any) {
+    if (this.isSaving) return;
+
     this.selectedEmployee = emp;
     this.tempRoles = [...emp.roles];
   }
@@ -123,6 +127,8 @@ export class RolesComponent implements OnInit {
   }
 
   saveRoles() {
+    if (this.isSaving) return;
+
     if (this.selectedEmployee) {
       const selectedRoleIds = this.listRoles
         .filter(role => this.tempRoles.includes(role.name_role))
@@ -135,7 +141,10 @@ export class RolesComponent implements OnInit {
 
       console.log('Actualizando roles:', updateDto);
 
-      this.usuarioRoles.updateUserRoles(updateDto.idUser, updateDto).subscribe({
+      this.isSaving = true;
+      this.usuarioRoles.updateUserRoles(updateDto.idUser, updateDto).pipe(
+        finalize(() => this.isSaving = false)
+      ).subscribe({
         next: () => {
           console.log(`Roles actualizados para ${this.selectedEmployee.name}`);
           this.notificacion.success("Roles registrados exitosamente");

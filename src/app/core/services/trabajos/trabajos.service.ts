@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../../environments/environment'
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { TRANSACTION_MESSAGE } from '../../interceptors/transaction.interceptor';
 export interface Trabajo {
   idTrabajo: number;
   foto: string;
@@ -36,7 +37,8 @@ export class TrabajosService {
     formData.append('data', new Blob([JSON.stringify(dto)], { type: 'application/json' }));
     formData.append('file', file);
 
-    return this.http.post<Trabajo>(`${this.apiUrl}/registrar`, formData);
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Registrando servicio...');
+    return this.http.post<Trabajo>(`${this.apiUrl}/registrar`, formData, { context });
   }
 
   editar(id: number, dto: any, file?: File): Observable<Trabajo> {
@@ -46,7 +48,8 @@ export class TrabajosService {
       formData.append('file', file);
     }
 
-    return this.http.put<Trabajo>(`${this.apiUrl}/modificar/${id}`, formData);
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Guardando cambios del servicio...');
+    return this.http.put<Trabajo>(`${this.apiUrl}/modificar/${id}`, formData, { context });
   }
 
   listar(
@@ -76,10 +79,12 @@ export class TrabajosService {
   }
 
   eliminarLogico(id: number): Observable<any> {
-    return this.http.patch<any>(`${this.apiUrl}/eliminar/${id}`, {});
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Eliminando servicio...');
+    return this.http.patch<any>(`${this.apiUrl}/eliminar/${id}`, {}, { context });
   }
 
   activar(id: number): Observable<any> {
-    return this.http.patch<any>(`${this.apiUrl}/activar/${id}`, {});
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Activando servicio...');
+    return this.http.patch<any>(`${this.apiUrl}/activar/${id}`, {}, { context });
   }
 }

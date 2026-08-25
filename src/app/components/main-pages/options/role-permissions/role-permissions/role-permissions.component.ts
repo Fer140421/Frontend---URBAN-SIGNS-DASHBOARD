@@ -118,7 +118,7 @@ export class RolePermissionsComponent implements OnInit {
   }
 
   savePermissions(): void {
-    if (this.selectedRoleId === null) return;
+    if (this.selectedRoleId === null || this.isSaving) return;
     this.isSaving = true;
     this.errorMessage = '';
     this.rolePermissionsService.updateRolePermissions(this.selectedRoleId, Array.from(this.selectedPermissionIds))

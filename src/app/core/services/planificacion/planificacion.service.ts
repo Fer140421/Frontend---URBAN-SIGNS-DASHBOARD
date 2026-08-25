@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../../environments/environment'
 import { Observable } from 'rxjs';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
+import { TRANSACTION_MESSAGE } from '../../interceptors/transaction.interceptor';
 // ✅ NUEVA INTERFACE
 export interface TrabajoDisponible {
   idCotizacionTrabajo: number;
@@ -83,7 +84,8 @@ export class PlanificacionService {
     const params = new HttpParams()
       .set('fechaInicio', fechaInicio)
       .set('usuarioId', usuarioId.toString());
-    return this.http.post<PlanificacionSemanal>(`${this.apiUrl}/crear`, null, { params });
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Creando planificación semanal...');
+    return this.http.post<PlanificacionSemanal>(`${this.apiUrl}/crear`, null, { params, context });
   }
 
   obtenerPlanificacionActual(): Observable<PlanificacionSemanal> {
@@ -100,24 +102,29 @@ export class PlanificacionService {
   }
 
   crearTrabajo(request: CrearTrabajoRequest): Observable<TrabajoProgramado> {
-    return this.http.post<TrabajoProgramado>(`${this.apiUrl}/trabajos/crear`, request);
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Programando trabajo...');
+    return this.http.post<TrabajoProgramado>(`${this.apiUrl}/trabajos/crear`, request, { context });
   }
 
   actualizarTrabajo(id: number, request: CrearTrabajoRequest): Observable<TrabajoProgramado> {
-    return this.http.put<TrabajoProgramado>(`${this.apiUrl}/trabajos/${id}`, request);
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Guardando cambios del trabajo...');
+    return this.http.put<TrabajoProgramado>(`${this.apiUrl}/trabajos/${id}`, request, { context });
   }
 
   eliminarTrabajo(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/trabajos/${id}`);
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Eliminando trabajo programado...');
+    return this.http.delete<void>(`${this.apiUrl}/trabajos/${id}`, { context });
   }
 
   marcarCompletado(id: number): Observable<TrabajoProgramado> {
-    return this.http.put<TrabajoProgramado>(`${this.apiUrl}/trabajos/${id}/completar`, {});
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Marcando trabajo como completado...');
+    return this.http.put<TrabajoProgramado>(`${this.apiUrl}/trabajos/${id}/completar`, {}, { context });
   }
 
   reprogramarTrabajo(id: number, request: ReprogramarRequest, usuarioId: number): Observable<TrabajoProgramado> {
     const params = new HttpParams().set('usuarioId', usuarioId.toString());
-    return this.http.put<TrabajoProgramado>(`${this.apiUrl}/trabajos/${id}/reprogramar`, request, { params });
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Reprogramando trabajo...');
+    return this.http.put<TrabajoProgramado>(`${this.apiUrl}/trabajos/${id}/reprogramar`, request, { params, context });
   }
 
   obtenerTrabajosSemana(idPlanificacion: number): Observable<TrabajoProgramado[]> {

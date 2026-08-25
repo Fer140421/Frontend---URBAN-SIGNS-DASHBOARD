@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { TransactionStateService } from '../../../core/services/transaction-state/transaction-state.service';
 
 export type ActionButtonVariant = 'neutral' | 'primary' | 'warning' | 'danger' | 'success';
 
@@ -12,6 +13,8 @@ export type ActionButtonVariant = 'neutral' | 'primary' | 'warning' | 'danger' |
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ActionIconButtonComponent {
+  readonly transactionState = inject(TransactionStateService);
+
   @Input({ required: true }) label = '';
   @Input({ required: true }) icon = '';
   @Input() variant: ActionButtonVariant = 'neutral';

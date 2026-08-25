@@ -168,7 +168,7 @@
             </button>
             <button type="submit"
                 class="px-6 py-2 bg-black text-white rounded-lg hover:bg-[#FFD000] hover:text-black transition font-medium"
-                [disabled]="!proveedorSeleccionadoId || detalles.length === 0">
+            [disabled]="!proveedorSeleccionadoId || detalles.length === 0 || isProcessing">
                 Crear Orden de Compra
             </button>
         </div>

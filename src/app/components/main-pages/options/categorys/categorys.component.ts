@@ -9,6 +9,7 @@ import { ViewToggleComponent } from '../../../../shared/components/view-toggle/v
 import { ResponsiveDataViewComponent } from '../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../shared/components/action-icon-button/action-icon-button.component';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-categorys',
@@ -37,6 +38,7 @@ export class CategorysComponent implements OnInit {
 
   isModalOpen = false;
   isEditing = false;
+  isProcessing = false;
   searchTerm = '';
   statusFilter: 'true' | 'false' | 'todos' = 'true';
   itemsPerPage = 5;
@@ -200,6 +202,8 @@ export class CategorysComponent implements OnInit {
   }
 
   createCategory(): void {
+    if (this.isProcessing) return;
+
     Object.keys(this.categoryForm.controls).forEach(key => {
       this.categoryForm.get(key)?.markAsTouched();
     });
@@ -214,7 +218,10 @@ export class CategorysComponent implements OnInit {
       descripcion: this.normalizarTexto(this.categoryForm.value.descripcion)
     };
 
-    this.categoryService.registrarCategoria(newCategory).subscribe({
+    this.isProcessing = true;
+    this.categoryService.registrarCategoria(newCategory).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: () => {
         this.loadCategories();
         this.closeModal();
@@ -234,6 +241,7 @@ export class CategorysComponent implements OnInit {
   }
 
   updateCategory(): void {
+    if (this.isProcessing) return;
     if (!this.selectedCategoryId) return;
     Object.keys(this.categoryForm.controls).forEach(key => {
       this.categoryForm.get(key)?.markAsTouched();
@@ -248,7 +256,10 @@ export class CategorysComponent implements OnInit {
       descripcion: this.normalizarTexto(this.categoryForm.value.descripcion)
     };
 
-    this.categoryService.modificarCategoria(this.selectedCategoryId, updatedCategory).subscribe({
+    this.isProcessing = true;
+    this.categoryService.modificarCategoria(this.selectedCategoryId, updatedCategory).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: () => {
         this.loadCategories();
         this.closeModal();
@@ -266,6 +277,8 @@ export class CategorysComponent implements OnInit {
   }
 
   onSubmit(): void {
+    if (this.isProcessing) return;
+
     if (this.isEditing) {
       this.updateCategory();
     } else {
@@ -274,6 +287,8 @@ export class CategorysComponent implements OnInit {
   }
 
   openCreateModal(): void {
+    if (this.isProcessing) return;
+
     this.selectedCategoryId = null;
     this.isEditing = false;
     this.nombreYaExiste = false;
@@ -282,6 +297,8 @@ export class CategorysComponent implements OnInit {
   }
 
   openEditModal(category: Category): void {
+    if (this.isProcessing) return;
+
     this.selectedCategoryId = category.idCategoria ?? null;
     this.isEditing = true;
     this.nombreYaExiste = false;
@@ -306,10 +323,11 @@ export class CategorysComponent implements OnInit {
   }
 
   confirm(): void {
+    if (this.isProcessing) return;
+
     if (this.confirmAction) {
       this.confirmAction();
     }
-    this.closeConfirmModal();
   }
 
   closeConfirmModal(): void {
@@ -392,8 +410,13 @@ export class CategorysComponent implements OnInit {
   }
 
   toggleCategoryStatus(category: Category): void {
+    if (this.isProcessing) return;
+
+    this.isProcessing = true;
     // Primero verificar si tiene materiales
-    this.categoryService.verificarMaterialesEnCategoria(category.idCategoria!).subscribe({
+    this.categoryService.verificarMaterialesEnCategoria(category.idCategoria!).pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
       next: (response) => {
         if (response.tieneMateriales && !category.estado) {
           // Si está activando, permitir directamente
@@ -426,9 +449,15 @@ export class CategorysComponent implements OnInit {
     const message = `¿Estás seguro de ${updatedCategory.estado ? 'activar' : 'desactivar'} la categoría "${category.nombre}"?`;
 
     this.openConfirmModal(actionText, message, () => {
-      this.categoryService.modificarCategoria(category.idCategoria!, updatedCategory).subscribe({
+      if (this.isProcessing) return;
+
+      this.isProcessing = true;
+      this.categoryService.modificarCategoria(category.idCategoria!, updatedCategory).pipe(
+        finalize(() => this.isProcessing = false)
+      ).subscribe({
         next: () => {
           this.loadCategories();
+          this.closeConfirmModal();
           this.notificationService.show(
             `Categoría ${updatedCategory.estado ? 'activada' : 'desactivada'} correctamente`,
             'info'
@@ -452,11 +481,14 @@ export class CategorysComponent implements OnInit {
   }
 
   confirmarReasignacion(): void {
+    if (this.isProcessing) return;
+
     if (!this.selectedNewCategoryId || !this.categoriaAEliminar) {
       this.notificationService.error('Debes seleccionar una categoría destino');
       return;
     }
 
+    this.isProcessing = true;
     this.categoryService.reasignarMateriales(
       this.categoriaAEliminar.idCategoria!,
       this.selectedNewCategoryId
@@ -470,6 +502,8 @@ export class CategorysComponent implements OnInit {
         this.categoryService.modificarCategoria(
           this.categoriaAEliminar!.idCategoria!,
           updatedCategory
+        ).pipe(
+          finalize(() => this.isProcessing = false)
         ).subscribe({
           next: () => {
             this.closeMaterialsModal();
@@ -491,6 +525,7 @@ export class CategorysComponent implements OnInit {
         });
       },
       error: (err) => {
+        this.isProcessing = false;
         console.error('Error al reasignar materiales:', err);
         this.notificationService.error('Error al reasignar materiales');
       }

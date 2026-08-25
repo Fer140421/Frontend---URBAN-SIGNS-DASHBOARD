@@ -8,6 +8,7 @@ import { CommonModule } from '@angular/common';
 import { SolicitudService } from '../../../../../core/services/solicitud/solicitud.service';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
 import { Router, RouterModule } from '@angular/router';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-solicitud-cotizacion',
@@ -343,6 +344,8 @@ export class SolicitudCotizacionComponent {
 
 
   onSubmit(): void {
+    if (this.isLoading) return;
+
     if (this.clienteSeleccionado) {
       this.isLoading = true;
       const formValue = this.cotizacionForm.getRawValue();
@@ -361,7 +364,9 @@ export class SolicitudCotizacionComponent {
         }))
       };
       console.log(cotizacionData)
-      this.solicitud.registrarSolicitud(cotizacionData).subscribe({
+      this.solicitud.registrarSolicitud(cotizacionData).pipe(
+        finalize(() => this.isLoading = false)
+      ).subscribe({
         next: (result) => {
           this.cotizacionResultado = result;
           this.isLoading = false;

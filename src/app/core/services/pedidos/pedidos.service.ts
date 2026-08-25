@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment'
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { PedidoResumen, TrabajoDisponible } from '../planificacion/planificacion.service';
+import { TRANSACTION_MESSAGE } from '../../interceptors/transaction.interceptor';
 
 @Injectable({
   providedIn: 'root'
@@ -13,7 +14,8 @@ export class PedidosService {
   constructor(private http: HttpClient) { }
 
   generarPedido(request: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/generar`, request, { withCredentials: true });
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Generando pedido...');
+    return this.http.post(`${this.apiUrl}/generar`, request, { withCredentials: true, context });
   }
 
   listarPedidos(
@@ -45,7 +47,8 @@ export class PedidosService {
 
   completarPedido(id: number, request: any): Observable<any> {
     const url = `${this.apiUrl}/completar/${id}`;
-    return this.http.put(url, request, { withCredentials: true });
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Completando pedido...');
+    return this.http.put(url, request, { withCredentials: true, context });
   }
 
   obtenerPedidosPendientes(): Observable<PedidoResumen[]> {

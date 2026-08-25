@@ -1,10 +1,11 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Employee } from '../../models/employee/employee.model';
 import { environment } from '../../../../environments/environment'
 import { Empleado } from '../../models/employee/ListEmpleadosActivos.model';
 import { UsuarioEmpleadoDTO } from '../../models/employee/usuarioEmpleado.model';
+import { TRANSACTION_MESSAGE } from '../../interceptors/transaction.interceptor';
 
 @Injectable({
   providedIn: 'root'
@@ -47,6 +48,7 @@ export class EmployeeService {
 
     return this.http.post<any>(`${this.apiUrl}/register`, formData, {
       withCredentials: true,
+      context: new HttpContext().set(TRANSACTION_MESSAGE, 'Registrando empleado...')
     });
   }
 
@@ -61,15 +63,18 @@ export class EmployeeService {
       formData.append('file', file);
     }
 
-    return this.http.put(`${this.apiUrl}/mod/${id}`, formData);
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Guardando cambios del empleado...');
+    return this.http.put(`${this.apiUrl}/mod/${id}`, formData, { context });
   }
 
   deleteEmployee(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/del/${id}`, { withCredentials: true });
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Eliminando empleado...');
+    return this.http.delete<void>(`${this.apiUrl}/del/${id}`, { withCredentials: true, context });
   }
 
   activateEmployee(id: number): Observable<any> {
-    return this.http.put(`${this.apiUrl}/activate/${id}`, {}, { observe: 'response', withCredentials: true });
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Activando empleado...');
+    return this.http.put(`${this.apiUrl}/activate/${id}`, {}, { observe: 'response', withCredentials: true, context });
   }
 
   obtenerEmpleadosActivos(): Observable<Empleado[]> {
