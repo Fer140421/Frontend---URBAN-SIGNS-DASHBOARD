@@ -22,13 +22,16 @@
             <!-- ✅ SECCIÓN PERSONAL - Solo Administrador -->
             <div *ngIf="canAccessPersonal()">
                 <button (click)="$event.stopPropagation(); toggleSubmenu('personal')"
+                    [attr.aria-expanded]="!!submenuAbierto['personal']"
                     class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
                     <span><i class="ph ph-user-gear"></i> Personal</span>
                     <i class="ph ph-caret-down text-lg transition-transform"
                         [ngClass]="{'rotate-180': submenuAbierto['personal']}"></i>
                 </button>
 
-                <div *ngIf="submenuAbierto['personal']" class="ml-4 mt-2 flex flex-col gap-1">
+                <div class="sidebar-submenu" [class.sidebar-submenu--open]="submenuAbierto['personal']"
+                    [attr.aria-hidden]="!submenuAbierto['personal']">
+                  <div class="sidebar-submenu__content ml-4 mt-2 flex flex-col gap-1">
                     <a routerLink="list-staff" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'EMPLEADO_VER'"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-identification-card"></i>Lista de empleados
@@ -49,19 +52,23 @@
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-identification-card"></i>Accesos
                     </a>
+                  </div>
                 </div>
             </div>
 
             <!-- ✅ SECCIÓN COTIZACIONES - Administrador y Vendedor -->
             <div *hasPermission="['SOLICITUD_COTIZACION_VER', 'SOLICITUD_COTIZACION_CREAR', 'SOLICITUD_COTIZACION_EDITAR', 'COTIZACION_VER', 'COTIZACION_CREAR', 'COTIZACION_EDITAR']">
                 <button (click)="$event.stopPropagation(); toggleSubmenu('cotizacion')"
+                    [attr.aria-expanded]="!!submenuAbierto['cotizacion']"
                     class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
                     <span><i class="ph ph-file-text"></i> Cotizaciones</span>
                     <i class="ph ph-caret-down text-lg transition-transform"
                         [ngClass]="{'rotate-180': submenuAbierto['cotizacion']}"></i>
                 </button>
 
-                <div *ngIf="submenuAbierto['cotizacion']" class="ml-4 mt-2 flex flex-col gap-1">
+                <div class="sidebar-submenu" [class.sidebar-submenu--open]="submenuAbierto['cotizacion']"
+                    [attr.aria-hidden]="!submenuAbierto['cotizacion']">
+                  <div class="sidebar-submenu__content ml-4 mt-2 flex flex-col gap-1">
                     <a routerLink="list-solicitudes" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="['SOLICITUD_COTIZACION_VER', 'SOLICITUD_COTIZACION_CREAR', 'SOLICITUD_COTIZACION_EDITAR']"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-file-plus"></i> Lista de solicitudes
@@ -70,18 +77,22 @@
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-files"></i> Lista de cotizaciones
                     </a>
+                  </div>
                 </div>
             </div>
 
             <div *hasPermission="'ORDEN_IMPRESION_VER'">
                 <button (click)="$event.stopPropagation(); toggleSubmenu('orden-impresion')"
+                    [attr.aria-expanded]="!!submenuAbierto['orden-impresion']"
                     class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
                     <span><i class="ph ph-file-text"></i> Orden de Impresion</span>
                     <i class="ph ph-caret-down text-lg transition-transform"
                         [ngClass]="{'rotate-180': submenuAbierto['orden-impresion']}"></i>
                 </button>
 
-                <div *ngIf="submenuAbierto['orden-impresion']" class="ml-4 mt-2 flex flex-col gap-1">
+                <div class="sidebar-submenu" [class.sidebar-submenu--open]="submenuAbierto['orden-impresion']"
+                    [attr.aria-hidden]="!submenuAbierto['orden-impresion']">
+                  <div class="sidebar-submenu__content ml-4 mt-2 flex flex-col gap-1">
                     <a routerLink="emision-ordenes-impresion" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-file-plus"></i> Emision de orden de impresion
@@ -90,18 +101,22 @@
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-files"></i> Recepcion de orden de impresion
                     </a>
+                  </div>
                 </div>
             </div>
 
             <div *hasPermission="['MATERIAL_VER', 'HERRAMIENTA_VER', 'LOTE_VER', 'CATEGORIA_VER']">
                 <button (click)="$event.stopPropagation(); toggleSubmenu('inventarios')"
+                    [attr.aria-expanded]="!!submenuAbierto['inventarios']"
                     class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
                     <span><i class="ph ph-package"></i> Inventarios</span>
                     <i class="ph ph-caret-down text-lg transition-transform"
                         [ngClass]="{'rotate-180': submenuAbierto['inventarios']}"></i>
                 </button>
 
-                <div *ngIf="submenuAbierto['inventarios']" class="ml-4 mt-2 flex flex-col gap-1">
+                <div class="sidebar-submenu" [class.sidebar-submenu--open]="submenuAbierto['inventarios']"
+                    [attr.aria-hidden]="!submenuAbierto['inventarios']">
+                  <div class="sidebar-submenu__content ml-4 mt-2 flex flex-col gap-1">
                     <a routerLink="list-inventory-production" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'MATERIAL_VER'"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-package"></i>Materiales de produccion
@@ -118,6 +133,7 @@
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-clipboard-text"></i> Categorías de materiales
                     </a>
+                  </div>
                 </div>
             </div>
 
@@ -245,13 +261,13 @@
 
                 <!-- Menú de Usuario -->
                 <div class="relative">
-                    <div (click)="toggleMenu()"
+                    <div (click)="toggleMenu()" [attr.aria-expanded]="menuAbierto" aria-haspopup="menu"
                         class="w-10 h-10 rounded-full overflow-hidden bg-white border-2 border-[#FFD000] cursor-pointer transform hover:scale-105 transition-all duration-200">
                         <img [src]="'/perfil.png'" alt="Usuario" class="w-full h-full object-cover">
                     </div>
 
-                    <div *ngIf="menuAbierto"
-                        class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl py-2 z-10 border border-gray-100">
+                    <div class="user-menu absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl py-2 z-10 border border-gray-100"
+                        [class.user-menu--open]="menuAbierto" [attr.aria-hidden]="!menuAbierto" role="menu">
 
                         <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
                             <p class="text-sm font-semibold text-gray-900">{{ loginService.getUsername() }}</p>
