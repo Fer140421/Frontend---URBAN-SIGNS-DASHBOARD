@@ -36,17 +36,18 @@ export class SolicitudEmailComponent {
   }
 
   async enviarCodigo() {
+    if (this.isLoading) return;
     if (this.emailForm.invalid) {
       this.emailForm.markAllAsTouched();
       return;
     }
 
+    const emailValue = this.email.value.trim();
     this.isLoading = true;
     this.email.disable();
     this.mensajeError = '';
     this.mensajeExito = '';
 
-    const emailValue = this.emailForm.value.email;
 
     try {
       await this.userService.verificarEmailRecuperacion(emailValue).toPromise();
@@ -63,11 +64,11 @@ export class SolicitudEmailComponent {
       console.error('Error:', error);
 
       if (error.status === 400) {
-        this.mensajeError = error.error.mensaje || 'El correo electrónico no es válido o no existe.';
+        this.mensajeError = error.error.message || error.error.mensaje || 'El correo electrónico no es válido o no existe.';
       } else if (error.status === 404) {
         this.mensajeError = 'Este correo no está registrado en el sistema.';
       } else {
-        this.mensajeError = 'Error al enviar el código. Intenta nuevamente.';
+        this.mensajeError = error.error?.message || 'Error al enviar el código. Intenta nuevamente.';
       }
 
       this.email.enable();

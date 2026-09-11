@@ -1,6 +1,6 @@
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { EmailRequest } from '../../models/users/EmailRequest.model';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, tap, throwError } from 'rxjs';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { isPlatformBrowser } from '@angular/common';
@@ -14,7 +14,7 @@ export class UsersService {
   private platformId = inject(PLATFORM_ID);
   private isBrowser: boolean;
   private apiUrl = `${environment.API_URL}/users`;
-  private storageKey = 'recoveryEmail';
+  private resetToken: string | null = null;
   private recoveryEmail: string | null = null;
   private codeVerifiedSubject = new BehaviorSubject<boolean>(false);
 
@@ -51,35 +51,41 @@ export class UsersService {
   }
 
   verificarEmailRecuperacion(email: string): Observable<any> {
-    return this.http.get(`${this.apiUrl}/verificar-email-recuperacion/${email}`);
+    return this.http.get(`${this.apiUrl}/verificar-email-recuperacion/${encodeURIComponent(email.trim())}`);
   }
 
   enviarCodigo(email: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/enviar-codigo-recuperacion`, { email });
+    return this.http.post(`${this.apiUrl}/enviar-codigo-recuperacion`, { email: email.trim() }).pipe(
+      tap(() => this.setCodeVerified(false))
+    );
   }
 
   verificarCodigo(email: string, code: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/verify-recovery-code`, { email, code });
+    return this.http.post<{ message: string; resetToken: string }>(`${this.apiUrl}/verify-recovery-code`, { email: email.trim(), code }).pipe(
+      tap(response => { this.resetToken = response.resetToken; this.setCodeVerified(!!this.resetToken); })
+    );
   }
 
   restablecerContrasena(email: string, nuevaContrasena: string): Observable<any> {
-    console.log(email, nuevaContrasena)
+    if (!this.resetToken) return throwError(() => ({ error: { message: 'Solicita y verifica un nuevo código de recuperación.' } }));
     const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Actualizando contraseña del usuario...');
     return this.http.post(`${this.apiUrl}/reset-password`, {
       email,
-      newPassword: nuevaContrasena
+      newPassword: nuevaContrasena,
+      resetToken: this.resetToken
     }, { context });
   }
 
   clearEmail(): void {
-    sessionStorage.removeItem(this.storageKey);
+    this.clearRecoveryData();
   }
 
 
   setEmail(email: string): void {
-    this.recoveryEmail = email;
+    this.resetToken = null;
+    this.recoveryEmail = email.trim();
     if (this.isBrowser) {
-      sessionStorage.setItem('recovery_email', email);
+      sessionStorage.setItem('recovery_email', email.trim());
       sessionStorage.removeItem('code_verified');
     }
     this.codeVerifiedSubject.next(false);
@@ -93,28 +99,17 @@ export class UsersService {
   }
 
   setCodeVerified(verified: boolean): void {
-    this.codeVerifiedSubject.next(verified);
-    if (this.isBrowser) {
-      if (verified) {
-        sessionStorage.setItem('code_verified', 'true');
-      } else {
-        sessionStorage.removeItem('code_verified');
-      }
-    }
+    if (!verified) this.resetToken = null;
+    this.codeVerifiedSubject.next(verified && !!this.resetToken);
+    if (this.isBrowser) sessionStorage.removeItem('code_verified');
   }
 
   isCodeVerified(): boolean {
-    if (this.isBrowser) {
-      const sessionValue = sessionStorage.getItem('code_verified');
-      if (sessionValue === 'true') {
-        this.codeVerifiedSubject.next(true);
-        return true;
-      }
-    }
-    return this.codeVerifiedSubject.value;
+    return !!this.resetToken && this.codeVerifiedSubject.value;
   }
 
   clearRecoveryData(): void {
+    this.resetToken = null;
     this.recoveryEmail = null;
     this.codeVerifiedSubject.next(false);
     if (this.isBrowser) {
@@ -141,7 +136,7 @@ export class UsersService {
 
   updateUserPassword(userId: number, newPassword: string): Observable<any> {
     const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Actualizando contraseña del usuario...');
-    return this.http.patch(`${this.apiUrl}/reset-password`, {
+    return this.http.patch(`${this.apiUrl}/admin/reset-password`, {
       userId,
       newPassword
     }, { context });

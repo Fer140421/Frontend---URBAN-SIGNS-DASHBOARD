@@ -139,6 +139,7 @@ export class NewContraseniaComponent implements OnInit {
   }
 
   async restablecerContrasena(): Promise<void> {
+    if (this.isLoading) return;
     if (this.passwordForm.invalid) {
       this.passwordForm.markAllAsTouched();
       return;
@@ -152,12 +153,17 @@ export class NewContraseniaComponent implements OnInit {
     }
 
     this.isLoading = true;
+    const nuevaPassword = this.nuevaContrasena.value;
+    if (new TextEncoder().encode(nuevaPassword).length > 72) {
+      this.mensajeError = 'La contraseña es demasiado larga. Usa como máximo 72 bytes UTF-8.';
+      this.isLoading = false;
+      return;
+    }
     this.nuevaContrasena.disable();
     this.confirmarContrasena.disable();
     this.mensajeError = '';
     this.mensajeExito = '';
 
-    const nuevaPassword = this.passwordForm.value.nuevaContrasena;
 
     try {
       await this.userService.restablecerContrasena(email, nuevaPassword).toPromise();

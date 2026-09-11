@@ -7,6 +7,7 @@ import { EmployeeService } from '../../../core/services/employee/employee.servic
 import { RoleService } from '../../../core/services/role/role.service';
 import { Router, RouterLink } from '@angular/router';
 import { Role } from '../../../core/models/roles/roles.model';
+import { finalize } from 'rxjs';
 
 
 @Component({
@@ -37,6 +38,7 @@ export class VerificationComponent {
   resendCountdown = 300; // 5 minutos en segundos
   countdownInterval: any;
   codeVerified = false;
+  processing = false;
   codeMessage: string | null = null;
   messageType: 'success' | 'error' | null = null;
   userAcces = '';
@@ -68,9 +70,8 @@ export class VerificationComponent {
 
     console.log('✅ Componente verification inicializado correctamente');
 
-    if (this.currentStep === 1) {
-      this.startCountdown();
-    }
+    this.enteredEmail = email;
+    this.startCountdown();
   }
 
   ngOnDestroy() {
@@ -150,7 +151,7 @@ export class VerificationComponent {
     }
 
     this.resendDisabled = true;
-    this.resendCountdown = 300;
+    this.resendCountdown = 60;
 
     this.countdownInterval = setInterval(() => {
       this.resendCountdown--;
@@ -169,22 +170,26 @@ export class VerificationComponent {
   }
 
   resendCode() {
-    const email = this.enteredEmail || this.userForm.get('userAcces')?.value;
+    if (this.processing || this.resendDisabled || this.codeVerified) return;
+    const email = this.userService.getEmail();
     if (!email) return;
 
-    this.userService.verificarEmailRecuperacion(email).subscribe({
+    this.processing = true;
+    this.userService.enviarCodigo(email).pipe(finalize(() => this.processing = false)).subscribe({
       next: () => {
+        this.verificationCode = ['', '', '', '', '', ''];
         this.notificationService.show('Código reenviado exitosamente.', 'info');
         this.startCountdown();
       },
-      error: () => {
-        this.notificationService.show('No se pudo reenviar el código.', 'error');
+      error: (error) => {
+        this.notificationService.show(error.error?.message || 'No se pudo reenviar el código.', 'error');
       }
     });
   }
 
 
   verifyEnteredCode() {
+    if (this.processing || this.codeVerified) return;
     const email = this.userService.getEmail();
     const code = this.verificationCode.join('').trim();
 
@@ -196,14 +201,20 @@ export class VerificationComponent {
       return;
     }
 
-    if (code.length !== 6) {
+    if (!/^\d{6}$/.test(code)) {
       this.codeMessage = 'Por favor, ingresa los 6 dígitos del código.';
       this.messageType = 'error';
       return;
     }
 
-    this.userService.verificarCodigo(email, code).subscribe({
+    this.processing = true;
+    this.userService.verificarCodigo(email, code).pipe(finalize(() => this.processing = false)).subscribe({
       next: (res) => {
+        if (!this.userService.isCodeVerified()) {
+          this.codeMessage = 'No se pudo autorizar el cambio. Solicita otro código.';
+          this.messageType = 'error';
+          return;
+        }
         this.codeMessage = res.message || 'Código verificado correctamente.';
         this.messageType = 'success';
         this.codeVerified = true;

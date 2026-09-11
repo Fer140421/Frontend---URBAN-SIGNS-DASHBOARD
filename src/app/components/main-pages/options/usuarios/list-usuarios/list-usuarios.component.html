@@ -605,7 +605,7 @@
                                         <span class="font-medium text-gray-900">Generar automáticamente</span>
                                     </div>
                                     <p class="text-xs text-gray-600 mt-1">
-                                        Se generará una contraseña segura y se enviará por correo
+                                        Se generará una contraseña que podrás compartir con el usuario
                                     </p>
                                 </div>
                             </label>
@@ -650,7 +650,7 @@
                                 </button>
                             </div>
                             <p class="text-xs text-gray-500 mt-2">
-                                Esta contraseña se enviará al correo del usuario
+                                Comparte esta contraseña con el usuario por un canal seguro
                             </p>
                         </div>
                     </div>
@@ -696,7 +696,7 @@
                     <div *ngIf="passwordMode === 'auto'" class="bg-amber-50 p-3 rounded border border-amber-200">
                         <div class="flex items-start gap-2 text-sm text-amber-800">
                             <i class="ph ph-info mt-0.5"></i>
-                            <span>La contraseña será enviada a: <strong>{{ selectedUser?.usuario }}</strong></span>
+                            <span>Usuario al que debes entregar la contraseña: <strong>{{ selectedUser?.usuario }}</strong></span>
                         </div>
                     </div>
                 </div>

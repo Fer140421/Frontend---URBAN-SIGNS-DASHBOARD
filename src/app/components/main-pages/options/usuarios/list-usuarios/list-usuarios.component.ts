@@ -370,16 +370,27 @@ export class ListUsuariosComponent implements OnDestroy {
     const allChars = uppercase + lowercase + numbers + symbols;
     let password = '';
 
-    password += uppercase[Math.floor(Math.random() * uppercase.length)];
-    password += lowercase[Math.floor(Math.random() * lowercase.length)];
-    password += numbers[Math.floor(Math.random() * numbers.length)];
-    password += symbols[Math.floor(Math.random() * symbols.length)];
+    const randomIndex = (size: number): number => {
+      const limit = 256 - (256 % size);
+      const value = new Uint8Array(1);
+      do { crypto.getRandomValues(value); } while (value[0] >= limit);
+      return value[0] % size;
+    };
+    password += uppercase[randomIndex(uppercase.length)];
+    password += lowercase[randomIndex(lowercase.length)];
+    password += numbers[randomIndex(numbers.length)];
+    password += symbols[randomIndex(symbols.length)];
 
     for (let i = password.length; i < length; i++) {
-      password += allChars[Math.floor(Math.random() * allChars.length)];
+      password += allChars[randomIndex(allChars.length)];
     }
 
-    this.generatedPassword = password.split('').sort(() => Math.random() - 0.5).join('');
+    const characters = password.split('');
+    for (let i = characters.length - 1; i > 0; i--) {
+      const j = randomIndex(i + 1);
+      [characters[i], characters[j]] = [characters[j], characters[i]];
+    }
+    this.generatedPassword = characters.join('');
   }
 
   toggleGeneratedPasswordVisibility(): void {
@@ -415,7 +426,7 @@ export class ListUsuariosComponent implements OnDestroy {
 
     if (this.passwordMode === 'auto') {
       passwordToUse = this.generatedPassword;
-      message = `Contraseña generada y enviada a ${this.selectedUser.usuario}`;
+      message = `Contraseña actualizada para ${this.selectedUser.usuario}. Comparte la contraseña por un canal seguro.`;
     } else {
       passwordToUse = this.manualPassword;
       message = `Contraseña manual establecida para ${this.selectedUser.nombreCompleto}`;
@@ -428,21 +439,18 @@ export class ListUsuariosComponent implements OnDestroy {
     }
 
     this.isProcessing = true;
-    this.userService.restablecerContrasena(this.selectedUser.usuario, passwordToUse).pipe(
+    this.userService.updateUserPassword(this.selectedUser.idUsuario, passwordToUse).pipe(
       finalize(() => this.isProcessing = false)
     ).subscribe({
       next: (response) => {
         this.notificationService.show(message, 'success');
-        this.closeResetPasswordModal();
-
-        /*if (this.passwordMode === 'auto') {
-          this.sendPasswordByEmail(passwordToUse);
-        }*/
+        // Keep the generated password visible so the manager can copy it before closing.
+        if (this.passwordMode === 'manual') this.closeResetPasswordModal();
       },
       error: (error) => {
         console.error('Error al restablecer contraseña:', error);
         this.notificationService.show(
-          error.error?.error || 'Error al restablecer contraseña',
+          error.error?.message || error.error?.error || 'Error al restablecer contraseña',
           'error'
         );
       }

@@ -38,7 +38,7 @@
                         class="w-10 sm:w-12 md:w-14 h-12 md:h-14 text-center text-2xl font-bold border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FFD000] focus:border-transparent shadow-sm transition"
                         [(ngModel)]="verificationCode[i]" (input)="autoFocusNext($event, i)"
                         (keydown.backspace)="autoFocusPrev($event, i)" [id]="'codeInput' + i"
-                        [ngModelOptions]="{ standalone: true }" [disabled]="codeVerified" />
+                        [ngModelOptions]="{ standalone: true }" [disabled]="codeVerified || processing" />
                 </div>
 
                 <!-- Mensaje -->
@@ -52,7 +52,7 @@
                 <!-- Botones -->
                 <div class="flex justify-between items-center mt-6">
                     <button type="button" class="text-sm text-gray-500 hover:underline" (click)="resendCode()"
-                        [disabled]="resendDisabled || codeVerified">
+                        [disabled]="resendDisabled || codeVerified || processing">
                         <ng-container *ngIf="resendDisabled">
                             Reenviar código en {{ formatCountdown() }}
                         </ng-container>
@@ -60,7 +60,7 @@
                             Reenviar código
                         </ng-container>
                     </button>
-                    <button type="button" [disabled]="verificationCode.join('').length < 6 || codeVerified"
+                    <button type="button" [disabled]="verificationCode.join('').length < 6 || codeVerified || processing"
                         (click)="verifyEnteredCode()"
                         class="bg-[#FFD000] text-black px-6 py-2 rounded-xl font-semibold hover:bg-black hover:text-white transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
                         Verificar
