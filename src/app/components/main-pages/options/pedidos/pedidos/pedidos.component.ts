@@ -197,47 +197,86 @@ export class PedidosComponent {
     });
   }
 
-  manejarCompletacionPedido(datos: { pedidoId: number, pagoFinal?: any }): void {
+  manejarCompletacionPedido(datos: {
+    pedidoId: number;
+    pagoFinal?: any;
+    fotoArchivo?: File;
+    observacionEntrega?: string;
+    idEmpleado?: number;
+  }): void {
     if (this.isProcessing) return;
 
-    console.log('Datos recibidos para completar:', datos);
-
-    const payload: any = {};
-    if (datos.pagoFinal) {
-      payload.pagoFinal = {
-        monto: datos.pagoFinal.monto,
-        metodoPago: datos.pagoFinal.metodoPago,
-        observacion: datos.pagoFinal.observacion
-      };
-    }
-
     this.isProcessing = true;
-    this.pedidoService.completarPedido(datos.pedidoId, payload).pipe(
-      finalize(() => this.isProcessing = false)
-    ).subscribe({
-      next: (response) => {
-        console.log('Pedido completado exitosamente:', response);
-        if (this.modalCompletarPedido) {
-          this.modalCompletarPedido.completacionExitosa();
-        }
 
-        this.notificationService.success('¡Pedido completado exitosamente!');
-
-        this.loadPedidos(this.currentPage);
-      },
-      error: (error) => {
-        console.error('Error al completar pedido:', error);
-
-        // Notificar al modal del error
-        const mensajeError = error.error?.message || 'Error al completar el pedido. Por favor intente nuevamente.';
-        if (this.modalCompletarPedido) {
-          this.modalCompletarPedido.completacionFallida(mensajeError);
-        }
-
-        // Mostrar notificación de error
-        this.notificationService.error(mensajeError);
+    if (datos.fotoArchivo) {
+      const formData = new FormData();
+      formData.append('foto', datos.fotoArchivo);
+      if (datos.idEmpleado) {
+        formData.append('idEmpleado', datos.idEmpleado.toString());
       }
-    });
+      if (datos.observacionEntrega) {
+        formData.append('observacion', datos.observacionEntrega);
+      }
+      if (datos.pagoFinal) {
+        formData.append('monto', datos.pagoFinal.monto.toString());
+        formData.append('metodoPago', datos.pagoFinal.metodoPago);
+      }
+
+      this.pedidoService.registrarEntregaConFoto(datos.pedidoId, formData).pipe(
+        finalize(() => this.isProcessing = false)
+      ).subscribe({
+        next: (response) => {
+          if (this.modalCompletarPedido) {
+            this.modalCompletarPedido.completacionExitosa();
+          }
+          this.notificationService.success('¡Entrega física con evidencia registrada exitosamente!');
+          this.loadPedidos(this.currentPage);
+        },
+        error: (error) => {
+          console.error('Error al registrar entrega con foto:', error);
+          const mensajeError = error.error?.message || 'Error al registrar la entrega del pedido.';
+          if (this.modalCompletarPedido) {
+            this.modalCompletarPedido.completacionFallida(mensajeError);
+          }
+          this.notificationService.error(mensajeError);
+        }
+      });
+    } else {
+      const payload: any = {};
+      if (datos.pagoFinal) {
+        payload.pagoFinal = {
+          monto: datos.pagoFinal.monto,
+          metodoPago: datos.pagoFinal.metodoPago,
+          observacion: datos.pagoFinal.observacion
+        };
+      }
+      if (datos.observacionEntrega) {
+        payload.observacionEntrega = datos.observacionEntrega;
+      }
+      if (datos.idEmpleado) {
+        payload.idEmpleado = datos.idEmpleado;
+      }
+
+      this.pedidoService.completarPedido(datos.pedidoId, payload).pipe(
+        finalize(() => this.isProcessing = false)
+      ).subscribe({
+        next: (response) => {
+          if (this.modalCompletarPedido) {
+            this.modalCompletarPedido.completacionExitosa();
+          }
+          this.notificationService.success('¡Pedido completado exitosamente!');
+          this.loadPedidos(this.currentPage);
+        },
+        error: (error) => {
+          console.error('Error al completar pedido:', error);
+          const mensajeError = error.error?.message || 'Error al completar el pedido. Por favor intente nuevamente.';
+          if (this.modalCompletarPedido) {
+            this.modalCompletarPedido.completacionFallida(mensajeError);
+          }
+          this.notificationService.error(mensajeError);
+        }
+      });
+    }
   }
 
   verFactura(idPedido: number): void {

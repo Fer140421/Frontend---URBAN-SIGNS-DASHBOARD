@@ -1,11 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, Output, SimpleChanges, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { EmployeeService } from '../../../../../core/services/employee/employee.service';
+import { Empleado } from '../../../../../core/models/employee/ListEmpleadosActivos.model';
+
 interface PagoRegistro {
   monto: number;
   metodoPago: string;
   observacion: string;
 }
+
 @Component({
   selector: 'app-completar-pedido',
   standalone: true,
@@ -14,10 +18,18 @@ interface PagoRegistro {
   styleUrl: './completar-pedido.component.css'
 })
 export class CompletarPedidoComponent {
+  private employeeService = inject(EmployeeService);
+
   @Input() mostrar: boolean = false;
   @Input() pedido: any | null = null;
   @Output() cerrar = new EventEmitter<void>();
-  @Output() completarPedido = new EventEmitter<{ pedidoId: number, pagoFinal?: PagoRegistro }>();
+  @Output() completarPedido = new EventEmitter<{
+    pedidoId: number;
+    pagoFinal?: PagoRegistro;
+    fotoArchivo?: File;
+    observacionEntrega?: string;
+    idEmpleado?: number;
+  }>();
 
   // Datos para completar pedido
   pagoFinal: PagoRegistro = {
@@ -26,11 +38,38 @@ export class CompletarPedidoComponent {
     observacion: ''
   };
 
+  // Evidencia Fotográfica y Entrega
+  fotoArchivo: File | null = null;
+  fotoPreview: string | null = null;
+  observacionEntrega: string = '';
+  idEmpleadoEntrega: number | null = null;
+  empleadosActivos: Empleado[] = [];
+
   confirmarCompletacion: boolean = false;
   procesando: boolean = false;
 
   ngOnInit(): void {
-    // Inicialización si es necesaria
+    this.employeeService.obtenerEmpleadosActivos().subscribe({
+      next: (emps) => this.empleadosActivos = emps,
+      error: (err) => console.error('Error al cargar empleados activos:', err)
+    });
+  }
+
+  onFotoSeleccionada(event: any): void {
+    const file = event.target.files?.[0];
+    if (file) {
+      this.fotoArchivo = file;
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.fotoPreview = reader.result as string;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  eliminarFoto(): void {
+    this.fotoArchivo = null;
+    this.fotoPreview = null;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -51,6 +90,10 @@ export class CompletarPedidoComponent {
     };
     this.confirmarCompletacion = false;
     this.procesando = false;
+    this.fotoArchivo = null;
+    this.fotoPreview = null;
+    this.observacionEntrega = '';
+    this.idEmpleadoEntrega = null;
   }
 
   /**
@@ -98,6 +141,9 @@ export class CompletarPedidoComponent {
 
     const datosCompletacion = {
       pedidoId: this.pedido.idPedido,
+      fotoArchivo: this.fotoArchivo || undefined,
+      observacionEntrega: this.observacionEntrega || undefined,
+      idEmpleado: this.idEmpleadoEntrega ? Number(this.idEmpleadoEntrega) : undefined,
       pagoFinal: this.pedido.saldoPendiente > 0 ? {
         monto: this.pagoFinal.monto,
         metodoPago: this.pagoFinal.metodoPago, 

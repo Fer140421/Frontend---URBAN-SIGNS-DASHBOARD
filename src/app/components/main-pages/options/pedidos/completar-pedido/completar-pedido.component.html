@@ -210,6 +210,67 @@
                 </div>
             </div>
 
+            <!-- Evidencia Fotográfica y Datos de Entrega -->
+            <div class="bg-white rounded-xl p-6 border-2 border-emerald-400 mb-6 shadow-md">
+                <h3 class="font-bold text-gray-900 mb-4 text-lg flex items-center gap-2 border-b-2 border-emerald-400 pb-3">
+                    <i class="ph ph-camera text-emerald-600 text-2xl"></i>
+                    Evidencia de Entrega Física
+                    <span class="ml-auto bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">
+                        Recomendado / Móvil
+                    </span>
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-4">
+                    <!-- Selector de Operario que entrega -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">
+                            Operario / Instalador Responsable
+                        </label>
+                        <select [(ngModel)]="idEmpleadoEntrega"
+                            class="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:border-emerald-500 focus:outline-none text-sm font-medium bg-white">
+                            <option [ngValue]="null">-- Seleccionar Operario --</option>
+                            <option *ngFor="let emp of empleadosActivos" [value]="emp.idEmployee">
+                                {{ emp.fullName }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Archivo de Foto de Evidencia -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">
+                            Foto de Evidencia (Instalación o Recepción)
+                        </label>
+                        <input type="file" (change)="onFotoSeleccionada($event)" accept="image/*"
+                            class="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer" />
+                    </div>
+                </div>
+
+                <!-- Preview de la Foto si se seleccionó -->
+                <div *ngIf="fotoPreview" class="mb-4 p-3 bg-gray-50 rounded-xl border border-gray-200 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <img [src]="fotoPreview" alt="Vista previa de evidencia"
+                            class="h-16 w-16 object-cover rounded-lg border-2 border-white shadow-sm" />
+                        <div>
+                            <p class="text-xs font-bold text-gray-800">{{ fotoArchivo?.name }}</p>
+                            <p class="text-[11px] text-gray-500">{{ (fotoArchivo?.size || 0) / 1024 | number:'1.0-1' }} KB</p>
+                        </div>
+                    </div>
+                    <button type="button" (click)="eliminarFoto()" class="text-red-500 hover:text-red-700 text-xs font-bold flex items-center gap-1">
+                        <i class="ph ph-trash text-base"></i> Quitar foto
+                    </button>
+                </div>
+
+                <!-- Observaciones de la entrega -->
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">
+                        Observaciones de la Entrega / Instalación (Opcional)
+                    </label>
+                    <input type="text" [(ngModel)]="observacionEntrega"
+                        placeholder="Ej: Instalado en fachada principal, recibido por el cliente conforme..."
+                        class="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:border-emerald-500 focus:outline-none text-sm" />
+                </div>
+            </div>
+
             <!-- Confirmación Final -->
             <div class="bg-yellow-50 rounded-xl p-5 border-2 border-yellow-400 mb-6 shadow-sm">
                 <label class="flex items-start gap-3 cursor-pointer group">

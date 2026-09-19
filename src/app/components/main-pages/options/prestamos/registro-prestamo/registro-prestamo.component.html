@@ -36,6 +36,25 @@
         </select>
       </div>
 
+      <!-- Selección de Pedido (Opcional) -->
+      <div>
+        <label class="block text-sm font-medium text-black mb-2">Pedido / Trabajo Asociado (Opcional)</label>
+        <select [(ngModel)]="idPedido" name="idPedido"
+          class="w-full px-4 py-2 border-b-2 border-black focus:border-[#FFD000] focus:outline-none bg-transparent transition">
+          <option [ngValue]="null">-- Ninguno / Préstamo General --</option>
+          <option *ngFor="let p of pedidosPendientes" [value]="p.idPedido">
+            Pedido #{{ p.idPedido }} - {{ p.cliente }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Observación -->
+      <div class="md:col-span-2">
+        <label class="block text-sm font-medium text-black mb-2">Observaciones del Préstamo (Opcional)</label>
+        <input type="text" [(ngModel)]="observacion" name="observacion" placeholder="Detalle sobre el uso de herramientas, obra o taller..."
+          class="w-full px-4 py-2 border-b-2 border-black focus:border-[#FFD000] focus:outline-none bg-transparent transition" />
+      </div>
+
       <!-- Selección de herramientas -->
       <div class="md:col-span-2">
         <h3 class="text-lg font-bold text-black mt-4 mb-2">Herramientas a prestar</h3>

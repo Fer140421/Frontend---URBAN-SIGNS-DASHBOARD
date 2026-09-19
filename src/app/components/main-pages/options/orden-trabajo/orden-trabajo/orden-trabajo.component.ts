@@ -1,180 +1,166 @@
-import { Component, ElementRef, Input, ViewChild } from '@angular/core';
-import { Alerta, Cotizacion, PruebaService, Resumen } from '../../../../../core/services/prueba/prueba.service';
-import { CommonEngine } from '@angular/ssr';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router';
+import { PedidosService } from '../../../../../core/services/pedidos/pedidos.service';
+import { PrestamoService } from '../../../../../core/services/prestamos/prestamo.service';
+import { NotificationService } from '../../../../../core/services/notification/notification.service';
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
-import { Chart, ChartConfiguration, ChartData, ChartType, registerables } from 'chart.js';
-Chart.register(...registerables);
+import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
+import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 
 @Component({
   selector: 'app-orden-trabajo',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, ResponsiveDataViewComponent,
-    DataHeaderDirective, DataRowDirective, DataCardDirective, ViewToggleComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    ResponsiveDataViewComponent,
+    DataHeaderDirective,
+    DataRowDirective,
+    DataCardDirective,
+    ViewToggleComponent,
+    ActionIconButtonComponent,
+    LoadingComponent
+  ],
   templateUrl: './orden-trabajo.component.html',
   styleUrl: './orden-trabajo.component.css'
 })
-export class OrdenTrabajoComponent {
+export class OrdenTrabajoComponent implements OnInit {
   viewMode: 'list' | 'cards' = 'list';
-  @ViewChild('chartEstados') chartEstadosRef!: ElementRef<HTMLCanvasElement>;
-  @ViewChild('chartMontos') chartMontosRef!: ElementRef<HTMLCanvasElement>;
+  private pedidosService = inject(PedidosService);
+  private prestamoService = inject(PrestamoService);
+  private notificationService = inject(NotificationService);
+  private router = inject(Router);
 
-  cotizaciones: Cotizacion[] = [];
-  resumen: Resumen | null = null;
-  alertas: Alerta[] = [];
-  fechaActual: string = new Date().toLocaleDateString('es-ES');
+  pedidos: any[] = [];
+  pedidosFiltrados: any[] = [];
+  cargando: boolean = false;
+  filtroBusqueda: string = '';
+  filtroEstado: string = 'TODOS';
 
-  private chartEstados: Chart | null = null;
-  private chartMontos: Chart | null = null;
+  // Detalle / Ficha técnica de orden de trabajo
+  mostrarModalFicha: boolean = false;
+  pedidoSeleccionado: any = null;
+  cargandoDetalle: boolean = false;
+  herramientasPrestadas: any[] = [];
+  cargandoHerramientas: boolean = false;
 
-  constructor(private cotizacionesService: PruebaService) { }
+  fechaActual: string = new Date().toLocaleDateString('es-ES', {
+    day: '2-digit', month: '2-digit', year: 'numeric'
+  });
 
   ngOnInit(): void {
-    this.cargarDatos();
+    this.cargarOrdenesTrabajo();
   }
 
-  ngAfterViewInit(): void {
-    setTimeout(() => {
-      this.crearGraficos();
-    }, 100);
-  }
-
-  cargarDatos(): void {
-    this.cotizacionesService.getCotizaciones().subscribe(data => {
-      this.cotizaciones = data;
-    });
-
-    this.cotizacionesService.getResumen().subscribe(data => {
-      this.resumen = data;
-    });
-
-    this.cotizacionesService.getAlertas().subscribe(data => {
-      this.alertas = data;
-    });
-  }
-
-  crearGraficos(): void {
-    this.crearGraficoEstados();
-    this.crearGraficoMontos();
-  }
-
-  crearGraficoEstados(): void {
-    if (this.chartEstadosRef && this.chartEstadosRef.nativeElement) {
-      const ctx = this.chartEstadosRef.nativeElement.getContext('2d');
-      if (ctx) {
-        const estadisticas = this.cotizacionesService.getEstadisticasEstados();
-
-        this.chartEstados = new Chart(ctx, {
-          type: 'doughnut',
-          data: {
-            labels: estadisticas.labels,
-            datasets: [{
-              data: estadisticas.data,
-              backgroundColor: estadisticas.colors,
-              borderWidth: 0
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                position: 'bottom',
-                labels: {
-                  padding: 15,
-                  font: { size: 12 }
-                }
-              }
-            }
-          }
-        });
+  cargarOrdenesTrabajo(): void {
+    this.cargando = true;
+    this.pedidosService.listarPedidos(0, 100, 'idPedido', 'desc').subscribe({
+      next: (response) => {
+        this.pedidos = response?.content || response || [];
+        this.aplicarFiltros();
+        this.cargando = false;
+      },
+      error: (err) => {
+        console.error('Error al cargar órdenes de trabajo:', err);
+        this.notificationService.error('Error al cargar órdenes de trabajo');
+        this.cargando = false;
       }
-    }
+    });
   }
 
-  crearGraficoMontos(): void {
-    if (this.chartMontosRef && this.chartMontosRef.nativeElement) {
-      const ctx = this.chartMontosRef.nativeElement.getContext('2d');
-      if (ctx) {
-        const estadisticas = this.cotizacionesService.getEstadisticasMontos();
+  aplicarFiltros(): void {
+    let list = [...this.pedidos];
 
-        this.chartMontos = new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: estadisticas.labels,
-            datasets: [{
-              label: 'Monto ($)',
-              data: estadisticas.data,
-              backgroundColor: '#3B82F6',
-              borderRadius: 6
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false }
-            },
-            scales: {
-              y: {
-                beginAtZero: true,
-                ticks: {
-                  callback: function (value) {
-                    return 'Bs ' + value.toLocaleString('es-BO');
-                  }
-                }
-              }
-            }
-          }
-        });
+    if (this.filtroEstado !== 'TODOS') {
+      list = list.filter(p => p.estadoPedido === this.filtroEstado);
+    }
+
+    if (this.filtroBusqueda.trim()) {
+      const q = this.filtroBusqueda.toLowerCase();
+      list = list.filter(p =>
+        (p.idPedido?.toString().includes(q)) ||
+        (p.nombreCliente && p.nombreCliente.toLowerCase().includes(q)) ||
+        (p.codCotizacion && p.codCotizacion.toLowerCase().includes(q))
+      );
+    }
+
+    this.pedidosFiltrados = list;
+  }
+
+  cambiarFiltroEstado(estado: string): void {
+    this.filtroEstado = estado;
+    this.aplicarFiltros();
+  }
+
+  abrirFichaTecnica(pedido: any): void {
+    this.cargandoDetalle = true;
+    this.mostrarModalFicha = true;
+    this.pedidoSeleccionado = pedido;
+    this.herramientasPrestadas = [];
+
+    // Cargar detalle completo del pedido (con trabajos y materiales)
+    this.pedidosService.obtenerDetallesPedido(pedido.idPedido).subscribe({
+      next: (detalle) => {
+        this.pedidoSeleccionado = { ...pedido, ...detalle };
+        this.cargandoDetalle = false;
+      },
+      error: (err) => {
+        console.error('Error al cargar detalles de la orden:', err);
+        this.cargandoDetalle = false;
       }
-    }
+    });
+
+    // Cargar herramientas prestadas para este pedido
+    this.cargandoHerramientas = true;
+    this.prestamoService.listarPorPedido(pedido.idPedido).subscribe({
+      next: (prestamos) => {
+        this.herramientasPrestadas = prestamos || [];
+        this.cargandoHerramientas = false;
+      },
+      error: (err) => {
+        console.error('Error al cargar herramientas prestadas:', err);
+        this.cargandoHerramientas = false;
+      }
+    });
   }
 
-  getEstadoClass(estado: string): string {
-    const classes = {
-      'pendiente': 'bg-amber-100 text-amber-800',
-      'aprobada': 'bg-green-100 text-green-800',
-      'rechazada': 'bg-red-100 text-red-800'
-    };
-    return classes[estado as keyof typeof classes] || '';
+  cerrarFichaTecnica(): void {
+    this.mostrarModalFicha = false;
+    this.pedidoSeleccionado = null;
+    this.herramientasPrestadas = [];
   }
 
-  getEstadoLabel(estado: string): string {
-    const labels = {
-      'pendiente': 'Pendiente',
-      'aprobada': 'Aprobada',
-      'rechazada': 'Rechazada'
-    };
-    return labels[estado as keyof typeof labels] || estado;
+  imprimirOrden(): void {
+    window.print();
   }
 
-  getAlertaClass(tipo: string): string {
-    const classes = {
-      'urgente': 'bg-red-50 border-red-200 text-red-800',
-      'advertencia': 'bg-amber-50 border-amber-200 text-amber-800',
-      'info': 'bg-blue-50 border-blue-200 text-blue-800'
-    };
-    return classes[tipo as keyof typeof classes] || '';
+  irAPrestarHerramientas(idPedido: number): void {
+    this.router.navigate(['/home/register-prestamo'], {
+      queryParams: { idPedido }
+    });
   }
 
-  formatearMonto(monto: number): string {
-    return 'Bs ' + monto.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  irAPlanner(): void {
+    this.router.navigate(['/home/seguimiento']);
   }
 
-  formatearFecha(fecha: string): string {
-    return new Date(fecha).toLocaleDateString('es-ES');
-  }
-
-  ngOnDestroy(): void {
-    if (this.chartEstados) {
-      this.chartEstados.destroy();
-    }
-    if (this.chartMontos) {
-      this.chartMontos.destroy();
+  getClaseEstado(estado: string): string {
+    switch (estado) {
+      case 'EN_TALLER':
+        return 'bg-purple-100 text-purple-800 border-purple-300';
+      case 'EN_PROCESO':
+        return 'bg-blue-100 text-blue-800 border-blue-300';
+      case 'FINALIZADO':
+        return 'bg-green-100 text-green-800 border-green-300';
+      case 'ENTREGADO':
+        return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+      default:
+        return 'bg-yellow-100 text-yellow-800 border-yellow-300';
     }
   }
 }

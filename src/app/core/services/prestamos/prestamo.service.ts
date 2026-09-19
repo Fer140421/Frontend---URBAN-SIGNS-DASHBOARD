@@ -51,4 +51,8 @@ export class PrestamoService {
     const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Registrando devolución de herramientas...');
     return this.http.put<any>(`${this.apiUrl}/devolucion/${idPrestamo}`, null, { params, withCredentials: true, context });
   }
+
+  listarPorPedido(idPedido: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/por-pedido/${idPedido}`, { withCredentials: true });
+  }
 }

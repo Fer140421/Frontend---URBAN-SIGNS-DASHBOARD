@@ -3,9 +3,11 @@ import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TrabajosService } from '../../../../../core/services/trabajos/trabajos.service';
 import { FormsModule } from '@angular/forms';
-import { PedidoResumen, PlanificacionSemanal, PlanificacionService, TrabajoDisponible, TrabajoProgramado } from '../../../../../core/services/planificacion/planificacion.service';
+import { PedidoResumen, PlanificacionSemanal, PlanificacionService, TrabajoDisponible, TrabajoProgramado, CrearTrabajoRequest } from '../../../../../core/services/planificacion/planificacion.service';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
 import { PedidosService } from '../../../../../core/services/pedidos/pedidos.service';
+import { EmployeeService } from '../../../../../core/services/employee/employee.service';
+import { Empleado } from '../../../../../core/models/employee/ListEmpleadosActivos.model';
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
@@ -58,6 +60,7 @@ export class SeguimientoComponent {
   viewMode: 'list' | 'cards' = 'list';
   private planificacionService = inject(PlanificacionService);
   private pedidosService = inject(PedidosService);
+  private employeeService = inject(EmployeeService);
   private notificationService = inject(NotificationService);
   private router = inject(Router);
 
@@ -73,6 +76,9 @@ export class SeguimientoComponent {
   pedidoSeleccionado: number | null = null;
   cargandoPedidos = false;
   isProcessing = false;
+
+  // Operarios
+  empleadosActivos: Empleado[] = [];
 
   // Filtros
   filtroBusqueda: string = '';
@@ -105,6 +111,7 @@ export class SeguimientoComponent {
   nuevoTrabajo = {
     idPedido: null as number | null,
     areaTrabajo: 'ENSAMBLAJE',
+    idTrabajador: null as number | null,
     trabajador: '',
     fechaProgramada: '',
     horaProgramada: '',
@@ -114,6 +121,16 @@ export class SeguimientoComponent {
   ngOnInit(): void {
     this.cargarPlanificacionActual();
     this.cargarPedidosPendientes(); // ✅ NUEVO
+    this.cargarEmpleadosActivos();
+  }
+
+  cargarEmpleadosActivos(): void {
+    this.employeeService.obtenerEmpleadosActivos().subscribe({
+      next: (empleados) => {
+        this.empleadosActivos = empleados;
+      },
+      error: (err) => console.error('Error al cargar empleados:', err)
+    });
   }
 
   // ========== CARGA DE DATOS ==========
@@ -272,6 +289,7 @@ export class SeguimientoComponent {
     this.nuevoTrabajo = {
       idPedido: null,
       areaTrabajo: 'ENSAMBLAJE',
+      idTrabajador: null,
       trabajador: '',
       fechaProgramada: new Date().toISOString().split('T')[0],
       horaProgramada: '',
@@ -300,16 +318,20 @@ export class SeguimientoComponent {
       return;
     }
 
-    if (!this.nuevoTrabajo.fechaProgramada || !this.nuevoTrabajo.trabajador) {
-      this.notificationService.error('Complete los campos requeridos');
+    if (!this.nuevoTrabajo.fechaProgramada || !this.nuevoTrabajo.idTrabajador) {
+      this.notificationService.error('Debe seleccionar el trabajador asignado y la fecha');
       return;
     }
 
-    const request = {
+    const emp = this.empleadosActivos.find(e => e.idEmployee === Number(this.nuevoTrabajo.idTrabajador));
+    const nombreTrabajador = emp ? emp.fullName : this.nuevoTrabajo.trabajador;
+
+    const request: CrearTrabajoRequest = {
       idPlanificacion: this.planificacionActual.idPlanificacion,
       idPedido: this.nuevoTrabajo.idPedido,
       areaTrabajo: this.nuevoTrabajo.areaTrabajo,
-      trabajador: this.nuevoTrabajo.trabajador,
+      idTrabajador: Number(this.nuevoTrabajo.idTrabajador),
+      trabajador: nombreTrabajador,
       fechaProgramada: this.nuevoTrabajo.fechaProgramada,
       horaProgramada: this.nuevoTrabajo.horaProgramada,
       observaciones: this.nuevoTrabajo.observaciones
@@ -323,8 +345,9 @@ export class SeguimientoComponent {
         this.trabajos.push(trabajo);
         this.calcularEstadisticas();
         this.aplicarFiltros();
+        this.cargarPedidosPendientes();
         this.cerrarModalNuevoTrabajo();
-        this.notificationService.success('Trabajo creado exitosamente');
+        this.notificationService.success('Trabajo creado y pedido actualizado');
       },
       error: (err) => {
         console.error('Error al crear trabajo:', err);
@@ -349,11 +372,15 @@ export class SeguimientoComponent {
 
     if (!this.trabajoEditando) return;
 
-    const request = {
+    const emp = this.empleadosActivos.find(e => e.idEmployee === Number(this.trabajoEditando!.idTrabajador));
+    const nombreTrabajador = emp ? emp.fullName : this.trabajoEditando!.trabajador;
+
+    const request: CrearTrabajoRequest = {
       idPlanificacion: this.trabajoEditando.idPlanificacion,
       idPedido: this.trabajoEditando.idPedido!,
       areaTrabajo: this.trabajoEditando.areaTrabajo,
-      trabajador: this.trabajoEditando.trabajador,
+      idTrabajador: this.trabajoEditando.idTrabajador ? Number(this.trabajoEditando.idTrabajador) : undefined,
+      trabajador: nombreTrabajador,
       fechaProgramada: this.trabajoEditando.fechaProgramada,
       horaProgramada: this.trabajoEditando.horaProgramada,
       observaciones: this.trabajoEditando.observaciones
@@ -421,7 +448,8 @@ export class SeguimientoComponent {
         }
         this.calcularEstadisticas();
         this.aplicarFiltros();
-        this.notificationService.success('Trabajo completado ✓');
+        this.cargarPedidosPendientes();
+        this.notificationService.success('Trabajo completado ✓. Si era el último del pedido, pasó a estado Listo para Entrega.');
       },
       error: (err) => {
         console.error('Error al completar:', err);

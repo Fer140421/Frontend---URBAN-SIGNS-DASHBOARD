@@ -63,4 +63,13 @@ export class PedidosService {
     const urlFacturacion = this.apiUrl.replace('/pedidos', '/facturacion');
     return this.http.get<any>(`${urlFacturacion}/pedido/${idPedido}`);
   }
+
+  obtenerPedidosListosParaEntrega(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/listos-para-entrega`, { withCredentials: true });
+  }
+
+  registrarEntregaConFoto(idPedido: number, formData: FormData): Observable<any> {
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Registrando entrega física...');
+    return this.http.post<any>(`${this.apiUrl}/${idPedido}/registrar-entrega`, formData, { withCredentials: true, context });
+  }
 }

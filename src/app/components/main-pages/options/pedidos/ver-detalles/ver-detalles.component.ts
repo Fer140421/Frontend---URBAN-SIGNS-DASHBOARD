@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, Output, SimpleChanges, inject } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-ver-detalles',
@@ -10,6 +11,7 @@ import { ReactiveFormsModule } from '@angular/forms';
   styleUrl: './ver-detalles.component.css'
 })
 export class VerDetallesComponent {
+  private router = inject(Router);
   @Input() mostrar: boolean = false;
   @Input() pedido: any | null = null;
   @Output() cerrar = new EventEmitter<void>();
@@ -87,10 +89,30 @@ export class VerDetallesComponent {
     return (this.pedido.anticipo / this.pedido.totalPedido) * 100;
   }
 
+  getEtapaActual(): number {
+    const est = this.pedido?.estadoPedido;
+    switch (est) {
+      case 'ENTREGADO': return 5;
+      case 'FINALIZADO': return 4;
+      case 'EN_TALLER': return 3;
+      case 'EN_PROCESO': return 2;
+      case 'PENDIENTE': return 1;
+      default: return 1;
+    }
+  }
+
   /**
    * Cierra el modal
    */
   cerrarModal(): void {
     this.cerrar.emit();
+  }
+
+  irAPrestarHerramientas(): void {
+    const id = this.pedido?.idPedido;
+    this.cerrarModal();
+    this.router.navigate(['/home/register-prestamo'], {
+      queryParams: { idPedido: id }
+    });
   }
 }

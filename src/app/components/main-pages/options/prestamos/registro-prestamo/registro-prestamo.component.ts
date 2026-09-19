@@ -1,10 +1,12 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { EmployeeService } from '../../../../../core/services/employee/employee.service';
 import { CommonModule } from '@angular/common';
 import { MaterialService } from '../../../../../core/services/materials/material.service';
 import { PrestamoService } from '../../../../../core/services/prestamos/prestamo.service';
+import { PedidosService } from '../../../../../core/services/pedidos/pedidos.service';
+import { PedidoResumen } from '../../../../../core/services/planificacion/planificacion.service';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
 import { finalize } from 'rxjs';
 
@@ -20,13 +22,18 @@ export class RegistroPrestamoComponent implements OnInit {
   private empleadoService = inject(EmployeeService);
   private materialService = inject(MaterialService);
   private prestamoService = inject(PrestamoService);
+  private pedidosService = inject(PedidosService);
   private notificationService = inject(NotificationService);
+  private route = inject(ActivatedRoute);
   router = inject(Router);
 
   ListEmpleadosActivos: any[] = [];
   ListHerramientasActivas: any[] = [];
+  pedidosPendientes: PedidoResumen[] = [];
   selectedHerramientaId: number | null = null;
   idEmpleado: number | null = null;
+  idPedido: number | null = null;
+  observacion: string = '';
   tipoPrestamo?: string;
   fechaPrestamo: string = new Date().toISOString().slice(0, 16);
 
@@ -40,6 +47,23 @@ export class RegistroPrestamoComponent implements OnInit {
   ngOnInit(): void {
     this.loadEmpleadosActivos();
     this.loadHerramientasActivas();
+    this.loadPedidosPendientes();
+
+    this.route.queryParams.subscribe(params => {
+      if (params['idPedido']) {
+        this.idPedido = Number(params['idPedido']);
+      }
+      if (params['idEmpleado']) {
+        this.idEmpleado = Number(params['idEmpleado']);
+      }
+    });
+  }
+
+  loadPedidosPendientes() {
+    this.pedidosService.obtenerPedidosPendientes().subscribe({
+      next: (pedidos) => this.pedidosPendientes = pedidos,
+      error: (err) => console.error('Error fetching pending orders:', err)
+    });
   }
 
   loadEmpleadosActivos() {
@@ -103,12 +127,14 @@ export class RegistroPrestamoComponent implements OnInit {
 
     const payload = {
       idEmpleado: Number(this.idEmpleado),
+      idPedido: this.idPedido ? Number(this.idPedido) : null,
+      observacion: this.observacion || null,
       tipoPrestamo: this.tipoPrestamo,
       detalles: this.HerramientasSeleccionadas.map(h => ({
         idHerramienta: h.idHerramienta
       }))
     };
-    console.log(payload)
+    console.log(payload);
     this.isProcessing = true;
     this.prestamoService.registrarPrestamo(payload).pipe(
       finalize(() => this.isProcessing = false)
@@ -127,10 +153,11 @@ export class RegistroPrestamoComponent implements OnInit {
 
   resetForm() {
     this.idEmpleado = null;
+    this.idPedido = null;
+    this.observacion = '';
     this.fechaPrestamo = new Date().toISOString().slice(0, 16);
     this.HerramientasSeleccionadas = [];
     this.selectedHerramientaId = null;
     this.router.navigate(['/home/list-prestamos']);
-
   }
 }

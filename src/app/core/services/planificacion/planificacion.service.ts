@@ -14,16 +14,15 @@ export interface TrabajoDisponible {
   yaProgramado: boolean;
 }
 
-// ✅ ACTUALIZAR CrearTrabajoRequest - Menos campos
 export interface CrearTrabajoRequest {
   idPlanificacion: number;
   idPedido: number; // ✅ AHORA ES OBLIGATORIO
   areaTrabajo: string;
+  idTrabajador?: number;
   trabajador: string;
   fechaProgramada: string;
   horaProgramada?: string;
   observaciones?: string;
-  // ❌ ELIMINAR: cliente, descripcionTrabajo, direccion, cotizador
 }
 
 export interface PlanificacionSemanal {
@@ -50,6 +49,7 @@ export interface TrabajoProgramado {
   areaTrabajo: string;
   direccion: string;
   cotizador: string;
+  idTrabajador?: number;
   trabajador: string;
   fechaProgramada: string;
   horaProgramada?: string;
