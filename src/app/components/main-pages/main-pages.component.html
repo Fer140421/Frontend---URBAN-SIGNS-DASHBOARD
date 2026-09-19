@@ -105,6 +105,8 @@
                 </div>
             </div>
 
+            <!-- 🚫 MÓDULO INVENTARIOS OCULTO (Materiales, Stock, Categorías) -->
+            <!--
             <div *hasPermission="['MATERIAL_VER', 'HERRAMIENTA_VER', 'LOTE_VER', 'CATEGORIA_VER']">
                 <button (click)="$event.stopPropagation(); toggleSubmenu('inventarios')"
                     [attr.aria-expanded]="!!submenuAbierto['inventarios']"
@@ -136,6 +138,13 @@
                   </div>
                 </div>
             </div>
+            -->
+
+            <!-- ✅ HERRAMIENTAS DE TRABAJO - Se mantiene accesible para el flujo de préstamos -->
+            <a routerLink="list-inventory-materials" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'HERRAMIENTA_VER'"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-wrench"></i> Herramientas de trabajo
+            </a>
 
             <a routerLink="list-pedidos" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'PEDIDO_VER'"
                 class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
@@ -148,17 +157,21 @@
                 <i class="ph ph-users-three"></i> Clientes
             </a>
 
-            <!-- ✅ PROVEEDORES - Administrador y Almacen -->
+            <!-- 🚫 PROVEEDORES OCULTO TEMPORALMENTE -->
+            <!--
             <a routerLink="list-suppliers" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'PROVEEDOR_VER'"
                 class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
                 <i class="ph ph-truck"></i> Proveedores
             </a>
+            -->
 
-            <!-- ✅ COMPRAS - Administrador y Almacen -->
+            <!-- 🚫 COMPRAS OCULTO TEMPORALMENTE -->
+            <!--
             <a routerLink="list-compras" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="['COMPRA_VER', 'COMPRA_CREAR', 'COMPRA_EDITAR']"
                 class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
                 <i class="ph ph-package"></i> Compras
             </a>
+            -->
 
 
 
