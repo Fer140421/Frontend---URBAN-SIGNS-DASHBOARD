@@ -81,10 +81,65 @@
                 </div>
             </div>
 
-            <!-- ✅ PEDIDOS - Administrador, Vendedor y Taller -->
+            <div *hasPermission="'ORDEN_IMPRESION_VER'">
+                <button (click)="$event.stopPropagation(); toggleSubmenu('orden-impresion')"
+                    [attr.aria-expanded]="!!submenuAbierto['orden-impresion']"
+                    class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
+                    <span><i class="ph ph-file-text"></i> Orden de Impresion</span>
+                    <i class="ph ph-caret-down text-lg transition-transform"
+                        [ngClass]="{'rotate-180': submenuAbierto['orden-impresion']}"></i>
+                </button>
+
+                <div class="sidebar-submenu" [class.sidebar-submenu--open]="submenuAbierto['orden-impresion']"
+                    [attr.aria-hidden]="!submenuAbierto['orden-impresion']">
+                  <div class="sidebar-submenu__content ml-4 mt-2 flex flex-col gap-1">
+                    <a routerLink="emision-ordenes-impresion" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-file-plus"></i> Emision de orden de impresion
+                    </a>
+                    <a routerLink="recepcion-ordenes-impresion" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-files"></i> Recepcion de orden de impresion
+                    </a>
+                  </div>
+                </div>
+            </div>
+
+            <div *hasPermission="['MATERIAL_VER', 'HERRAMIENTA_VER', 'LOTE_VER', 'CATEGORIA_VER']">
+                <button (click)="$event.stopPropagation(); toggleSubmenu('inventarios')"
+                    [attr.aria-expanded]="!!submenuAbierto['inventarios']"
+                    class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
+                    <span><i class="ph ph-package"></i> Inventarios</span>
+                    <i class="ph ph-caret-down text-lg transition-transform"
+                        [ngClass]="{'rotate-180': submenuAbierto['inventarios']}"></i>
+                </button>
+
+                <div class="sidebar-submenu" [class.sidebar-submenu--open]="submenuAbierto['inventarios']"
+                    [attr.aria-hidden]="!submenuAbierto['inventarios']">
+                  <div class="sidebar-submenu__content ml-4 mt-2 flex flex-col gap-1">
+                    <a routerLink="list-inventory-production" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'MATERIAL_VER'"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-package"></i>Materiales de produccion
+                    </a>
+                    <a routerLink="list-inventory-materials" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'HERRAMIENTA_VER'"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-archive-box"></i>Herramientas de trabajo
+                    </a>
+                    <a routerLink="list-stock" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="['MATERIAL_VER', 'LOTE_VER']"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-package"></i>Stock de materiales
+                    </a>
+                    <a routerLink="list-category" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'CATEGORIA_VER'"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-clipboard-text"></i> Categorías de materiales
+                    </a>
+                  </div>
+                </div>
+            </div>
+
             <a routerLink="list-pedidos" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'PEDIDO_VER'"
                 class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
-                <i class="ph ph-shopping-bag"></i> Pedidos
+                <i class="ph ph-user-list"></i> Pedidos
             </a>
 
             <!-- ✅ CLIENTES - Administrador y Vendedor -->
@@ -93,42 +148,54 @@
                 <i class="ph ph-users-three"></i> Clientes
             </a>
 
-            <!-- ✅ SERVICIOS / TRABAJOS - Administrador -->
+            <!-- ✅ PROVEEDORES - Administrador y Almacen -->
+            <a routerLink="list-suppliers" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'PROVEEDOR_VER'"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-truck"></i> Proveedores
+            </a>
+
+            <!-- ✅ COMPRAS - Administrador y Almacen -->
+            <a routerLink="list-compras" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="['COMPRA_VER', 'COMPRA_CREAR', 'COMPRA_EDITAR']"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-package"></i> Compras
+            </a>
+
+
+
+            <!-- ✅ SERVICIOS - Administrador -->
             <a routerLink="list-trabajos" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'TRABAJO_VER'"
                 class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
                 <i class="ph ph-clipboard-text"></i> Servicios
             </a>
 
-            <!-- ✅ SEGUIMIENTO DE TRABAJOS - Administrador, Vendedor y Taller -->
+            <!-- ✅ SEGUIMIENTO - Administrador, Vendedor y Almacen -->
             <a routerLink="seguimiento" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'PLANIFICACION_VER'"
                 class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
-                <i class="ph ph-calendar-check"></i> Seguimiento de trabajos
+                <i class="ph ph-clipboard-text"></i> Seguimiento de trabajos
             </a>
 
-            <!-- ✅ SECCIÓN HERRAMIENTAS Y PRÉSTAMOS DE TALLER -->
-            <div *hasPermission="['HERRAMIENTA_VER', 'PRESTAMO_VER']">
-                <button (click)="$event.stopPropagation(); toggleSubmenu('herramientas')"
-                    [attr.aria-expanded]="!!submenuAbierto['herramientas']"
-                    class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
-                    <span><i class="ph ph-wrench"></i> Herramientas de Taller</span>
-                    <i class="ph ph-caret-down text-lg transition-transform"
-                        [ngClass]="{'rotate-180': submenuAbierto['herramientas']}"></i>
-                </button>
+            <!-- ✅ PRÉSTAMOS - Administrador y Almacen -->
+            <a routerLink="list-prestamos" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'PRESTAMO_VER'"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-archive-box"></i> Préstamos de materiales
+            </a>
 
-                <div class="sidebar-submenu" [class.sidebar-submenu--open]="submenuAbierto['herramientas']"
-                    [attr.aria-hidden]="!submenuAbierto['herramientas']">
-                  <div class="sidebar-submenu__content ml-4 mt-2 flex flex-col gap-1">
-                    <a routerLink="list-inventory-materials" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'HERRAMIENTA_VER'"
-                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
-                        <i class="ph ph-wrench"></i> Herramientas de trabajo
-                    </a>
-                    <a routerLink="list-prestamos" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'PRESTAMO_VER'"
-                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
-                        <i class="ph ph-archive-box"></i> Préstamos y devoluciones
-                    </a>
-                  </div>
-                </div>
-            </div>
+            <!-- ✅ UNIDADES - Solo Administrador -->
+            <!--<a routerLink="list-unidades" *hasRole="'ROLE_Gerente'"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-archive-box"></i> Unidades de medida
+            </a>-->
+
+            <!-- ✅ ORDEN DE TRABAJO - Administrador -->
+            <a routerLink="list-ordenes-trabajo" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'COTIZACION_VER'"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-clipboard-text"></i> dashboard cotizaciones 
+            </a>
+
+            <!-- <a routerLink="list-facturacion" *hasRole="['ROLE_Administrador', 'ROLE_Vendedor']"
+                class="sidebar-link flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded">
+                <i class="ph ph-user-list"></i> Facturación
+            </a>-->
 
             <!-- ✅ REPORTES - Solo Administrador -->
             <a routerLink="dashboard" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'DASHBOARD_VER'"
