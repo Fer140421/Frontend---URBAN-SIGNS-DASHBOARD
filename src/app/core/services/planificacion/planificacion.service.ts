@@ -20,6 +20,7 @@ export interface CrearTrabajoRequest {
   areaTrabajo: string;
   idTrabajador?: number;
   trabajador: string;
+  cotizador?: string;
   fechaProgramada: string;
   horaProgramada?: string;
   observaciones?: string;
@@ -67,6 +68,7 @@ export interface ReprogramarRequest {
 export interface PedidoResumen {
   idPedido: number;
   cliente: string;
+  cotizador?: string;
   fechaPedido: string;
   total: number;
   estadoPedido: string;
@@ -119,6 +121,11 @@ export class PlanificacionService {
   marcarCompletado(id: number): Observable<TrabajoProgramado> {
     const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Marcando trabajo como completado...');
     return this.http.put<TrabajoProgramado>(`${this.apiUrl}/trabajos/${id}/completar`, {}, { context });
+  }
+
+  toggleCumplido(id: number): Observable<TrabajoProgramado> {
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Actualizando cumplimiento...');
+    return this.http.put<TrabajoProgramado>(`${this.apiUrl}/trabajos/${id}/toggle-cumplido`, {}, { context });
   }
 
   reprogramarTrabajo(id: number, request: ReprogramarRequest, usuarioId: number): Observable<TrabajoProgramado> {
