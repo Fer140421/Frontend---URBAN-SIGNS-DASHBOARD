@@ -266,6 +266,14 @@
         </div>
 
         <form [formGroup]="pagoForm" class="space-y-6">
+          <div *ngIf="comprobanteCargando" class="rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm">Comprobando anticipo del portal...</div>
+          <div *ngIf="comprobanteError" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{{ comprobanteError }}</div>
+          <div *ngIf="comprobanteAnticipo?.estado === 'PENDIENTE'" class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+            El cliente envió un comprobante. Verifica primero el abono en <a routerLink="/home/pagos-qr" class="font-bold underline">Anticipos por QR</a> antes de crear el pedido.
+          </div>
+          <div *ngIf="comprobanteAnticipo?.estado === 'APROBADO'" class="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900">
+            Anticipo QR verificado por {{ comprobanteAnticipo?.revisadoPor }}: Bs. {{ comprobanteAnticipo?.montoDeclarado | number:'1.2-2' }}. Este importe y el método QR se usarán para crear el pedido.
+          </div>
           <section class="bg-white rounded-xl p-5 border border-gray-200 space-y-3">
             <h3 class="text-sm font-bold text-gray-900">Destino de entrega o instalación</h3>
             <p class="text-xs text-gray-600">La dirección del cliente es una sugerencia. Confirme o cambie el lugar de este pedido antes de la salida.</p>
@@ -376,7 +384,7 @@
               <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-black text-xl sm:text-2xl select-none font-mono">
                 Bs.
               </span>
-              <input type="number" formControlName="monto_adelanto" step="0.01" min="0"
+              <input type="number" formControlName="monto_adelanto" step="0.01" min="0" [readonly]="comprobanteAnticipo?.estado === 'APROBADO'"
                 [max]="confirmacionPedido.cotizacion.costoTotal"
                 placeholder="0.00"
                 class="w-full pl-16 pr-32 py-3 sm:py-4 text-2xl sm:text-3xl font-black text-gray-900 rounded-xl border-2 bg-white focus:outline-none transition shadow-sm"
@@ -527,7 +535,7 @@
         </div>
 
         <button type="button" (click)="confirmarYEnviarProduccion()"
-          [disabled]="isLoading || pagoForm.invalid"
+          [disabled]="isLoading || comprobanteCargando || !!comprobanteError || comprobanteAnticipo?.estado === 'PENDIENTE' || pagoForm.invalid"
           class="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-base text-gray-950 bg-yellow-500 hover:bg-yellow-600 active:bg-yellow-700 transition duration-200 flex items-center justify-center gap-2.5 shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
           <i *ngIf="isLoading" class="ph ph-spinner text-lg animate-spin"></i>
           <i *ngIf="!isLoading" class="ph ph-check-circle text-lg font-bold"></i>

@@ -19,6 +19,7 @@ import { SeguimientoComponent } from './options/Seguimiento-trabajos/seguimiento
 import { ModificarSolicitudComponent } from './options/solicitud-cotizacion/modificar-solicitud/modificar-solicitud.component';
 import { ListUsuariosComponent } from './options/usuarios/list-usuarios/list-usuarios.component';
 import { ListCotizacionesComponent } from './options/cotizaciones/list-cotizaciones/list-cotizaciones.component';
+import { PagosQrComponent } from './options/cotizaciones/pagos-qr/pagos-qr.component';
 import { PedidosComponent } from './options/pedidos/pedidos/pedidos.component';
 import { PerfilComponent } from './options/perfil/perfil/perfil.component';
 import { AyudaComponent } from './options/ayuda/ayuda/ayuda.component';
@@ -117,6 +118,11 @@ const routes: Routes = [
     path: 'list-cotizaciones',
     component: ListCotizacionesComponent,
     canActivate: [permissionGuard], data: { permissions: ['COTIZACION_VER', 'COTIZACION_CREAR', 'COTIZACION_EDITAR'] }
+  },
+  {
+    path: 'pagos-qr',
+    component: PagosQrComponent,
+    canActivate: [permissionGuard], data: { roles: ['OFICINA'] }
   },
   {
     path: 'registrar-cotizacion/:id',

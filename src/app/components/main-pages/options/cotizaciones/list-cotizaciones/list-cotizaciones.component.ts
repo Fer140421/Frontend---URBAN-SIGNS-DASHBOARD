@@ -10,6 +10,7 @@ import { ModificarCotizacionComponent } from "../modificar-cotizacion/modificar-
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
 import { HasPermissionDirective } from '../../../../../shared/directives/has-permission.directive';
+import { HasRoleDirective } from '../../../../../shared/directives/has-role.directive';
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
@@ -21,7 +22,7 @@ import pdfFonts from 'pdfmake/build/vfs_fonts';
   selector: 'app-list-cotizaciones',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, DetallesCotizacionComponent, ModificarCotizacionComponent,
-    LoadingComponent, ViewToggleComponent, HasPermissionDirective, ResponsiveDataViewComponent,
+    LoadingComponent, ViewToggleComponent, HasPermissionDirective, HasRoleDirective, ResponsiveDataViewComponent,
     DataHeaderDirective, DataRowDirective, DataCardDirective, ActionIconButtonComponent],
   templateUrl: './list-cotizaciones.component.html',
   styleUrl: './list-cotizaciones.component.css'

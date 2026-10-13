@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { CotizacionService } from '../../../../../core/services/cotizacion/cotizacion.service';
 import { PedidosService } from '../../../../../core/services/pedidos/pedidos.service';
+import { ComprobanteAnticipo, PagosQrService } from '../../../../../core/services/pagos-qr/pagos-qr.service';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
 
 interface ConfirmacionPedido {
@@ -51,7 +52,7 @@ interface TrabajoCotizado {
 @Component({
   selector: 'app-aprobar-cotizacion',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink],
   templateUrl: './aprobar-cotizacion.component.html',
   styleUrl: './aprobar-cotizacion.component.css'
 })
@@ -72,6 +73,7 @@ export class AprobarCotizacionComponent implements OnInit {
   }
   private cotizacionService = inject(CotizacionService);
   private pedidosService = inject(PedidosService);
+  private pagosQrService = inject(PagosQrService);
   private notificacionService = inject(NotificationService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -84,6 +86,9 @@ export class AprobarCotizacionComponent implements OnInit {
   imagenModalUrl: string | null = null;
 
   pagoForm!: FormGroup;
+  comprobanteAnticipo: ComprobanteAnticipo | null = null;
+  comprobanteCargando = false;
+  comprobanteError = '';
 
   ngOnInit(): void {
     this.inicializarFormulario();
@@ -173,6 +178,20 @@ export class AprobarCotizacionComponent implements OnInit {
           (data.trabajos || []).map((t: TrabajoCotizado) => [t.idCotizacionTrabajo, ['TALLER']])
         );
         this.configurarMontoAdelanto();
+        this.comprobanteCargando = true;
+        this.pagosQrService.porCotizacion(data.cotizacion.idCotizacion).subscribe({
+          next: comprobante => {
+            this.comprobanteAnticipo = comprobante;
+            if (comprobante?.estado === 'APROBADO') {
+              this.pagoForm.patchValue({ monto_adelanto: comprobante.montoDeclarado, metodo_pago: 'QR' });
+            }
+            this.comprobanteCargando = false;
+          },
+          error: () => {
+            this.comprobanteError = 'No se pudo comprobar el estado del anticipo. Actualiza la página.';
+            this.comprobanteCargando = false;
+          }
+        });
         this.isLoading = false;
       },
       error: (err) => {
@@ -191,10 +210,12 @@ export class AprobarCotizacionComponent implements OnInit {
   }
 
   seleccionarMetodoPago(metodo: string): void {
+    if (this.comprobanteAnticipo?.estado === 'APROBADO') return;
     this.pagoForm.patchValue({ metodo_pago: metodo });
   }
 
   seleccionarPorcentajeAdelanto(porcentaje: number): void {
+    if (this.comprobanteAnticipo?.estado === 'APROBADO') return;
     const monto = this.calcularMontoPorcentaje(porcentaje);
     this.pagoForm.patchValue({ monto_adelanto: monto });
     this.pagoForm.get('monto_adelanto')?.markAsDirty();
@@ -299,6 +320,20 @@ export class AprobarCotizacionComponent implements OnInit {
 
   confirmarYEnviarProduccion(): void {
     if (this.isLoading) return;
+    if (this.comprobanteCargando || this.comprobanteError) {
+      this.mostrarError('Espera a que se compruebe el estado del anticipo.');
+      return;
+    }
+    if (this.comprobanteAnticipo?.estado === 'PENDIENTE') {
+      this.mostrarError('El comprobante del cliente todavía no fue verificado por Oficina.');
+      return;
+    }
+    if (this.comprobanteAnticipo?.estado === 'APROBADO'
+        && (Number(this.pagoForm.get('monto_adelanto')?.value) !== Number(this.comprobanteAnticipo.montoDeclarado)
+            || this.pagoForm.get('metodo_pago')?.value !== 'QR')) {
+      this.mostrarError('Use el monto y método QR del comprobante verificado.');
+      return;
+    }
 
     if (this.confirmacionPedido?.trabajos.some(t => !this.etapasPorTrabajo[t.idCotizacionTrabajo]?.length)) {
       this.mostrarError('Seleccione al menos una etapa para cada trabajo.');

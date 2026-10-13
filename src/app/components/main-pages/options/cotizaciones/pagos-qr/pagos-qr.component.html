@@ -1,0 +1,71 @@
+<div class="min-h-screen bg-gray-50 p-4 sm:p-6 space-y-6">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Anticipos por QR</h1>
+      <p class="text-sm text-gray-600">Publica el QR de cobro y verifica cada abono en la cuenta antes de confirmar el pedido.</p>
+    </div>
+    <a routerLink="/home/list-cotizaciones" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700">Volver a cotizaciones</a>
+  </header>
+
+  <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm space-y-4">
+    <h2 class="font-bold text-gray-900">QR de cobro visible para clientes</h2>
+    <div class="flex flex-col sm:flex-row gap-5 items-start">
+      <img *ngIf="urlQr" [src]="urlQr" alt="QR de cobro activo" class="w-44 h-44 rounded-xl border border-gray-200 bg-white object-contain p-2">
+      <div class="space-y-3">
+        <p *ngIf="!urlQr" class="text-sm text-amber-700">Todavía no hay un QR configurado. El portal no permitirá enviar comprobantes hasta que se publique.</p>
+        <p class="text-xs text-gray-600">Sube el QR de la cuenta de Urban Signs. El cliente verá esta imagen junto al anticipo mínimo de su cotización.</p>
+        <input type="file" accept="image/jpeg,image/png,image/webp" (change)="seleccionarQr($event)" class="block text-sm text-gray-700">
+        <button type="button" (click)="guardarQr()" [disabled]="guardandoQr || !archivoQr"
+          class="rounded-lg bg-[#FFD000] px-4 py-2 text-sm font-bold text-black disabled:opacity-50">{{ guardandoQr ? 'Guardando...' : 'Publicar QR' }}</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-bold text-gray-900">Comprobantes pendientes ({{ pendientes.length }})</h2>
+      <button type="button" (click)="cargar()" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold">Actualizar</button>
+    </div>
+    <p *ngIf="cargando" class="text-sm text-gray-500">Cargando comprobantes...</p>
+    <p *ngIf="!cargando && pendientes.length === 0" class="rounded-xl border border-gray-200 bg-white p-6 text-sm text-gray-600">No hay comprobantes pendientes de revisión.</p>
+    <article *ngFor="let item of pendientes" class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm grid gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <strong class="text-gray-900">{{ item.codigoCotizacion }}</strong>
+          <span class="rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-800">Por verificar</span>
+        </div>
+        <p class="text-sm text-gray-700">Monto declarado: <strong>Bs. {{ item.montoDeclarado | number:'1.2-2' }}</strong></p>
+        <p class="text-sm text-gray-600">Referencia: {{ item.referencia || 'No proporcionada' }}</p>
+        <p class="text-xs text-gray-500">Enviado: {{ item.enviadoEn | date:'dd/MM/yyyy HH:mm' }}</p>
+        <p class="text-xs text-amber-800">El comprobante es una solicitud de revisión; confirma el abono en la cuenta bancaria antes de aprobar.</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" (click)="aprobar(item)" [disabled]="procesando !== null"
+            class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">Aprobar pago verificado</button>
+          <a [routerLink]="['/home/confirmar-cotizacion', item.idSolicitud]" class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700">Ver cotización</a>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input [(ngModel)]="motivoRechazo[item.idComprobante]" maxlength="500" placeholder="Motivo de rechazo para el cliente"
+            class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+          <button type="button" (click)="rechazar(item)" [disabled]="procesando !== null"
+            class="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 disabled:opacity-50">Rechazar</button>
+        </div>
+      </div>
+      <a [href]="item.urlComprobante" target="_blank" rel="noopener noreferrer" class="block rounded-xl border border-gray-200 bg-gray-50 p-2">
+        <img [src]="item.urlComprobante" [alt]="'Comprobante de ' + item.codigoCotizacion" class="w-full max-h-72 object-contain">
+        <span class="mt-2 block text-center text-xs text-blue-700">Abrir comprobante</span>
+      </a>
+    </article>
+  </section>
+
+  <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm space-y-3">
+    <h2 class="text-lg font-bold text-gray-900">Pagos verificados pendientes de pedido ({{ aprobados.length }})</h2>
+    <p *ngIf="aprobados.length === 0" class="text-sm text-gray-600">No hay pagos verificados esperando la creación del pedido.</p>
+    <div *ngFor="let item of aprobados" class="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3">
+      <div>
+        <strong class="text-sm text-gray-900">{{ item.codigoCotizacion }}</strong>
+        <p class="text-xs text-gray-600">Bs. {{ item.montoDeclarado | number:'1.2-2' }} · Verificado por {{ item.revisadoPor }}</p>
+      </div>
+      <a [routerLink]="['/home/confirmar-cotizacion', item.idSolicitud]" class="rounded-lg bg-[#FFD000] px-4 py-2 text-sm font-bold text-black">Crear pedido</a>
+    </div>
+  </section>
+</div>
