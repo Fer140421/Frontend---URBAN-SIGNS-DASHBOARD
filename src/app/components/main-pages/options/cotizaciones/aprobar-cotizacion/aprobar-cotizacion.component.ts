@@ -34,6 +34,7 @@ interface CotizacionInfo {
 }
 
 interface TrabajoCotizado {
+  idCotizacionTrabajo: number;
   nombre: string;
   cantidad: number;
   costoUnitario: number;
@@ -55,6 +56,20 @@ interface TrabajoCotizado {
   styleUrl: './aprobar-cotizacion.component.css'
 })
 export class AprobarCotizacionComponent implements OnInit {
+  readonly etapasDisponibles = [
+    { codigo: 'DISENO', nombre: 'Diseño' },
+    { codigo: 'IMPRESION', nombre: 'Impresión' },
+    { codigo: 'TALLER', nombre: 'Taller' },
+    { codigo: 'INSTALACION', nombre: 'Instalación' }
+  ];
+  etapasPorTrabajo: Record<number, string[]> = {};
+
+  cambiarEtapa(idTrabajo: number, etapa: string, seleccionada: boolean): void {
+    const actuales = this.etapasPorTrabajo[idTrabajo] || [];
+    this.etapasPorTrabajo[idTrabajo] = seleccionada
+      ? [...actuales, etapa]
+      : actuales.filter(e => e !== etapa);
+  }
   private cotizacionService = inject(CotizacionService);
   private pedidosService = inject(PedidosService);
   private notificacionService = inject(NotificationService);
@@ -75,7 +90,7 @@ export class AprobarCotizacionComponent implements OnInit {
     this.cargarDatosIniciales();
   }
 
-  private formatFechaLocal(d: Date = new Date()): string {
+  formatFechaLocal(d: Date = new Date()): string {
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
@@ -91,7 +106,15 @@ export class AprobarCotizacionComponent implements OnInit {
         this.validarMontoAdelanto.bind(this)
       ]],
       fecha_pago: [this.formatFechaLocal()],
-      observaciones: ['', [Validators.maxLength(500)]]
+      observaciones: ['', [Validators.maxLength(500)]],
+      modalidadPago: ['CONTADO', Validators.required],
+      numeroCuotas: [null],
+      primerVencimiento: [''],
+      vencimientoCredito: [''],
+      acuerdoPago: ['', Validators.maxLength(1000)],
+      direccionDestino: ['', Validators.maxLength(500)],
+      latitudDestino: [null as number | null, [Validators.min(-90), Validators.max(90)]],
+      longitudDestino: [null as number | null, [Validators.min(-180), Validators.max(180)]]
     });
 
     this.pagoForm.get('monto_adelanto')?.valueChanges.subscribe(() => {
@@ -106,7 +129,7 @@ export class AprobarCotizacionComponent implements OnInit {
 
     const monto = Number(control.value) || 0;
     const total = this.confirmacionPedido.cotizacion.costoTotal;
-    const minimo = Math.round(total * 0.3 * 100) / 100;
+    const minimo = Math.ceil((total * 0.3 - 0.0000001) * 100) / 100;
 
     if (monto < minimo) {
       return {
@@ -145,6 +168,10 @@ export class AprobarCotizacionComponent implements OnInit {
     this.cotizacionService.obtenerConfirmacionPedido(id).subscribe({
       next: (data: any) => {
         this.confirmacionPedido = data;
+        this.pagoForm.patchValue({ direccionDestino: data.cliente?.direccion || '' });
+        this.etapasPorTrabajo = Object.fromEntries(
+          (data.trabajos || []).map((t: TrabajoCotizado) => [t.idCotizacionTrabajo, ['TALLER']])
+        );
         this.configurarMontoAdelanto();
         this.isLoading = false;
       },
@@ -157,7 +184,7 @@ export class AprobarCotizacionComponent implements OnInit {
   }
 
   private configurarMontoAdelanto(): void {
-    const defaultMonto = this.calcularMontoPorcentaje(50); // Sugerir 50% por defecto
+    const defaultMonto = this.calcularMinimoAdelanto(); // Anticipo mínimo para confirmar el pedido
     this.pagoForm.patchValue({
       monto_adelanto: defaultMonto
     });
@@ -176,11 +203,13 @@ export class AprobarCotizacionComponent implements OnInit {
 
   calcularMontoPorcentaje(porcentaje: number): number {
     const total = this.confirmacionPedido?.cotizacion?.costoTotal || 0;
+    if (porcentaje === 30) return this.calcularMinimoAdelanto();
     return Math.round(((total * porcentaje) / 100) * 100) / 100;
   }
 
   calcularMinimoAdelanto(): number {
-    return this.calcularMontoPorcentaje(30);
+    const total = this.confirmacionPedido?.cotizacion?.costoTotal || 0;
+    return Math.ceil((total * 0.3 - 0.0000001) * 100) / 100;
   }
 
   calcularPorcentajeAdelanto(): number {
@@ -271,6 +300,36 @@ export class AprobarCotizacionComponent implements OnInit {
   confirmarYEnviarProduccion(): void {
     if (this.isLoading) return;
 
+    if (this.confirmacionPedido?.trabajos.some(t => !this.etapasPorTrabajo[t.idCotizacionTrabajo]?.length)) {
+      this.mostrarError('Seleccione al menos una etapa para cada trabajo.');
+      return;
+    }
+
+    const modalidad = this.pagoForm.get('modalidadPago')?.value;
+    const acuerdo = String(this.pagoForm.get('acuerdoPago')?.value || '').trim();
+    if (modalidad === 'CUOTAS' &&
+        (!Number.isInteger(Number(this.pagoForm.get('numeroCuotas')?.value)) ||
+         Number(this.pagoForm.get('numeroCuotas')?.value) < 2 ||
+         !this.fechaFutura(this.pagoForm.get('primerVencimiento')?.value))) {
+      this.mostrarError('Indique al menos dos cuotas y una fecha futura para el primer vencimiento.');
+      return;
+    }
+    if (modalidad === 'CREDITO' && !this.fechaFutura(this.pagoForm.get('vencimientoCredito')?.value)) {
+      this.mostrarError('Indique una fecha futura de vencimiento para el crédito.');
+      return;
+    }
+    if (modalidad !== 'CONTADO' && !acuerdo) {
+      this.mostrarError('Registre las condiciones de pago acordadas con el cliente.');
+      return;
+    }
+
+    const latitudDestino = this.pagoForm.get('latitudDestino')?.value;
+    const longitudDestino = this.pagoForm.get('longitudDestino')?.value;
+    if ((latitudDestino === null || latitudDestino === '') !== (longitudDestino === null || longitudDestino === '')) {
+      this.mostrarError('Indique ambas coordenadas del destino o deje ambas vacías.');
+      return;
+    }
+
     this.pagoForm.markAllAsTouched();
     if (this.pagoForm.invalid) {
       const errorMonto = this.obtenerErrorCampo('monto_adelanto');
@@ -285,7 +344,19 @@ export class AprobarCotizacionComponent implements OnInit {
       idCotizacion: this.confirmacionPedido?.cotizacion.idCotizacion!,
       anticipo: Number(this.pagoForm.get('monto_adelanto')?.value),
       metodoPago: this.pagoForm.get('metodo_pago')?.value,
-      observacion: this.pagoForm.get('observaciones')?.value || ''
+      observacion: this.pagoForm.get('observaciones')?.value || '',
+      modalidadPago: modalidad,
+      numeroCuotas: modalidad === 'CUOTAS' ? Number(this.pagoForm.get('numeroCuotas')?.value) : null,
+      primerVencimiento: modalidad === 'CUOTAS' ? this.pagoForm.get('primerVencimiento')?.value : null,
+      vencimientoCredito: modalidad === 'CREDITO' ? this.pagoForm.get('vencimientoCredito')?.value : null,
+      acuerdoPago: modalidad === 'CONTADO' ? null : acuerdo,
+      direccionDestino: this.pagoForm.get('direccionDestino')?.value?.trim() || null,
+      latitudDestino: latitudDestino === null || latitudDestino === '' ? null : Number(latitudDestino),
+      longitudDestino: longitudDestino === null || longitudDestino === '' ? null : Number(longitudDestino),
+      trabajosEtapas: this.confirmacionPedido?.trabajos.map(t => ({
+        idCotizacionTrabajo: t.idCotizacionTrabajo,
+        etapas: this.etapasPorTrabajo[t.idCotizacionTrabajo]
+      }))
     };
 
     console.log('Enviando pedido a backend:', pedidoRequest);
@@ -311,6 +382,10 @@ export class AprobarCotizacionComponent implements OnInit {
 
   imprimirCotizacion(): void {
     window.print();
+  }
+
+  fechaFutura(valor: string): boolean {
+    return !!valor && valor > this.formatFechaLocal();
   }
 
   cancelar(): void {

@@ -28,6 +28,7 @@ export class RegisterClientsComponent implements OnInit {
     private router: Router
   ) {
     this.clienteForm = this.createForm();
+    this.aplicarValidacionesPorTipo();
   }
 
   ngOnInit(): void {
@@ -180,16 +181,10 @@ export class RegisterClientsComponent implements OnInit {
     return null;
   }
 
-  esFormularioValido(): boolean {
-    this.aplicarValidacionesPorTipo();
-    return this.clienteForm.valid;
-  }
-
   onSubmit(): void {
     if (this.isLoading) return;
 
     this.mostrarErrores = true;
-    this.aplicarValidacionesPorTipo();
     this.marcarControlesComoSucios();
 
     if (this.clienteForm.valid) {
@@ -276,7 +271,7 @@ export class RegisterClientsComponent implements OnInit {
   }
 
   aplicarValidacionesPorTipo(): void {
-    const camposPersona = ['ci', 'name_people', 'ap', 'phone_number'];
+    const camposPersona = ['ci', 'name_people', 'ap', 'am', 'phone_number'];
     const camposEmpresa = ['razon_social', 'nit', 'telefono_empresa'];
 
     [...camposPersona, ...camposEmpresa].forEach(campo => {
@@ -327,12 +322,10 @@ export class RegisterClientsComponent implements OnInit {
       ]);
     }
 
-    setTimeout(() => {
-      [...camposPersona, ...camposEmpresa].forEach(campo => {
-        this.clienteForm.get(campo)?.updateValueAndValidity({ emitEvent: false });
-      });
-      this.clienteForm.updateValueAndValidity({ emitEvent: false });
+    [...camposPersona, ...camposEmpresa].forEach(campo => {
+      this.clienteForm.get(campo)?.updateValueAndValidity({ emitEvent: false });
     });
+    this.clienteForm.updateValueAndValidity({ emitEvent: false });
   }
 
   onTipoClienteChange(tipo: 'Persona' | 'Empresa'): void {
@@ -343,6 +336,7 @@ export class RegisterClientsComponent implements OnInit {
   resetForm(): void {
     this.clienteForm.reset({ tipo_cliente: 'normal' });
     this.tipoCliente = 'Persona';
+    this.aplicarValidacionesPorTipo();
     this.clienteRegistrado = false;
     this.mostrarErrores = false;
   }

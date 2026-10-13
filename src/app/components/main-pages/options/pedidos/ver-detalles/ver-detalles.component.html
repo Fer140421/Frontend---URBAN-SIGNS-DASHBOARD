@@ -29,6 +29,29 @@
         <!-- Contenido Scrollable del Modal -->
         <div class="p-6 overflow-y-auto space-y-6 bg-gray-50 flex-1">
 
+            <section class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm space-y-3" *ngIf="pedido">
+                <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wider">Destino de entrega o instalación</h3>
+                <p class="text-xs text-gray-600">Confirme el lugar de este pedido antes de la salida. La dirección del cliente puede ser distinta.</p>
+                <form [formGroup]="destinoForm" (ngSubmit)="guardarDestino()" class="space-y-3">
+                    <label class="block text-xs font-semibold text-gray-700">Dirección
+                        <input formControlName="direccionDestino" maxlength="500" class="mt-1 w-full rounded-lg border border-gray-300 p-2 text-sm" placeholder="Dirección de obra o entrega">
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="block text-xs font-semibold text-gray-700">Latitud
+                            <input type="number" step="any" formControlName="latitudDestino" class="mt-1 w-full rounded-lg border border-gray-300 p-2 text-sm">
+                        </label>
+                        <label class="block text-xs font-semibold text-gray-700">Longitud
+                            <input type="number" step="any" formControlName="longitudDestino" class="mt-1 w-full rounded-lg border border-gray-300 p-2 text-sm">
+                        </label>
+                    </div>
+                    <p *ngIf="errorDestino" class="text-xs text-red-700">{{ errorDestino }}</p>
+                    <p *ngIf="exitoDestino" class="text-xs text-emerald-700">{{ exitoDestino }}</p>
+                    <button type="submit" *ngIf="puedeEditarDestino() && pedido.estadoPedido !== 'ENTREGADO' && pedido.estadoPedido !== 'CANCELADO'"
+                        [disabled]="guardandoDestino || destinoForm.invalid"
+                        class="rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-gray-950 disabled:opacity-50">Guardar destino</button>
+                </form>
+            </section>
+
             <!-- Stepper de Trazabilidad Operativa -->
             <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
                 <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
@@ -279,6 +302,19 @@
                         </p>
                     </div>
 
+                    <div class="bg-gray-50 rounded-xl p-3.5 border border-gray-200 sm:col-span-3">
+                        <span class="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Modalidad de pago</span>
+                        <p class="text-sm font-bold text-gray-900 mt-1">{{ pedido?.modalidadPago || 'CONTADO' }}</p>
+                        <p *ngIf="pedido?.modalidadPago === 'CUOTAS'" class="text-xs text-gray-700 mt-1">
+                            {{ pedido?.numeroCuotas }} cuotas · Primer vencimiento: {{ pedido?.primerVencimiento | date:'dd/MM/yyyy' }}
+                        </p>
+                        <p *ngIf="pedido?.modalidadPago === 'CREDITO'" class="text-xs text-gray-700 mt-1">
+                            Vencimiento: {{ pedido?.vencimientoCredito | date:'dd/MM/yyyy' }}
+                        </p>
+                        <p *ngIf="pedido?.acuerdoPago" class="text-xs text-gray-700 mt-1 whitespace-pre-line">{{ pedido?.acuerdoPago }}</p>
+                        <p *ngIf="pedido?.acuerdoRegistradoPor" class="text-[11px] text-gray-500 mt-1">Registrado por: {{ pedido?.acuerdoRegistradoPor }}</p>
+                    </div>
+
                     <!-- Total -->
                     <div class="bg-gray-50 rounded-xl p-3.5 border border-gray-200">
                         <span class="text-[11px] font-medium text-gray-500 block mb-1 uppercase tracking-wider">Total Acordado</span>
@@ -320,6 +356,7 @@
                 </div>
 
                 <!-- Lista de Trabajos -->
+                <p *ngIf="errorEtapa" class="mb-3 text-xs font-semibold text-red-700">{{ errorEtapa }}</p>
                 <div class="space-y-4" *ngIf="pedido?.cotizacion?.trabajos && pedido.cotizacion.trabajos.length > 0">
                     <div *ngFor="let trabajo of pedido?.cotizacion?.trabajos; let i = index"
                         class="rounded-xl border border-gray-200 bg-gray-50/50 p-4 transition-all">
@@ -331,7 +368,7 @@
                                     {{ i + 1 }}
                                 </span>
                                 <h4 class="text-xs font-bold text-gray-800 uppercase tracking-wide">
-                                    Trabajo #{{ trabajo.idCotizacionTrabajo }}
+                                    {{ trabajo.nombre || ('Trabajo #' + trabajo.idCotizacionTrabajo) }}
                                 </h4>
                             </div>
                             <div class="flex items-center gap-2">
@@ -339,6 +376,28 @@
                                 <span class="text-xs font-bold text-gray-900 font-mono bg-white px-2.5 py-1 rounded border border-gray-200 shadow-sm">
                                     {{ (trabajo.subtotal || 0) | number:'1.2-2' }} Bs
                                 </span>
+                            </div>
+                        </div>
+
+                        <div *ngIf="trabajo.estadosEtapas?.length" class="space-y-2 mb-3">
+                            <div *ngFor="let etapa of trabajo.estadosEtapas"
+                                class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white border border-gray-200 p-2.5 text-xs">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-semibold text-gray-800">{{ etapa.etapa | formatoEstado }}</span>
+                                    <span class="px-2 py-0.5 rounded-full border"
+                                        [ngClass]="etapa.estado === 'COMPLETADO' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : etapa.estado === 'EN_PROCESO' ? 'bg-blue-50 text-blue-800 border-blue-200' : 'bg-gray-100 text-gray-600 border-gray-200'">
+                                        {{ etapa.estado | formatoEstado }}
+                                    </span>
+                                </div>
+                                <div *ngIf="puedeEditarEtapa(etapa.etapa) && pedido?.estadoPedido !== 'ENTREGADO' && pedido?.estadoPedido !== 'CANCELADO'" class="flex gap-1.5">
+                                    <button *ngIf="etapa.estado === 'PENDIENTE'" type="button" [disabled]="guardandoEtapa !== null"
+                                        (click)="actualizarEtapa(etapa.idPedidoEtapa, 'EN_PROCESO')" class="px-2 py-1 rounded border border-blue-300 text-blue-800 disabled:opacity-50">Iniciar</button>
+                                    <button *ngIf="etapa.estado !== 'COMPLETADO'" type="button" [disabled]="guardandoEtapa !== null"
+                                        (click)="actualizarEtapa(etapa.idPedidoEtapa, 'COMPLETADO')" class="px-2 py-1 rounded bg-emerald-600 text-white disabled:opacity-50">Completar</button>
+                                    <button *ngIf="etapa.estado === 'COMPLETADO'" type="button" [disabled]="guardandoEtapa !== null"
+                                        (click)="actualizarEtapa(etapa.idPedidoEtapa, 'EN_PROCESO')" class="px-2 py-1 rounded border border-amber-300 text-amber-800 disabled:opacity-50">Reabrir</button>
+                                </div>
+                                <span *ngIf="etapa.etapa === 'INSTALACION' && etapa.estado !== 'COMPLETADO'" class="text-gray-500">Se completa con la entrega</span>
                             </div>
                         </div>
 
@@ -407,6 +466,41 @@
                 </div>
             </div>
 
+        </div>
+
+        <div class="px-6 py-5 bg-white border-t border-gray-200 space-y-4">
+            <h3 class="text-sm font-bold text-gray-900">Pagos del pedido</h3>
+            <div *ngIf="pedido?.pagos?.length; else sinPagos" class="space-y-1 text-xs text-gray-700">
+                <div *ngFor="let pago of pedido.pagos" class="flex flex-wrap gap-2 justify-between border-b border-gray-100 py-2">
+                    <span>{{ pago.fechaPago | date:'dd/MM/yyyy' }} · {{ pago.metodoPago }}</span>
+                    <span class="font-bold">{{ pago.monto | number:'1.2-2' }} Bs</span>
+                    <span *ngIf="pago.observacion" class="w-full text-gray-500">{{ pago.observacion }}</span>
+                </div>
+            </div>
+            <ng-template #sinPagos><p class="text-xs text-gray-500">Sin pagos registrados.</p></ng-template>
+
+            <form *ngIf="pedido?.saldoPendiente > 0 && pedido?.estadoPedido !== 'CANCELADO'"
+                [formGroup]="pagoForm" (ngSubmit)="registrarPago()" class="space-y-3 rounded-xl bg-gray-50 p-4">
+                <p class="text-xs font-semibold text-gray-800">Registrar cobro adicional</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <label class="text-xs text-gray-700">Monto (Bs)
+                        <input type="number" formControlName="monto" min="0.01" step="0.01" [max]="pedido.saldoPendiente"
+                            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+                    </label>
+                    <label class="text-xs text-gray-700">Método
+                        <select formControlName="metodoPago" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2">
+                            <option value="EFECTIVO">Efectivo</option><option value="QR">QR</option><option value="TRANSFERENCIA">Transferencia</option>
+                        </select>
+                    </label>
+                    <label class="text-xs text-gray-700">Observación
+                        <input type="text" formControlName="observacion" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+                    </label>
+                </div>
+                <p *ngIf="errorPago" class="text-xs text-rose-700">{{ errorPago }}</p>
+                <p *ngIf="exitoPago" class="text-xs text-emerald-700">{{ exitoPago }}</p>
+                <button type="submit" [disabled]="guardandoPago"
+                    class="rounded-lg bg-gray-900 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">Registrar pago</button>
+            </form>
         </div>
 
         <!-- Botones de Acción / Footer -->

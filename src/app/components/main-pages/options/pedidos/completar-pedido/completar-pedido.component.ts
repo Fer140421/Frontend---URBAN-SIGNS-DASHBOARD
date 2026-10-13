@@ -93,7 +93,8 @@ export class CompletarPedidoComponent {
    */
   resetearFormulario(): void {
     this.pagoFinal = {
-      monto: this.pedido?.saldoPendiente || 0,
+      monto: this.pedido?.modalidadPago === 'CUOTAS' || this.pedido?.modalidadPago === 'CREDITO'
+        ? 0 : (this.pedido?.saldoPendiente || 0),
       metodoPago: 'EFECTIVO',
       observacion: ''
     };
@@ -109,14 +110,11 @@ export class CompletarPedidoComponent {
    * Valida que se pueda completar el pedido
    */
   puedeCompletar(): boolean {
-    // Si hay saldo pendiente, debe registrar el pago
-    if (this.pedido.saldoPendiente > 0) {
-      return this.pagoFinal.monto > 0 &&
-        this.pagoFinal.monto <= this.pedido.saldoPendiente &&
-        this.confirmarCompletacion;
-    }
-    // Si no hay saldo pendiente, solo necesita confirmar
-    return this.confirmarCompletacion;
+    if (!this.pedido || this.pedido.estadoPedido !== 'FINALIZADO' || !this.fotoArchivo || !this.confirmarCompletacion) return false;
+    const saldo = Number(this.pedido.saldoPendiente) || 0;
+    const monto = Number(this.pagoFinal.monto) || 0;
+    if (monto < 0 || monto > saldo) return false;
+    return (this.pedido.modalidadPago || 'CONTADO') !== 'CONTADO' || saldo - monto <= 0.001;
   }
 
 
@@ -138,9 +136,9 @@ export class CompletarPedidoComponent {
       return;
     }
 
-    const mensajeConfirmacion = this.pedido.saldoPendiente > 0
+    const mensajeConfirmacion = this.pagoFinal.monto > 0
       ? `¿Confirma la entrega del pedido y el registro del pago de ${this.pagoFinal.monto} Bs?`
-      : '¿Confirma la entrega del pedido al cliente?';
+      : '¿Confirma la entrega del pedido según el acuerdo de pago del cliente?';
 
     const confirmed = await this.confirmService.confirm({
       title: 'Confirmar entrega',
@@ -161,7 +159,7 @@ export class CompletarPedidoComponent {
       fotoArchivo: this.fotoArchivo || undefined,
       observacionEntrega: this.observacionEntrega || undefined,
       idEmpleado: this.idEmpleadoEntrega ? Number(this.idEmpleadoEntrega) : undefined,
-      pagoFinal: this.pedido.saldoPendiente > 0 ? {
+      pagoFinal: this.pagoFinal.monto > 0 ? {
         monto: this.pagoFinal.monto,
         metodoPago: this.pagoFinal.metodoPago, 
         observacion: this.pagoFinal.observacion

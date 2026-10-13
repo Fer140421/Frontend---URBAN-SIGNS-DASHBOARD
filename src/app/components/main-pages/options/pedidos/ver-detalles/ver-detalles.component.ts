@@ -1,7 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, SimpleChanges, inject } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { finalize } from 'rxjs';
+import { PedidosService } from '../../../../../core/services/pedidos/pedidos.service';
 import { Router } from '@angular/router';
+import { LoginService } from '../../../../../core/services/login/login.service';
 import { FormatoEstadoPipe, formatearEstado, obtenerClaseEstadoPedido, obtenerClaseEstadoPago } from '../../../../../shared/pipes/formato-estado.pipe';
 
 @Component({
@@ -13,9 +16,56 @@ import { FormatoEstadoPipe, formatearEstado, obtenerClaseEstadoPedido, obtenerCl
 })
 export class VerDetallesComponent {
   private router = inject(Router);
+  private pedidosService = inject(PedidosService);
+  private loginService = inject(LoginService);
+  pagoForm = inject(FormBuilder).group({
+    monto: [null as number | null, [Validators.required, Validators.min(0.01)]],
+    metodoPago: ['EFECTIVO', Validators.required],
+    observacion: ['']
+  });
+  destinoForm = inject(FormBuilder).group({
+    direccionDestino: ['', Validators.maxLength(500)],
+    latitudDestino: [null as number | null, [Validators.min(-90), Validators.max(90)]],
+    longitudDestino: [null as number | null, [Validators.min(-180), Validators.max(180)]]
+  });
+  guardandoDestino = false;
+  errorDestino = '';
+  exitoDestino = '';
+  guardandoPago = false;
+  errorPago = '';
+  exitoPago = '';
   @Input() mostrar: boolean = false;
   @Input() pedido: any | null = null;
   @Output() cerrar = new EventEmitter<void>();
+  @Output() pagoRegistrado = new EventEmitter<void>();
+  @Output() etapaActualizada = new EventEmitter<void>();
+  guardandoEtapa: number | null = null;
+  errorEtapa = '';
+
+  puedeEditarEtapa(etapa: string): boolean {
+    return etapa !== 'INSTALACION' && (etapa === 'DISENO'
+      ? this.loginService.hasRole('OFICINA')
+      : this.loginService.hasAnyRole(['OFICINA', 'TALLER']));
+  }
+
+  puedeEditarDestino(): boolean {
+    return this.loginService.hasRole('OFICINA');
+  }
+
+  actualizarEtapa(idEtapa: number, estado: 'PENDIENTE' | 'EN_PROCESO' | 'COMPLETADO'): void {
+    if (!this.pedido?.idPedido || this.guardandoEtapa !== null) return;
+    this.guardandoEtapa = idEtapa;
+    this.errorEtapa = '';
+    this.pedidosService.actualizarEtapa(this.pedido.idPedido, idEtapa, estado)
+      .pipe(finalize(() => this.guardandoEtapa = null))
+      .subscribe({
+        next: () => this.pedidosService.obtenerDetallesPedido(this.pedido.idPedido).subscribe({
+          next: detalle => { this.pedido = detalle; this.etapaActualizada.emit(); },
+          error: () => { this.errorEtapa = 'La etapa se actualizó, pero no se pudo recargar el pedido.'; this.etapaActualizada.emit(); }
+        }),
+        error: err => this.errorEtapa = err?.error?.message || 'No se pudo actualizar la etapa.'
+      });
+  }
 
   formatearEstado = formatearEstado;
   obtenerClaseEstadoPedido = obtenerClaseEstadoPedido;
@@ -27,8 +77,39 @@ export class VerDetallesComponent {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['pedido'] && this.pedido) {
+      this.errorDestino = '';
+      this.exitoDestino = '';
+      this.destinoForm.patchValue({
+        direccionDestino: this.pedido.direccionDestino || '',
+        latitudDestino: this.pedido.latitudDestino ?? null,
+        longitudDestino: this.pedido.longitudDestino ?? null
+      });
       console.log('Pedido cargado:', this.pedido);
     }
+  }
+
+  guardarDestino(): void {
+    if (!this.pedido?.idPedido || this.guardandoDestino || this.destinoForm.invalid) return;
+    const raw = this.destinoForm.getRawValue();
+    const direccionDestino = raw.direccionDestino?.trim() || null;
+    const latitudDestino = raw.latitudDestino == null ? null : Number(raw.latitudDestino);
+    const longitudDestino = raw.longitudDestino == null ? null : Number(raw.longitudDestino);
+    this.errorDestino = '';
+    this.exitoDestino = '';
+    if ((!direccionDestino && latitudDestino === null) || (latitudDestino === null) !== (longitudDestino === null)) {
+      this.errorDestino = 'Indique una dirección o ambas coordenadas del destino.';
+      return;
+    }
+    this.guardandoDestino = true;
+    this.pedidosService.actualizarDestino(this.pedido.idPedido, { direccionDestino, latitudDestino, longitudDestino })
+      .pipe(finalize(() => this.guardandoDestino = false))
+      .subscribe({
+        next: () => {
+          this.pedido = { ...this.pedido, direccionDestino, latitudDestino, longitudDestino };
+          this.exitoDestino = 'Destino actualizado. La app lo verá al refrescar.';
+        },
+        error: err => this.errorDestino = err?.error?.message || 'No se pudo actualizar el destino.'
+      });
   }
 
   /**
@@ -111,6 +192,32 @@ export class VerDetallesComponent {
    */
   cerrarModal(): void {
     this.cerrar.emit();
+  }
+
+  registrarPago(): void {
+    if (!this.pedido?.idPedido || this.guardandoPago) return;
+    const monto = Number(this.pagoForm.value.monto);
+    if (this.pagoForm.invalid || !Number.isFinite(monto) || monto > Number(this.pedido.saldoPendiente)) {
+      this.errorPago = 'Ingresa un monto válido que no supere el saldo pendiente.';
+      return;
+    }
+    this.guardandoPago = true;
+    this.errorPago = '';
+    this.exitoPago = '';
+    this.pedidosService.registrarPago(this.pedido.idPedido, {
+      monto,
+      metodoPago: this.pagoForm.value.metodoPago || 'EFECTIVO',
+      observacion: this.pagoForm.value.observacion || ''
+    }).pipe(finalize(() => this.guardandoPago = false)).subscribe({
+      next: () => {
+        this.pagoForm.reset({ monto: null, metodoPago: 'EFECTIVO', observacion: '' });
+        this.pedidosService.obtenerDetallesPedido(this.pedido.idPedido).subscribe({
+          next: detalle => { this.pedido = detalle; this.exitoPago = 'Pago registrado correctamente.'; this.pagoRegistrado.emit(); },
+          error: () => { this.exitoPago = 'Pago registrado. Vuelve a abrir el pedido para ver el saldo actualizado.'; this.pagoRegistrado.emit(); }
+        });
+      },
+      error: error => this.errorPago = error?.error?.message || 'No se pudo registrar el pago.'
+    });
   }
 
   irAPrestarHerramientas(): void {

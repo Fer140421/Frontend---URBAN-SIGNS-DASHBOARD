@@ -48,6 +48,24 @@ export class OrdenTrabajoComponent implements OnInit {
   cargandoDetalle: boolean = false;
   herramientasPrestadas: any[] = [];
   cargandoHerramientas: boolean = false;
+  guardandoEtapa: number | null = null;
+
+  actualizarEtapaTaller(etapa: any, estado: 'EN_PROCESO' | 'COMPLETADO'): void {
+    const pedido = this.pedidoSeleccionado;
+    if (!pedido?.idPedido || this.guardandoEtapa !== null) return;
+    this.guardandoEtapa = etapa.idPedidoEtapa;
+    this.pedidosService.actualizarEtapa(pedido.idPedido, etapa.idPedidoEtapa, estado).subscribe({
+      next: () => {
+        this.guardandoEtapa = null;
+        this.abrirFichaTecnica(pedido);
+        this.cargarOrdenesTrabajo();
+      },
+      error: (err) => {
+        this.guardandoEtapa = null;
+        this.notificationService.error(err?.error?.message || 'No se pudo actualizar la etapa de taller');
+      }
+    });
+  }
 
   fechaActual: string = new Date().toLocaleDateString('es-ES', {
     day: '2-digit', month: '2-digit', year: 'numeric'
@@ -61,7 +79,7 @@ export class OrdenTrabajoComponent implements OnInit {
     this.cargando = true;
     this.pedidosService.listarPedidos(0, 100, 'idPedido', 'desc').subscribe({
       next: (response) => {
-        this.pedidos = response?.content || response || [];
+        this.pedidos = (response?.content || response || []).filter((p: any) => p.requiereTaller);
         this.aplicarFiltros();
         this.cargando = false;
       },
@@ -106,6 +124,11 @@ export class OrdenTrabajoComponent implements OnInit {
     // Cargar detalle completo del pedido (con trabajos y materiales)
     this.pedidosService.obtenerDetallesPedido(pedido.idPedido).subscribe({
       next: (detalle) => {
+        if (detalle?.cotizacion?.trabajos) {
+          detalle.cotizacion.trabajos = detalle.cotizacion.trabajos.filter(
+            (trabajo: any) => trabajo.etapas?.includes('TALLER')
+          );
+        }
         this.pedidoSeleccionado = { ...pedido, ...detalle };
         this.cargandoDetalle = false;
       },

@@ -212,6 +212,17 @@
               </div>
             </div>
 
+            <div class="rounded-lg border border-blue-200 bg-blue-50/50 p-3">
+              <p class="text-xs font-semibold text-blue-950 mb-2">Etapas necesarias para este trabajo *</p>
+              <div class="flex flex-wrap gap-3">
+                <label *ngFor="let etapa of etapasDisponibles" class="inline-flex items-center gap-1.5 text-xs text-gray-800 cursor-pointer">
+                  <input type="checkbox" [checked]="etapasPorTrabajo[item.idCotizacionTrabajo].includes(etapa.codigo)"
+                    (change)="cambiarEtapa(item.idCotizacionTrabajo, etapa.codigo, $any($event.target).checked)" />
+                  {{ etapa.nombre }}
+                </label>
+              </div>
+            </div>
+
             <!-- Foto de Referencia (si existe) -->
             <div *ngIf="item.archivoReferencia" class="flex items-center gap-3 pt-1">
               <span class="text-xs text-gray-500 font-medium">Foto o diseño de referencia:</span>
@@ -255,6 +266,21 @@
         </div>
 
         <form [formGroup]="pagoForm" class="space-y-6">
+          <section class="bg-white rounded-xl p-5 border border-gray-200 space-y-3">
+            <h3 class="text-sm font-bold text-gray-900">Destino de entrega o instalación</h3>
+            <p class="text-xs text-gray-600">La dirección del cliente es una sugerencia. Confirme o cambie el lugar de este pedido antes de la salida.</p>
+            <label class="block text-xs font-semibold text-gray-700">Dirección de destino
+              <input formControlName="direccionDestino" maxlength="500" class="mt-1 w-full rounded-lg border border-gray-300 p-2 text-sm" placeholder="Dirección de la obra o lugar de entrega">
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="block text-xs font-semibold text-gray-700">Latitud (opcional)
+                <input type="number" step="any" formControlName="latitudDestino" class="mt-1 w-full rounded-lg border border-gray-300 p-2 text-sm" placeholder="-21.53549">
+              </label>
+              <label class="block text-xs font-semibold text-gray-700">Longitud (opcional)
+                <input type="number" step="any" formControlName="longitudDestino" class="mt-1 w-full rounded-lg border border-gray-300 p-2 text-sm" placeholder="-64.72956">
+              </label>
+            </div>
+          </section>
 
           <!-- 1. Método de Pago -->
           <div>
@@ -413,12 +439,39 @@
 
             <!-- Saldo Pendiente -->
             <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/60">
-              <span class="text-[11px] font-bold text-amber-800 uppercase tracking-wider block mb-1">Saldo Contra Entrega</span>
+              <span class="text-[11px] font-bold text-amber-800 uppercase tracking-wider block mb-1">Saldo Pendiente</span>
               <p class="text-xl sm:text-2xl font-black text-amber-800 font-mono">
                 Bs. {{ calcularSaldoPendiente() | number:'1.2-2' }}
               </p>
-              <span class="text-[11px] text-amber-700 mt-1 block font-medium">Por cobrar al finalizar</span>
+              <span class="text-[11px] text-amber-700 mt-1 block font-medium">Según modalidad acordada</span>
             </div>
+          </div>
+
+          <div class="space-y-3 border-t border-gray-200 pt-5">
+            <label for="modalidadPago" class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Modalidad de pago del saldo *</label>
+            <select id="modalidadPago" formControlName="modalidadPago"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm text-gray-900 bg-white">
+              <option value="CONTADO">Contado: cancelar saldo antes de entregar</option>
+              <option value="CUOTAS">Cuotas: entrega con plan de pago acordado</option>
+              <option value="CREDITO">Crédito: entrega con fecha de pago acordada</option>
+            </select>
+            <p class="text-xs text-gray-600">El anticipo mínimo del 30% se mantiene para todas las modalidades.</p>
+
+            <div *ngIf="pagoForm.get('modalidadPago')?.value === 'CUOTAS'" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="text-xs font-semibold text-gray-700">Número de cuotas
+                <input type="number" formControlName="numeroCuotas" min="2" step="1" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-300" />
+              </label>
+              <label class="text-xs font-semibold text-gray-700">Primer vencimiento
+                <input type="date" formControlName="primerVencimiento" [min]="formatFechaLocal()" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-300" />
+              </label>
+            </div>
+            <label *ngIf="pagoForm.get('modalidadPago')?.value === 'CREDITO'" class="block text-xs font-semibold text-gray-700">Vencimiento del crédito
+              <input type="date" formControlName="vencimientoCredito" [min]="formatFechaLocal()" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-300" />
+            </label>
+            <label *ngIf="pagoForm.get('modalidadPago')?.value !== 'CONTADO'" class="block text-xs font-semibold text-gray-700">Condiciones acordadas con el cliente *
+              <textarea formControlName="acuerdoPago" rows="3" maxlength="1000" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-gray-300"
+                placeholder="Importe y fechas de las cuotas o condiciones del crédito"></textarea>
+            </label>
           </div>
 
           <!-- 4. Fecha de Pago y Observaciones de Producción -->

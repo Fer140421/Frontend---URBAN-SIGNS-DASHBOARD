@@ -158,11 +158,11 @@
                         </div>
                         <div>
                             <h3 class="text-sm font-bold text-gray-900">Registrar Cobro de Saldo</h3>
-                            <p class="text-[11px] text-gray-500">Ingrese los datos del pago restante para liquidar el pedido</p>
+                            <p class="text-[11px] text-gray-500">Contado: cobrar todo. Cuotas o crédito: cobro opcional según acuerdo.</p>
                         </div>
                     </div>
                     <span class="bg-amber-100 text-amber-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-amber-300">
-                        Obligatorio
+                        {{ (pedido?.modalidadPago || 'CONTADO') === 'CONTADO' ? 'Obligatorio' : 'Opcional' }}
                     </span>
                 </div>
 
@@ -253,7 +253,7 @@
                         </div>
                     </div>
                     <span class="text-xs font-semibold px-2 py-0.5 rounded bg-gray-100 text-gray-600 border border-gray-200">
-                        Recomendado
+                        Obligatorio
                     </span>
                 </div>
 

@@ -18,6 +18,11 @@ export class PedidosService {
     return this.http.post(`${this.apiUrl}/generar`, request, { withCredentials: true, context });
   }
 
+  registrarPago(idPedido: number, request: { monto: number; metodoPago: string; observacion?: string }): Observable<any> {
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Registrando pago del pedido...');
+    return this.http.post(`${this.apiUrl}/${idPedido}/pagos`, request, { withCredentials: true, context });
+  }
+
   listarPedidos(
     page: number = 0,
     size: number = 10,
@@ -43,6 +48,16 @@ export class PedidosService {
 
   obtenerDetallesPedido(idPedido: number): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/detalle-pedido/${idPedido}`);
+  }
+
+  actualizarDestino(idPedido: number, request: { direccionDestino: string | null; latitudDestino: number | null; longitudDestino: number | null }): Observable<any> {
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Actualizando destino del pedido...');
+    return this.http.put<any>(`${this.apiUrl}/${idPedido}/destino`, request, { withCredentials: true, context });
+  }
+
+  actualizarEtapa(idPedido: number, idEtapa: number, estado: 'PENDIENTE' | 'EN_PROCESO' | 'COMPLETADO'): Observable<any> {
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Actualizando etapa del pedido...');
+    return this.http.put<any>(`${this.apiUrl}/${idPedido}/etapas/${idEtapa}`, { estado }, { withCredentials: true, context });
   }
 
   completarPedido(id: number, request: any): Observable<any> {

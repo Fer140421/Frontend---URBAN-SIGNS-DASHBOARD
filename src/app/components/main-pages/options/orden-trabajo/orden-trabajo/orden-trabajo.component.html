@@ -242,11 +242,23 @@
             class="p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
             <div class="flex justify-between items-start mb-2">
               <h4 class="font-bold text-sm text-gray-900">
-                Item #{{ idx + 1 }}: Trabajo de Taller
+                Item #{{ idx + 1 }}: {{ trabajo.nombre || 'Trabajo de Taller' }}
               </h4>
               <span class="text-xs font-bold bg-yellow-100 text-yellow-800 px-2.5 py-0.5 rounded-full">
                 Subtotal: {{ trabajo.subtotal | number:'1.2-2' }} Bs
               </span>
+            </div>
+
+            <div *ngFor="let etapa of trabajo.estadosEtapas" class="flex flex-wrap items-center gap-2 text-xs mb-3">
+              <ng-container *ngIf="etapa.etapa === 'TALLER'">
+                <span class="font-semibold text-gray-700">Taller: {{ etapa.estado }}</span>
+                <button *ngIf="etapa.estado === 'PENDIENTE' && pedidoSeleccionado.estadoPedido !== 'ENTREGADO' && pedidoSeleccionado.estadoPedido !== 'CANCELADO'" type="button" [disabled]="guardandoEtapa !== null"
+                  (click)="actualizarEtapaTaller(etapa, 'EN_PROCESO')" class="px-2 py-1 rounded border border-blue-300 text-blue-800 disabled:opacity-50">Iniciar</button>
+                <button *ngIf="etapa.estado !== 'COMPLETADO' && pedidoSeleccionado.estadoPedido !== 'ENTREGADO' && pedidoSeleccionado.estadoPedido !== 'CANCELADO'" type="button" [disabled]="guardandoEtapa !== null"
+                  (click)="actualizarEtapaTaller(etapa, 'COMPLETADO')" class="px-2 py-1 rounded bg-emerald-600 text-white disabled:opacity-50">Completar</button>
+                <button *ngIf="etapa.estado === 'COMPLETADO' && pedidoSeleccionado.estadoPedido !== 'ENTREGADO' && pedidoSeleccionado.estadoPedido !== 'CANCELADO'" type="button" [disabled]="guardandoEtapa !== null"
+                  (click)="actualizarEtapaTaller(etapa, 'EN_PROCESO')" class="px-2 py-1 rounded border border-amber-300 text-amber-800 disabled:opacity-50">Reabrir</button>
+              </ng-container>
             </div>
 
             <!-- Materiales Requeridos para este Trabajo -->
