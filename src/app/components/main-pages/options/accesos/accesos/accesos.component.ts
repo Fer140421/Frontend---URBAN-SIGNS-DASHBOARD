@@ -43,7 +43,6 @@ export class AccesosComponent implements OnInit {
       .subscribe({
         next: (data) => {
           this.sesiones = data.content;
-          console.log('Sesiones cargadas:', this.sesiones);
           this.totalElementos = data.totalElements;
           this.paginaActual = data.number;
           this.isLoading = false;

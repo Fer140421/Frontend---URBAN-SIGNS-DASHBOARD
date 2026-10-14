@@ -100,7 +100,6 @@ export class ListInventoryMaterialsComponent implements OnInit {
       this.listMaterials = data.content;
       this.totalItems = data.totalElements
       this.totalPages = data.totalPages
-      console.log(this.listMaterials);
       this.isLoading = false;
     }, () => {
       this.isLoading = false;

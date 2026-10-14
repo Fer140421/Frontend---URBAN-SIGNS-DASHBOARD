@@ -53,20 +53,17 @@ export class NewContraseniaComponent implements OnInit {
     // Verificar que el email existe
     const email = this.userService.getEmail();
     if (!email) {
-      console.log('❌ No hay email - redirigiendo a solicitud-email');
       this.router.navigate(['/solicitud-email']);
       return;
     }
 
     // Verificar que el código fue validado
     if (!this.userService.isCodeVerified()) {
-      console.log('❌ Código no verificado - redirigiendo a verification');
       this.router.navigate(['/verification']);
       return;
     }
 
     this.email = email;
-    console.log('✅ Componente new-contrasenia inicializado correctamente');
 
     // Observar cambios en la contraseña
     this.passwordForm.get('nuevaContrasena')?.valueChanges.subscribe(value => {

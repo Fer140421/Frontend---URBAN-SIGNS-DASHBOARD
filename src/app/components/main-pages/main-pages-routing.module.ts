@@ -20,6 +20,7 @@ import { ModificarSolicitudComponent } from './options/solicitud-cotizacion/modi
 import { ListUsuariosComponent } from './options/usuarios/list-usuarios/list-usuarios.component';
 import { ListCotizacionesComponent } from './options/cotizaciones/list-cotizaciones/list-cotizaciones.component';
 import { PagosQrComponent } from './options/cotizaciones/pagos-qr/pagos-qr.component';
+import { RevisionPagosComponent } from './options/cotizaciones/revision-pagos/revision-pagos.component';
 import { PedidosComponent } from './options/pedidos/pedidos/pedidos.component';
 import { PerfilComponent } from './options/perfil/perfil/perfil.component';
 import { AyudaComponent } from './options/ayuda/ayuda/ayuda.component';
@@ -122,6 +123,11 @@ const routes: Routes = [
   {
     path: 'pagos-qr',
     component: PagosQrComponent,
+    canActivate: [permissionGuard], data: { roles: ['OFICINA'] }
+  },
+  {
+    path: 'revision-pagos',
+    component: RevisionPagosComponent,
     canActivate: [permissionGuard], data: { roles: ['OFICINA'] }
   },
   {

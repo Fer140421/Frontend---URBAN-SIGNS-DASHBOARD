@@ -227,7 +227,6 @@ export class RegisterClientsComponent implements OnInit {
         finalize(() => this.isLoading = false)
       ).subscribe({
         next: (res) => {
-          console.log('Cliente registrado:', res);
           this.notificacionService.show('Cliente registrado con éxito', 'success');
           this.isLoading = false;
           this.clienteRegistrado = true;

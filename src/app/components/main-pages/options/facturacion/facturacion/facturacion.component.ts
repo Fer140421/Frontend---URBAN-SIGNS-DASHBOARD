@@ -71,7 +71,6 @@ export class FacturacionComponent {
 
   onSubmit(): void {
     if (this.facturaForm.valid) {
-      console.log('Datos de factura:', this.facturaForm.value);
       // Aquí iría la lógica para guardar la factura
       this.notificationService.success('Factura registrada correctamente');
       this.facturaForm.reset();

@@ -308,8 +308,6 @@ export class ListUsuariosComponent implements OnDestroy {
   completeEmailReset(): void {
     if (this.isProcessing) return;
 
-    console.log('Actualizando correo a:', this.selectedUser);
-
     this.isProcessing = true;
     this.userService.resetUserEmail(this.selectedUser.idUsuario, this.newEmail).pipe(
       finalize(() => this.isProcessing = false)

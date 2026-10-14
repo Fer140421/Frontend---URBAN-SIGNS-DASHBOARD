@@ -66,7 +66,6 @@ export class ListCotizacionesComponent {
       .subscribe({
         next: (data) => {
           this.ListCotizaciones = data.content;
-          console.log(this.ListCotizaciones);
           this.totalItems = data.totalElements;
           this.totalPages = data.totalPages;
           this.cargando = false;
@@ -148,7 +147,6 @@ export class ListCotizacionesComponent {
 
     // 4) Recuperar cliente completo desde el objeto que se pasa
     const cliente = data.solicitud.cliente; // <-- Datos completos desde la lista
-    console.log('Cliente para cotización PDF:', cliente);
 
     // 5) Preparar información del cliente según tipo
     let clienteInfo: any[] = [];
@@ -302,7 +300,6 @@ export class ListCotizacionesComponent {
   }
 
   onCotizacionGuardada(cotizacion: any): void {
-    console.log('Cotización guardada:', cotizacion);
     this.notificacionService.show('Cotización modificada exitosamente');
     this.loadCotizaciones(); // Recargar la lista
     this.cerrarModalModificacion();

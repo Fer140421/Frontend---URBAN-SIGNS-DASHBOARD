@@ -1,313 +1,201 @@
-<div class="min-h-screen bg-gray-50">
-  <!-- Header -->
-  <header class="bg-white shadow-sm border-b">
-    <div class="px-6 py-4">
-      <div class="flex justify-between items-center">
-        <div>
-          <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
-          <p class="text-gray-600">Resumen general de la empresa</p>
-        </div>
-        <div class="flex items-center space-x-4">
-          <div class="text-right">
-            <p class="text-sm text-gray-600">Hoy es</p>
-            <p class="font-semibold">{{ currentDate | date:'fullDate' }}</p>
-          </div>
-        </div>
+﻿<div class="min-h-screen bg-slate-50 text-slate-900">
+  <header class="border-b border-slate-200 bg-white px-5 py-5 shadow-sm sm:px-8">
+    <div class="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">Urban Signs · Oficina</p>
+        <h1 class="mt-1 text-2xl font-bold">Reportes operativos</h1>
+        <p class="mt-1 text-sm text-slate-500">Pedidos y cobros por periodo, agenda y carga operativa actual.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="hidden text-sm text-slate-500 sm:inline">{{ currentDate | date:'fullDate' }}</span>
+        <button type="button" (click)="recargarDashboard()" [disabled]="actualizando"
+          class="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60">
+          <i class="ph ph-arrows-clockwise" [class.animate-spin]="actualizando"></i>
+          {{ actualizando ? 'Actualizando…' : 'Actualizar reportes' }}
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="p-6">
-    <!-- Estadísticas Principales -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <!-- Total de Pedidos -->
-      <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-blue-500">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-gray-600">Total Pedidos</p>
-            <p class="text-2xl font-bold text-gray-900">{{ metricas.totalPedidos | number }}</p>
-            <p class="text-sm text-green-600 flex items-center mt-1">
-              <i class="ph ph-trend-up mr-1"></i>
-              +12% este mes
-            </p>
-          </div>
-          <div class="p-3 bg-blue-50 rounded-lg">
-            <i class="ph ph-shopping-cart text-2xl text-blue-600"></i>
-          </div>
+  <main class="mx-auto max-w-7xl space-y-6 px-5 py-6 sm:px-8">
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-label="Filtro por periodo">
+      <div class="flex min-w-0 flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        <div class="min-w-0">
+          <h2 class="font-bold">Periodo del reporte</h2>
+          <p class="mt-1 text-sm text-slate-500">Pedidos por fecha de creación y cobros por fecha de pago.</p>
+        </div>
+        <div class="grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:w-auto xl:min-w-[40rem] xl:grid-cols-[12rem_12rem_12rem_auto]">
+          <label class="flex min-w-0 flex-col gap-1 text-sm font-medium text-slate-700">Seleccionar periodo
+            <select [(ngModel)]="tipoPeriodo" (ngModelChange)="seleccionarPeriodo()"
+              class="box-border w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5">
+              <option value="hoy">Hoy</option>
+              <option value="semana">Esta semana</option>
+              <option value="mes">Este mes</option>
+              <option value="ultimos30">Últimos 30 días</option>
+              <option value="personalizado">Rango personalizado</option>
+            </select>
+          </label>
+          <ng-container *ngIf="tipoPeriodo === 'personalizado'">
+            <label class="flex min-w-0 flex-col gap-1 text-sm font-medium text-slate-700">Desde
+              <input type="date" [(ngModel)]="fechaInicio" class="box-border w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2" />
+            </label>
+            <label class="flex min-w-0 flex-col gap-1 text-sm font-medium text-slate-700">Hasta
+              <input type="date" [(ngModel)]="fechaFin" class="box-border w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2" />
+            </label>
+            <button type="button" (click)="aplicarPeriodoPersonalizado()"
+              class="w-full self-end rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 sm:col-span-2 xl:col-span-1">Aplicar</button>
+          </ng-container>
         </div>
       </div>
+      <p *ngIf="errorPeriodo" class="mt-3 text-sm text-rose-700" role="alert">{{ errorPeriodo }}</p>
+      <p *ngIf="!errorPeriodo" class="mt-3 text-xs text-slate-500">Mostrando {{ periodoAplicado.inicio | date:'d MMM y' }} – {{ periodoAplicado.fin | date:'d MMM y' }}. Agenda y carga operativa corresponden a la situación actual.</p>
+    </section>
 
-      <!-- Ventas Totales -->
-      <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-green-500">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-gray-600">Ventas Totales</p>
-            <p class="text-2xl font-bold text-gray-900">Bs {{ metricas.ventasTotales | number:'1.2-2' }}</p>
-            <p class="text-sm text-green-600 flex items-center mt-1">
-              <i class="ph ph-trend-up mr-1"></i>
-              +8% este mes
-            </p>
-          </div>
-          <div class="p-3 bg-green-50 rounded-lg">
-            <i class="ph ph-coins text-2xl text-green-600"></i>
-          </div>
-        </div>
-      </div>
-
-      <!-- Clientes Activos -->
-      <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-purple-500">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-gray-600">Clientes Activos</p>
-            <p class="text-2xl font-bold text-gray-900">{{ metricas.clientesActivos | number }}</p>
-            <p class="text-sm text-green-600 flex items-center mt-1">
-              <i class="ph ph-trend-up mr-1"></i>
-              +5% este mes
-            </p>
-          </div>
-          <div class="p-3 bg-purple-50 rounded-lg">
-            <i class="ph ph-users text-2xl text-purple-600"></i>
-          </div>
-        </div>
-      </div>
-
-      <!-- Stock Crítico -->
-      <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-red-500">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-gray-600">Stock Crítico</p>
-            <p class="text-2xl font-bold text-gray-900">{{ metricas.stockCritico | number }}</p>
-            <p class="text-sm text-red-600 flex items-center mt-1">
-              <i class="ph ph-warning-circle mr-1"></i>
-              Necesita atención
-            </p>
-          </div>
-          <div class="p-3 bg-red-50 rounded-lg">
-            <i class="ph ph-package text-2xl text-red-600"></i>
-          </div>
-        </div>
-      </div>
+    <div *ngIf="errores.metricas || errores.estadoPedidos || errores.trabajos || errores.clientes || errores.produccion || errores.origen"
+      class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
+      Algunos reportes no pudieron cargarse. Puedes volver a intentarlo con «Actualizar reportes».
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-      <!-- Gráfico de Ventas Mensuales -->
-      <div class="bg-white rounded-xl shadow-sm p-6">
-        <div class="flex justify-between items-center mb-6">
-          <h3 class="text-lg font-semibold text-gray-900">Ventas Mensuales</h3>
-          <select class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
-            <option>Últimos 6 meses</option>
-            <option>Este año</option>
-            <option>Año anterior</option>
-          </select>
-        </div>
-        <div class="h-80 bg-gray-50 rounded-lg flex items-center justify-center">
-          <div class="text-center text-gray-500">
-            <i class="ph ph-chart-line text-4xl mb-2"></i>
-            <p>Gráfico de ventas mensuales</p>
-            <p class="text-sm">(Se integrará con biblioteca de gráficos)</p>
-          </div>
-        </div>
-      </div>
+    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="Indicadores principales">
+      <article class="rounded-2xl border border-slate-200 border-l-4 border-l-blue-600 bg-white p-5 shadow-sm">
+        <p class="text-sm font-medium text-slate-500">Pedidos vigentes</p>
+        <p class="mt-2 text-3xl font-bold">{{ loading.metricas || errores.metricas ? '—' : (metricas.totalPedidos | number) }}</p>
+        <p class="mt-1 text-xs text-slate-500">Creados en el periodo, excluye cancelados</p>
+      </article>
+      <article class="rounded-2xl border border-slate-200 border-l-4 border-l-emerald-600 bg-white p-5 shadow-sm">
+        <p class="text-sm font-medium text-slate-500">Valor de pedidos</p>
+        <p class="mt-2 text-3xl font-bold">{{ loading.metricas || errores.metricas ? '—' : ('Bs ' + (metricas.valorPedidos | number:'1.2-2')) }}</p>
+        <p class="mt-1 text-xs text-slate-500">Pedidos creados en el periodo, no equivale a lo cobrado</p>
+      </article>
+      <article class="rounded-2xl border border-slate-200 border-l-4 border-l-cyan-600 bg-white p-5 shadow-sm">
+        <p class="text-sm font-medium text-slate-500">Cobros registrados</p>
+        <p class="mt-2 text-3xl font-bold">{{ loading.metricas || errores.metricas ? '—' : ('Bs ' + (metricas.cobrosRegistrados | number:'1.2-2')) }}</p>
+        <p class="mt-1 text-xs text-slate-500">Pagos registrados dentro del periodo</p>
+      </article>
+      <article class="rounded-2xl border border-slate-200 border-l-4 border-l-violet-600 bg-white p-5 shadow-sm">
+        <p class="text-sm font-medium text-slate-500">Clientes con pedidos</p>
+        <p class="mt-2 text-3xl font-bold">{{ loading.metricas || errores.metricas ? '—' : (metricas.clientesConPedidos | number) }}</p>
+        <p class="mt-1 text-xs text-slate-500">Con pedidos vigentes en el periodo</p>
+      </article>
+      <article class="rounded-2xl border border-slate-200 border-l-4 border-l-rose-600 bg-white p-5 shadow-sm">
+        <p class="text-sm font-medium text-slate-500">Trabajos vencidos</p>
+        <p class="mt-2 text-3xl font-bold">{{ loading.metricas || errores.metricas ? '—' : (metricas.trabajosVencidos | number) }}</p>
+        <p class="mt-1 text-xs text-slate-500">Situación actual; independiente del periodo</p>
+      </article>
+    </section>
 
-      <!-- Estado de Pedidos -->
-      <!-- Estado de Pedidos -->
-      <div class="bg-white rounded-xl shadow-sm p-6">
-        <h3 class="text-lg font-semibold text-gray-900 mb-6">Estado de Pedidos</h3>
+    <section class="grid gap-6 xl:grid-cols-2">
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="mb-5">
+          <h2 class="text-lg font-bold">Estado de pedidos</h2>
+          <p class="text-sm text-slate-500">Pedidos creados en el periodo, agrupados por su estado actual.</p>
+        </div>
+        <p *ngIf="loading.estadoPedidos" class="py-6 text-center text-sm text-slate-500">Cargando estados…</p>
+        <p *ngIf="!loading.estadoPedidos && errores.estadoPedidos" class="py-6 text-center text-sm text-rose-700">{{ errores.estadoPedidos }}</p>
+        <div *ngIf="!loading.estadoPedidos && !errores.estadoPedidos" class="space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 py-2"><span><i class="ph ph-circle-dashed mr-2 text-blue-600"></i>Pendientes</span><strong>{{ estadoPedidos.pendientes | number }}</strong></div>
+          <div class="flex items-center justify-between border-b border-slate-100 py-2"><span><i class="ph ph-spinner-gap mr-2 text-amber-600"></i>En proceso</span><strong>{{ estadoPedidos.enProceso | number }}</strong></div>
+          <div class="flex items-center justify-between border-b border-slate-100 py-2"><span><i class="ph ph-hammer mr-2 text-violet-600"></i>En taller</span><strong>{{ estadoPedidos.enTaller | number }}</strong></div>
+          <div class="flex items-center justify-between border-b border-slate-100 py-2"><span><i class="ph ph-check-circle mr-2 text-emerald-600"></i>Finalizados</span><strong>{{ estadoPedidos.finalizados | number }}</strong></div>
+          <div class="flex items-center justify-between border-b border-slate-100 py-2"><span><i class="ph ph-package mr-2 text-cyan-700"></i>Entregados</span><strong>{{ estadoPedidos.entregados | number }}</strong></div>
+          <div class="flex items-center justify-between py-2"><span><i class="ph ph-x-circle mr-2 text-rose-600"></i>Cancelados</span><strong>{{ estadoPedidos.cancelados | number }}</strong></div>
+        </div>
+      </article>
 
-        <!-- ✅ Loading state -->
-        <div *ngIf="loading.estadoPedidos" class="text-center py-4">
-          <p class="text-gray-500">Cargando...</p>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="mb-5">
+          <h2 class="text-lg font-bold">Agenda · siguientes 7 días</h2>
+          <p class="text-sm text-slate-500">Trabajos programados realmente en el planificador.</p>
         </div>
-
-        <!-- ✅ Datos reales -->
-        <div *ngIf="!loading.estadoPedidos" class="space-y-4">
-          <div class="flex justify-between items-center">
-            <div class="flex items-center">
-              <div class="w-3 h-3 bg-blue-500 rounded-full mr-3"></div>
-              <span class="text-sm font-medium">Pendientes</span>
-            </div>
-            <span class="font-semibold">{{ estadoPedidos.pendientes }}</span>
-          </div>
-          <div class="flex justify-between items-center">
-            <div class="flex items-center">
-              <div class="w-3 h-3 bg-yellow-500 rounded-full mr-3"></div>
-              <span class="text-sm font-medium">En Proceso</span>
-            </div>
-            <span class="font-semibold">{{ estadoPedidos.enProceso }}</span>
-          </div>
-          <div class="flex justify-between items-center">
-            <div class="flex items-center">
-              <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
-              <span class="text-sm font-medium">Finalizados</span>
-            </div>
-            <span class="font-semibold">{{ estadoPedidos.finalizados }}</span>
-          </div>
-          <div class="flex justify-between items-center">
-            <div class="flex items-center">
-              <div class="w-3 h-3 bg-purple-500 rounded-full mr-3"></div>
-              <span class="text-sm font-medium">Entregados</span>
-            </div>
-            <span class="font-semibold">{{ estadoPedidos.entregados }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-      <!-- Materiales con Stock Bajo -->
-      <div class="bg-white rounded-xl shadow-sm p-6 lg:col-span-2">
-        <div class="flex justify-between items-center mb-6">
-          <h3 class="text-lg font-semibold text-gray-900">Materiales con Stock Bajo</h3>
-          <button class="text-blue-600 hover:text-blue-800 text-sm font-medium">
-            Ver todos
-          </button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full">
-            <thead>
-              <tr class="border-b">
-                <th class="text-left py-3 text-sm font-medium text-gray-600">Material</th>
-                <th class="text-left py-3 text-sm font-medium text-gray-600">Stock Actual</th>
-                <th class="text-left py-3 text-sm font-medium text-gray-600">Mínimo</th>
-                <th class="text-left py-3 text-sm font-medium text-gray-600">Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let material of lowStockMaterials" class="border-b hover:bg-gray-50">
-                <td class="py-3">
-                  <div class="flex items-center">
-                    <img [src]="material.foto" [alt]="material.nombre" class="w-8 h-8 rounded-md object-cover mr-3">
-                    <span class="text-sm font-medium">{{ material.nombre }}</span>
-                  </div>
-                </td>
-                <td class="py-3 text-sm">{{ material.stockActual }} {{ material.unidad }}</td>
-                <td class="py-3 text-sm">{{ material.stockMinimo }} {{ material.unidad }}</td>
-                <td class="py-3">
-                  <span [ngClass]="{
-        'bg-red-100 text-red-800': material.estado === 'AGOTADO',
-        'bg-yellow-100 text-yellow-800': material.estado === 'BAJO STOCK'
-      }" class="px-2 py-1 rounded-full text-xs font-medium">
-                    {{ material.estado }}
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Próximas Entregas -->
-      <div class="bg-white rounded-xl shadow-sm p-6">
-        <h3 class="text-lg font-semibold text-gray-900 mb-6">Próximas Entregas</h3>
-        <div class="space-y-4">
-          <div *ngFor="let delivery of upcomingDeliveries" class="border-l-4 border-blue-500 pl-4 py-2">
-            <p class="font-medium text-sm">{{ delivery.cliente }}</p>
-            <p class="text-xs text-gray-600">{{ delivery.descripcion }}</p>
-            <div class="flex justify-between items-center mt-2">
-              <span class="text-xs text-gray-500">{{ delivery.fechaEntrega | date:'short' }}</span>
-              <span [ngClass]="{
-      'bg-red-100 text-red-800': delivery.prioridad === 'ALTA',
-      'bg-yellow-100 text-yellow-800': delivery.prioridad === 'MEDIA',
-      'bg-gray-100 text-gray-800': delivery.prioridad === 'BAJA'
-    }" class="px-2 py-1 rounded-full text-xs">
-                {{ delivery.prioridad }}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Top Clientes -->
-      <div class="bg-white rounded-xl shadow-sm p-6">
-        <div class="flex justify-between items-center mb-6">
-          <h3 class="text-lg font-semibold text-gray-900">Top Clientes</h3>
-          <button class="text-blue-600 hover:text-blue-800 text-sm font-medium">
-            Ver todos
-          </button>
-        </div>
-        <div class="space-y-4">
-          <div *ngFor="let client of topClients"
-            class="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg">
-            <div class="flex items-center">
-              <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                <i class="ph ph-user text-blue-600"></i>
-              </div>
+        <p *ngIf="loading.trabajos" class="py-6 text-center text-sm text-slate-500">Cargando agenda…</p>
+        <p *ngIf="!loading.trabajos && errores.trabajos" class="py-6 text-center text-sm text-rose-700">{{ errores.trabajos }}</p>
+        <p *ngIf="!loading.trabajos && !errores.trabajos && trabajosProximos.length === 0" class="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">No hay trabajos activos programados para los próximos siete días.</p>
+        <div *ngIf="!loading.trabajos && !errores.trabajos && trabajosProximos.length" class="max-h-[28rem] space-y-3 overflow-y-auto pr-1">
+          <div *ngFor="let trabajo of trabajosProximos" class="rounded-xl border border-slate-200 p-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <p class="font-medium text-sm">{{ client.nombre }}</p>
-                <p class="text-xs text-gray-600">{{ client.tipo }}</p>
+                <p class="font-semibold">{{ trabajo.cliente || 'Cliente sin nombre' }}</p>
+                <p class="mt-1 text-sm text-slate-600">{{ trabajo.descripcion }}</p>
               </div>
+              <span class="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800">{{ trabajo.estado }}</span>
             </div>
-            <div class="text-right">
-              <p class="font-semibold text-sm">Bs {{ client.totalCompras | number:'1.2-2' }}</p>
-              <p class="text-xs text-gray-600">{{ client.totalPedidos }} pedidos</p>
+            <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+              <span><i class="ph ph-calendar-blank mr-1"></i>{{ trabajo.fechaProgramada | date:'EEE d MMM' }}<span *ngIf="trabajo.horaProgramada"> · {{ trabajo.horaProgramada | slice:0:5 }}</span></span>
+              <span *ngIf="trabajo.areaTrabajo"><i class="ph ph-map-pin mr-1"></i>{{ trabajo.areaTrabajo }}</span>
+              <span *ngIf="trabajo.trabajador"><i class="ph ph-user mr-1"></i>{{ trabajo.trabajador }}</span>
             </div>
           </div>
         </div>
-      </div>
+      </article>
+    </section>
 
-      <!-- Actividad Reciente -->
-      <div class="bg-white rounded-xl shadow-sm p-6">
-        <h3 class="text-lg font-semibold text-gray-900 mb-6">Actividad Reciente</h3>
-        <div class="space-y-4">
-          <div *ngFor="let activity of recentActivities" class="flex items-start space-x-3">
-            <div [ngClass]="{
-              'bg-green-100': activity.tipo === 'PEDIDO',
-              'bg-blue-100': activity.tipo === 'COTIZACION',
-              'bg-purple-100': activity.tipo === 'PAGO'
-            }" class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0">
-              <i [ngClass]="{
-                'ph ph-shopping-cart text-green-600': activity.tipo === 'PEDIDO',
-                'ph ph-file-text text-blue-600': activity.tipo === 'COTIZACION',
-                'ph ph-coins text-purple-600': activity.tipo === 'PAGO'
-              }" class="text-sm"></i>
+    <section class="grid gap-6 xl:grid-cols-2">
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="mb-5">
+          <h2 class="text-lg font-bold">Clientes con mayor valor de pedidos</h2>
+          <p class="text-sm text-slate-500">Top 5 por valor de pedidos vigentes creados en el periodo.</p>
+        </div>
+        <p *ngIf="loading.clientes" class="py-6 text-center text-sm text-slate-500">Cargando clientes…</p>
+        <p *ngIf="!loading.clientes && errores.clientes" class="py-6 text-center text-sm text-rose-700">{{ errores.clientes }}</p>
+        <p *ngIf="!loading.clientes && !errores.clientes && topClients.length === 0" class="py-6 text-center text-sm text-slate-500">Aún no hay clientes activos con pedidos vigentes.</p>
+        <div *ngIf="!loading.clientes && !errores.clientes" class="space-y-2">
+          <div *ngFor="let client of topClients; let i = index" class="flex items-center justify-between gap-3 rounded-xl p-3 odd:bg-slate-50">
+            <div class="flex min-w-0 items-center gap-3">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-800">{{ i + 1 }}</span>
+              <div class="min-w-0"><p class="truncate font-semibold">{{ client.nombre }}</p><p class="text-xs text-slate-500">{{ client.tipo }} · {{ client.totalPedidos }} pedidos</p></div>
             </div>
-            <div class="flex-1">
-              <p class="text-sm font-medium">{{ activity.descripcion }}</p>
-              <p class="text-xs text-gray-500">{{ activity.fecha }}</p>
-            </div>
-            <span [ngClass]="{
-              'bg-green-100 text-green-800': activity.estado === 'COMPLETADO',
-              'bg-yellow-100 text-yellow-800': activity.estado === 'PENDIENTE',
-              'bg-blue-100 text-blue-800': activity.estado === 'EN_PROCESO'
-            }" class="px-2 py-1 rounded-full text-xs">
-              {{ activity.estado }}
-            </span>
+            <strong class="shrink-0 text-sm">Bs {{ client.valorPedidos | number:'1.2-2' }}</strong>
           </div>
         </div>
-      </div>
-    </div>
+      </article>
 
-    <!-- Métricas de Producción -->
-    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div class="bg-white rounded-xl shadow-sm p-6 text-center">
-        <i class="ph ph-printer text-3xl text-blue-600 mb-3"></i>
-        <p class="text-sm text-gray-600">Órdenes Impresión</p>
-        <p class="text-2xl font-bold text-gray-900">{{ metricasProduccion.ordenesImpresion }}</p>
-        <p class="text-xs text-green-600 mt-1">+15% este mes</p>
-      </div>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="mb-5">
+          <h2 class="text-lg font-bold">Carga operativa</h2>
+          <p class="text-sm text-slate-500">Registros activos en taller, agenda y herramientas.</p>
+        </div>
+        <p *ngIf="loading.produccion" class="py-6 text-center text-sm text-slate-500">Cargando producción…</p>
+        <p *ngIf="!loading.produccion && errores.produccion" class="py-6 text-center text-sm text-rose-700">{{ errores.produccion }}</p>
+        <div *ngIf="!loading.produccion && !errores.produccion" class="grid gap-3 sm:grid-cols-2">
+          <div class="rounded-xl bg-blue-50 p-4"><p class="text-sm text-blue-900">Órdenes de impresión abiertas</p><p class="mt-1 text-2xl font-bold text-blue-950">{{ metricasProduccion.ordenesImpresion | number }}</p></div>
+          <div class="rounded-xl bg-amber-50 p-4"><p class="text-sm text-amber-900">Trabajos por ejecutar</p><p class="mt-1 text-2xl font-bold text-amber-950">{{ metricasProduccion.trabajosProgramados | number }}</p></div>
+          <div class="rounded-xl bg-violet-50 p-4"><p class="text-sm text-violet-900">Herramientas en uso</p><p class="mt-1 text-2xl font-bold text-violet-950">{{ metricasProduccion.herramientasEnUso | number }}</p></div>
+          <div class="rounded-xl bg-rose-50 p-4"><p class="text-sm text-rose-900">Herramientas en mantenimiento</p><p class="mt-1 text-2xl font-bold text-rose-950">{{ metricasProduccion.herramientasMantenimiento | number }}</p></div>
+        </div>
+      </article>
+    </section>
 
-      <div class="bg-white rounded-xl shadow-sm p-6 text-center">
-        <i class="ph ph-gear text-3xl text-green-600 mb-3"></i>
-        <p class="text-sm text-gray-600">Trabajos Programados</p>
-        <p class="text-2xl font-bold text-gray-900">{{ metricasProduccion.trabajosProgramados }}</p>
-        <p class="text-xs text-green-600 mt-1">+8% esta semana</p>
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-label="Operaciones por origen">
+      <div class="mb-5">
+        <h2 class="text-lg font-bold">Portal web vs. Oficina</h2>
+        <p class="text-sm text-slate-500">Solicitudes por canal de entrada; cotizaciones y pedidos se atribuyen al origen de su solicitud inicial.</p>
+        <p class="mt-1 text-xs text-slate-400">Solicitudes por fecha de solicitud, cotizaciones por emisión y pedidos por fecha de registro.</p>
       </div>
-
-      <div class="bg-white rounded-xl shadow-sm p-6 text-center">
-        <i class="ph ph-toolbox text-3xl text-purple-600 mb-3"></i>
-        <p class="text-sm text-gray-600">Herramientas en Uso</p>
-        <p class="text-2xl font-bold text-gray-900">{{ metricasProduccion.herramientasEnUso }}</p>
-        <p class="text-xs text-gray-600 mt-1">De 156 totales</p>
+      <p *ngIf="loading.origen" class="py-6 text-center text-sm text-slate-500">Cargando desglose por origen…</p>
+      <p *ngIf="!loading.origen && errores.origen" class="py-6 text-center text-sm text-rose-700">{{ errores.origen }}</p>
+      <div *ngIf="!loading.origen && !errores.origen" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <article class="rounded-xl border border-slate-200 p-4">
+          <h3 class="font-semibold">Solicitudes recibidas</h3>
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <div class="min-w-0 rounded-lg bg-blue-50 p-3"><p class="text-xs text-blue-800">Portal web</p><p class="mt-1 text-2xl font-bold text-blue-950">{{ origenOperaciones.solicitudesPortal | number }}</p></div>
+            <div class="min-w-0 rounded-lg bg-slate-100 p-3"><p class="text-xs text-slate-600">Oficina</p><p class="mt-1 text-2xl font-bold text-slate-900">{{ origenOperaciones.solicitudesOficina | number }}</p></div>
+          </div>
+        </article>
+        <article class="rounded-xl border border-slate-200 p-4">
+          <h3 class="font-semibold">Cotizaciones emitidas · origen de solicitud</h3>
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <div class="min-w-0 rounded-lg bg-blue-50 p-3"><p class="text-xs text-blue-800">Portal web</p><p class="mt-1 text-2xl font-bold text-blue-950">{{ origenOperaciones.cotizacionesPortal | number }}</p></div>
+            <div class="min-w-0 rounded-lg bg-slate-100 p-3"><p class="text-xs text-slate-600">Oficina</p><p class="mt-1 text-2xl font-bold text-slate-900">{{ origenOperaciones.cotizacionesOficina | number }}</p></div>
+          </div>
+        </article>
+        <article class="rounded-xl border border-slate-200 p-4">
+          <h3 class="font-semibold">Pedidos registrados · origen de solicitud</h3>
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <div class="min-w-0 rounded-lg bg-blue-50 p-3"><p class="text-xs text-blue-800">Portal web</p><p class="mt-1 text-2xl font-bold text-blue-950">{{ origenOperaciones.pedidosPortal | number }}</p></div>
+            <div class="min-w-0 rounded-lg bg-slate-100 p-3"><p class="text-xs text-slate-600">Oficina</p><p class="mt-1 text-2xl font-bold text-slate-900">{{ origenOperaciones.pedidosOficina | number }}</p></div>
+          </div>
+        </article>
       </div>
-
-      <div class="bg-white rounded-xl shadow-sm p-6 text-center">
-        <i class="ph ph-clock text-3xl text-orange-600 mb-3"></i>
-        <p class="text-sm text-gray-600">Tiempo Promedio</p>
-        <p class="text-2xl font-bold text-gray-900">{{ metricasProduccion.tiempoPromedio }} días</p>
-        <p class="text-xs text-green-600 mt-1">-0.5 días vs mes anterior</p>
-      </div>
-    </div>
+    </section>
   </main>
 </div>

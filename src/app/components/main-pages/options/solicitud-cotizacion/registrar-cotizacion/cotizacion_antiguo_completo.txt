@@ -862,7 +862,6 @@ export class RegistrarCotizacionComponent {
   loadTrabajos() {
     this.trabajoService.listarSimple().subscribe(trabajos => {
       this.listTrabajos = trabajos;
-      console.log('Trabajos cargados:', this.listTrabajos);
     });
   }
 

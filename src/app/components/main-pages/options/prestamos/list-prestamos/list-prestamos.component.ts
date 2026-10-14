@@ -95,7 +95,6 @@ export class ListPrestamosComponent implements OnInit {
         this.prestamos = data.content;
         this.totalElementos = data.totalElements || 0;
         this.isLoading = false;
-        console.log('Préstamos cargados:', data);
       });
   }
 

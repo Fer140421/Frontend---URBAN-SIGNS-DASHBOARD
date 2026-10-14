@@ -92,7 +92,6 @@ export class LoginService {
 
     this.verificationInterval = setInterval(() => {
       if (this.isAuthenticated()) {
-        console.log('🔄 Verificación periódica de sesión...');
         this.silentAuthCheck();
       }
     }, this.VERIFICATION_INTERVAL_MS);
@@ -102,7 +101,6 @@ export class LoginService {
   private silentAuthCheck(): void {
     // ✅ No verificar si estamos haciendo logout
     if (this.isLoggingOut) {
-      console.log('⏸️ Verificación pausada - logout en progreso');
       return;
     }
 
@@ -128,7 +126,6 @@ export class LoginService {
       withCredentials: true
     }).pipe(
       tap(response => {
-        console.log('✅ Login exitoso:', response);
         if (response.success) {
           const user: User = {
             username: response.usuario,
@@ -165,7 +162,6 @@ export class LoginService {
       withCredentials: true
     }).pipe(
       tap(() => {
-        console.log('✅ Logout exitoso');
         this.clearCurrentUser();
         this.isLoggingOut = false; // ✅ Resetear flag
         this.router.navigate(['/login']);

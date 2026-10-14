@@ -69,7 +69,6 @@ export class ListStaffComponent implements OnInit {
       next: response => {
         this.listEmployee = response.content;
         this.filteredEmployees = this.listEmployee;
-        console.log(this.listEmployee);
         this.totalPages = response.totalPages;
         this.totalItems = response.totalElements;
         this.currentPage = page;
@@ -211,7 +210,6 @@ export class ListStaffComponent implements OnInit {
   editEmployee(employee: any) {
     this.closeDetailModal();
     // Tu lógica para editar
-    console.log('Editar empleado:', employee);
   }
 
   // Manejo de selección de archivo

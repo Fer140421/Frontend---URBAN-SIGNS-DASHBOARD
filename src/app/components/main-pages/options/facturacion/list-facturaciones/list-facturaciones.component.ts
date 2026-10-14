@@ -78,7 +78,6 @@ export class ListFacturacionesComponent implements OnInit {
 
   buscar() {
     // Aquí podrías llamar a otro endpoint con búsqueda o filtrar localmente
-    console.log('Buscar:', this.terminoBusqueda);
   }
 
   cargarFacturas() {
@@ -93,7 +92,6 @@ export class ListFacturacionesComponent implements OnInit {
   }
 
   visualizarModal(factura: any) {
-    console.log('Detalles factura:', factura);
     // Podrías mostrar jsonEnviado y jsonRecibido
   }
 

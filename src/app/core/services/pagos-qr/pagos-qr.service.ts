@@ -9,6 +9,7 @@ export interface ComprobanteAnticipo {
   idCotizacion: number;
   idSolicitud: number;
   codigoCotizacion: string;
+  nombreCliente: string;
   montoDeclarado: number;
   referencia: string | null;
   urlComprobante: string;
@@ -19,28 +20,48 @@ export interface ComprobanteAnticipo {
   motivoRechazo: string | null;
 }
 
+export interface ConfiguracionQr {
+  urlQr: string;
+  fechaVencimiento: string;
+}
+
+export interface DestinoCotizacion { direccionDestino: string | null; latitudDestino: number | null; longitudDestino: number | null; }
+
 @Injectable({ providedIn: 'root' })
 export class PagosQrService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.API_URL}/pagos-qr`;
 
-  configuracion(): Observable<{ urlQr: string }> {
-    return this.http.get<{ urlQr: string }>(`${this.url}/configuracion`, { withCredentials: true });
+  configuracion(): Observable<ConfiguracionQr> {
+    return this.http.get<ConfiguracionQr>(`${this.url}/configuracion`, { withCredentials: true });
   }
 
-  actualizarQr(imagen: File): Observable<{ urlQr: string }> {
+  actualizarQr(imagen: File, fechaVencimiento: string): Observable<ConfiguracionQr> {
     const form = new FormData();
     form.append('imagen', imagen);
+    form.append('fechaVencimiento', fechaVencimiento);
     const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Actualizando QR de cobro...');
-    return this.http.put<{ urlQr: string }>(`${this.url}/configuracion`, form, { withCredentials: true, context });
+    return this.http.put<ConfiguracionQr>(`${this.url}/configuracion`, form, { withCredentials: true, context });
   }
 
   pendientes(): Observable<ComprobanteAnticipo[]> {
     return this.http.get<ComprobanteAnticipo[]>(`${this.url}/comprobantes/pendientes`, { withCredentials: true });
   }
 
+  todos(): Observable<ComprobanteAnticipo[]> {
+    return this.http.get<ComprobanteAnticipo[]>(`${this.url}/comprobantes`, { withCredentials: true });
+  }
+
   aprobadosSinPedido(): Observable<ComprobanteAnticipo[]> {
     return this.http.get<ComprobanteAnticipo[]>(`${this.url}/comprobantes/aprobados-sin-pedido`, { withCredentials: true });
+  }
+
+  destinoCotizacion(id: number): Observable<DestinoCotizacion> {
+    return this.http.get<DestinoCotizacion>(`${this.url}/cotizaciones/${id}/destino`, { withCredentials: true });
+  }
+
+  guardarDestinoCotizacion(id: number, destino: DestinoCotizacion): Observable<void> {
+    return this.http.put<void>(`${this.url}/cotizaciones/${id}/destino`, destino, { withCredentials: true });
   }
 
   porCotizacion(id: number): Observable<ComprobanteAnticipo | null> {

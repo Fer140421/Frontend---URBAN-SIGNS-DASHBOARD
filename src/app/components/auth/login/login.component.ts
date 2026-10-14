@@ -68,7 +68,6 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.loginService.login(xlog, xclave).subscribe({
       next: (response) => {
-        console.log('Login exitoso:', response);
         this.isLoading.set(false);
         this.clearTemporaryLock();
         // ✅ La redirección ahora se hace en el servicio

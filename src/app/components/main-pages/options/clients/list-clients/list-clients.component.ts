@@ -256,7 +256,6 @@ export class ListClientsComponent implements OnInit {
     ).subscribe({
       next: (data) => {
         this.listClientes = data.content;
-        console.log(this.listClientes)
         this.totalItems = data.totalElements;
         this.totalPages = data.totalPages;
         this.isListLoading = false;

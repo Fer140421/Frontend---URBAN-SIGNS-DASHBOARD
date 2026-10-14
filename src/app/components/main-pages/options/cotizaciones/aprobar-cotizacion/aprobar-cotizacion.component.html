@@ -269,25 +269,21 @@
           <div *ngIf="comprobanteCargando" class="rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm">Comprobando anticipo del portal...</div>
           <div *ngIf="comprobanteError" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{{ comprobanteError }}</div>
           <div *ngIf="comprobanteAnticipo?.estado === 'PENDIENTE'" class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-            El cliente envió un comprobante. Verifica primero el abono en <a routerLink="/home/pagos-qr" class="font-bold underline">Anticipos por QR</a> antes de crear el pedido.
+            El cliente envió un comprobante. Verifica primero el abono en <a routerLink="/home/revision-pagos" class="font-bold underline">Revisar pagos del portal</a> antes de crear el pedido.
           </div>
           <div *ngIf="comprobanteAnticipo?.estado === 'APROBADO'" class="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900">
             Anticipo QR verificado por {{ comprobanteAnticipo?.revisadoPor }}: Bs. {{ comprobanteAnticipo?.montoDeclarado | number:'1.2-2' }}. Este importe y el método QR se usarán para crear el pedido.
           </div>
-          <section class="bg-white rounded-xl p-5 border border-gray-200 space-y-3">
-            <h3 class="text-sm font-bold text-gray-900">Destino de entrega o instalación</h3>
-            <p class="text-xs text-gray-600">La dirección del cliente es una sugerencia. Confirme o cambie el lugar de este pedido antes de la salida.</p>
-            <label class="block text-xs font-semibold text-gray-700">Dirección de destino
-              <input formControlName="direccionDestino" maxlength="500" class="mt-1 w-full rounded-lg border border-gray-300 p-2 text-sm" placeholder="Dirección de la obra o lugar de entrega">
-            </label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label class="block text-xs font-semibold text-gray-700">Latitud (opcional)
-                <input type="number" step="any" formControlName="latitudDestino" class="mt-1 w-full rounded-lg border border-gray-300 p-2 text-sm" placeholder="-21.53549">
-              </label>
-              <label class="block text-xs font-semibold text-gray-700">Longitud (opcional)
-                <input type="number" step="any" formControlName="longitudDestino" class="mt-1 w-full rounded-lg border border-gray-300 p-2 text-sm" placeholder="-64.72956">
-              </label>
-            </div>
+          <a *ngIf="comprobanteAnticipo?.urlComprobante" [href]="comprobanteAnticipo?.urlComprobante" target="_blank" rel="noopener noreferrer" class="block w-fit rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm font-semibold text-blue-700">
+            <img [src]="comprobanteAnticipo?.urlComprobante" alt="Comprobante del anticipo" class="max-h-48 max-w-64 object-contain">
+            <span class="mt-2 block">Ampliar comprobante</span>
+          </a>
+          <section class="bg-sky-50 rounded-xl p-5 border border-sky-200 space-y-2">
+            <h3 class="text-sm font-bold text-gray-900">Ubicación definida antes de confirmar</h3>
+            <p class="text-sm text-gray-700">{{ pagoForm.get('direccionDestino')?.value || 'Sin dirección registrada' }}</p>
+            <p class="text-xs text-gray-600" *ngIf="pagoForm.get('latitudDestino')?.value != null && pagoForm.get('longitudDestino')?.value != null">Coordenadas: {{ pagoForm.get('latitudDestino')?.value }}, {{ pagoForm.get('longitudDestino')?.value }}</p>
+            <p class="text-xs text-gray-500">Para agregar o corregir el destino, vuelve a “Revisión de pagos” y selecciona “Definir ubicación”.</p>
+            <input type="hidden" formControlName="direccionDestino"><input type="hidden" formControlName="latitudDestino"><input type="hidden" formControlName="longitudDestino">
           </section>
 
           <!-- 1. Método de Pago -->

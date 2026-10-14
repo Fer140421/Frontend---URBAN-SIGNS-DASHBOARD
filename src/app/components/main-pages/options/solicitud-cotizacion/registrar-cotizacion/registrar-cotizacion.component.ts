@@ -7,7 +7,7 @@ import { ClientesService } from '../../../../../core/services/clientes/clientes.
 import { ActivatedRoute, Router } from '@angular/router';
 import { SolicitudService } from '../../../../../core/services/solicitud/solicitud.service';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
-import { StorageService } from '../../../../../core/services/storage/storage.service';
+import { LoginService } from '../../../../../core/services/login/login.service';
 import { finalize } from 'rxjs';
 
 interface TrabajoSolicitud {
@@ -51,7 +51,7 @@ export class RegistrarCotizacionComponent implements OnInit {
   private solicitudService = inject(SolicitudService);
   private cotizacionService = inject(CotizacionService);
   private notificacionService = inject(NotificationService);
-  private storageService = inject(StorageService);
+  private loginService = inject(LoginService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
@@ -120,7 +120,7 @@ export class RegistrarCotizacionComponent implements OnInit {
             }
           });
         }
-        const cotizadorDefault = data.cotizador || this.obtenerNombreUsuarioLogueado();
+        const cotizadorDefault = this.obtenerNombreUsuarioLogueado();
         this.cotizacionForm.patchValue({
           id_cliente: data.idSolicitud,
           cotizador: cotizadorDefault
@@ -191,11 +191,22 @@ export class RegistrarCotizacionComponent implements OnInit {
   onSubmit(): void {
     if (this.isLoading) return;
 
+    if (!this.solicitud?.trabajos?.length) {
+      this.notificacionService.warning('La solicitud debe tener al menos un trabajo para cotizar.');
+      return;
+    }
+    const invalido = this.solicitud.trabajos.findIndex((_, index) =>
+      this.getCostoUnitarioTrabajo(index) <= 0 || !this.getMaterialTrabajo(index).trim());
+    if (invalido !== -1) {
+      this.notificacionService.warning(`El trabajo ${invalido + 1} necesita un precio mayor a cero y un material o acabado.`);
+      return;
+    }
+
     if (this.cotizacionForm.valid) {
       this.isLoading = true;
 
       const codCotizacion = 'COT-' + Date.now().toString().slice(-6);
-      const cotizadorFinal = this.cotizacionForm.get('cotizador')?.value?.trim() || this.solicitud?.cotizador || this.obtenerNombreUsuarioLogueado();
+      const cotizadorFinal = this.obtenerNombreUsuarioLogueado();
 
       const cotizacionData = {
         codCotizacion: codCotizacion,
@@ -234,21 +245,7 @@ export class RegistrarCotizacionComponent implements OnInit {
   }
 
   private obtenerNombreUsuarioLogueado(): string {
-    try {
-      const u = this.storageService.getUser();
-      if (typeof u === 'string') return u;
-      if (u && typeof u === 'object') {
-        return u.fullName || u.nombre || u.name || u.user || u.username || '';
-      }
-      const rawUser = localStorage.getItem('currentUser');
-      if (rawUser) {
-        const parsed = JSON.parse(rawUser);
-        return parsed.fullName || parsed.username || parsed.usuario || '';
-      }
-    } catch (e) {
-      // ignore
-    }
-    return '';
+    return this.loginService.getUsername() || '';
   }
 
   private marcarControlesComoSucios(): void {

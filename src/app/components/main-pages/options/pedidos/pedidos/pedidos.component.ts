@@ -132,7 +132,6 @@ export class PedidosComponent {
     this.cargando = true;
     this.pedidoService.listarPedidos(page - 1, this.pageSize).subscribe(data => {
       this.listPedidos = data.content;
-      console.log('Pedidos cargados:', this.listPedidos);
       this.totalItems = data.totalElements;
       this.totalPages = data.totalPages;
       this.currentPage = data.number + 1;
@@ -285,7 +284,6 @@ export class PedidosComponent {
   }
 
   verFactura(idPedido: number): void {
-    console.log('Verificando factura para el pedido ID:', idPedido);
     this.cargandoAccion = true;
     this.pedidoService.obtenerFactura(idPedido).subscribe({
       next: (factura) => {

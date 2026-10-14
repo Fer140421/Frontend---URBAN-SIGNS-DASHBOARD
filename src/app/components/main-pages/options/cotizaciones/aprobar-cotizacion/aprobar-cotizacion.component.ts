@@ -32,6 +32,9 @@ interface CotizacionInfo {
   costoTotal: number;
   codSolicitud?: string;
   observaciones?: string;
+  direccionDestino?: string | null;
+  latitudDestino?: number | null;
+  longitudDestino?: number | null;
 }
 
 interface TrabajoCotizado {
@@ -173,7 +176,11 @@ export class AprobarCotizacionComponent implements OnInit {
     this.cotizacionService.obtenerConfirmacionPedido(id).subscribe({
       next: (data: any) => {
         this.confirmacionPedido = data;
-        this.pagoForm.patchValue({ direccionDestino: data.cliente?.direccion || '' });
+        this.pagoForm.patchValue({
+          direccionDestino: data.cotizacion?.direccionDestino || '',
+          latitudDestino: data.cotizacion?.latitudDestino ?? null,
+          longitudDestino: data.cotizacion?.longitudDestino ?? null
+        });
         this.etapasPorTrabajo = Object.fromEntries(
           (data.trabajos || []).map((t: TrabajoCotizado) => [t.idCotizacionTrabajo, ['TALLER']])
         );
@@ -393,8 +400,6 @@ export class AprobarCotizacionComponent implements OnInit {
         etapas: this.etapasPorTrabajo[t.idCotizacionTrabajo]
       }))
     };
-
-    console.log('Enviando pedido a backend:', pedidoRequest);
 
     this.pedidosService.generarPedido(pedidoRequest).pipe(
       finalize(() => this.isLoading = false)

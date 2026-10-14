@@ -69,7 +69,7 @@
 
           <div>
             <span class="text-gray-500 block mb-0.5">Cotizador / Responsable</span>
-            <input type="text" formControlName="cotizador" placeholder="Ej: Fernando Camata..."
+            <input type="text" formControlName="cotizador" readonly
               class="w-full px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold text-gray-900 focus:bg-white focus:ring-1 focus:ring-amber-500 outline-none">
           </div>
 
@@ -227,7 +227,7 @@
                     </div>
                     <input type="number" [value]="getCostoUnitarioTrabajo(i)"
                       (input)="actualizarPrecioUnitario(i, $any($event.target).value)"
-                      (blur)="$any($event.target).value = getCostoUnitarioTrabajo(i)" min="0" step="0.01"
+                      (blur)="$any($event.target).value = getCostoUnitarioTrabajo(i)" min="0.01" step="0.01"
                       placeholder="0.00"
                       class="block w-full rounded-lg border border-gray-300 pl-10 pr-3 py-2 text-sm font-bold text-gray-900 font-mono focus:border-yellow-500 focus:ring-2 focus:ring-yellow-400/30 focus:outline-none transition bg-white" />
                   </div>
@@ -240,7 +240,7 @@
                 <!-- Material o Acabado Acordado -->
                 <div class="md:col-span-6 bg-gray-50/60 p-3.5 rounded-lg border border-gray-200 space-y-2">
                   <label class="block text-xs font-semibold text-gray-700">
-                    Material o Acabado Acordado <span class="text-gray-400 font-normal">(Opcional)</span>
+                    Material o Acabado Acordado *
                   </label>
                   <input type="text"
                     [value]="getMaterialTrabajo(i)"
@@ -281,18 +281,11 @@
         </div>
 
         <!-- Fila de Totales y Métricas Globales -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
           <div class="bg-gray-50 p-3.5 rounded-lg border border-gray-200">
             <span class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider block">Trabajos Presupuestados</span>
             <span class="text-base font-bold text-gray-900 font-mono mt-0.5 block">
               {{ solicitud?.trabajos?.length || 0 }} ítem(s) ({{ getTotalUnidades() }} unidades)
-            </span>
-          </div>
-
-          <div class="bg-gray-50 p-3.5 rounded-lg border border-gray-200">
-            <span class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider block">Superficie Total Acumulada</span>
-            <span class="text-base font-bold text-gray-900 font-mono mt-0.5 block">
-              {{ getAreaTotalGeneral() | number:'1.2-2' }} m²
             </span>
           </div>
 

@@ -48,7 +48,6 @@ export class WebSocketService {
         
         // Callbacks
         onConnect: (frame) => {
-          console.log('✅ WebSocket conectado:', frame);
           this.isConnected.set(true);
           this.connectionError.set(null);
           
@@ -73,7 +72,6 @@ export class WebSocketService {
         },
 
         onDisconnect: () => {
-          console.log('🔴 WebSocket desconectado');
           this.isConnected.set(false);
         },
 
@@ -82,7 +80,6 @@ export class WebSocketService {
         heartbeatIncoming: 4000,
         heartbeatOutgoing: 4000,
         debug: (str) => {
-          console.log('🔵 STOMP Debug:', str);
         }
       });
 
@@ -99,9 +96,7 @@ export class WebSocketService {
 
     // Tópico público para todos los mensajes
     const publicSub = this.stompClient.subscribe('/topic/public', (message: IMessage) => {
-      const chatMessage: ChatMessage = JSON.parse(message.body);
-      console.log('📨 Mensaje público recibido:', chatMessage);
-      
+      const chatMessage: ChatMessage = JSON.parse(message.body);      
       const currentMessages = this.messagesSubject.value;
       this.messagesSubject.next([...currentMessages, chatMessage]);
     });
@@ -110,7 +105,6 @@ export class WebSocketService {
     // Cola privada para mensajes directos
     const privateSub = this.stompClient.subscribe('/user/queue/private', (message: IMessage) => {
       const chatMessage: ChatMessage = JSON.parse(message.body);
-      console.log('📨 Mensaje privado recibido:', chatMessage);
       
       const currentMessages = this.messagesSubject.value;
       this.messagesSubject.next([...currentMessages, chatMessage]);
@@ -120,7 +114,6 @@ export class WebSocketService {
     // Notificaciones
     const notifSub = this.stompClient.subscribe('/topic/notifications', (message: IMessage) => {
       const notification: ChatMessage = JSON.parse(message.body);
-      console.log('🔔 Notificación recibida:', notification);
       this.notificationsSubject.next(notification);
     });
     this.subscriptions.set('notifications', notifSub);
@@ -128,7 +121,6 @@ export class WebSocketService {
     // Notificaciones personales
     const userNotifSub = this.stompClient.subscribe('/user/queue/notifications', (message: IMessage) => {
       const notification: ChatMessage = JSON.parse(message.body);
-      console.log('🔔 Notificación personal recibida:', notification);
       this.notificationsSubject.next(notification);
     });
     this.subscriptions.set('userNotifications', userNotifSub);
@@ -160,9 +152,7 @@ export class WebSocketService {
         destination,
         body: JSON.stringify(payload)
       });
-      console.log('📤 Mensaje enviado a', destination);
     } else {
-      console.error('❌ No conectado al WebSocket');
     }
   }
 
@@ -180,7 +170,6 @@ export class WebSocketService {
       this.stompClient = null;
       
       this.isConnected.set(false);
-      console.log('🔴 WebSocket desconectado manualmente');
     }
   }
 

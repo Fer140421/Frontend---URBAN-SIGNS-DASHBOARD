@@ -11,7 +11,6 @@ export const passwordRecoveryGuard: CanActivateFn = (route, state) => {
   // Si estamos en el servidor (SSR), permitir acceso temporalmente
   // La validación real se hará en el cliente
   if (!isPlatformBrowser(platformId)) {
-    console.log('⚠️ Guard ejecutándose en servidor (SSR) - permitiendo acceso temporal');
     return true;
   }
 
@@ -23,18 +22,15 @@ export const passwordRecoveryGuard: CanActivateFn = (route, state) => {
   // Proteger ruta de verificación
   if (currentPath.includes('/verification')) {
     if (!email) {
-      console.log('❌ Acceso denegado a /verification - No hay email registrado');
       router.navigate(['/solicitud-email']);
       return false;
     }
-    console.log('✅ Acceso permitido a /verification');
     return true;
   }
 
   // Proteger ruta de nueva contraseña
   if (currentPath.includes('/new-contrasenia')) {
     if (!email) {
-      console.log('❌ Acceso denegado a /new-contrasenia - No hay email registrado');
       router.navigate(['/solicitud-email']);
       return false;
     }
@@ -42,12 +38,10 @@ export const passwordRecoveryGuard: CanActivateFn = (route, state) => {
     // Verificar que el código fue validado
     const codeVerified = userService.isCodeVerified();
     if (!codeVerified) {
-      console.log('❌ Acceso denegado a /new-contrasenia - Código no verificado');
       router.navigate(['/verification']);
       return false;
     }
 
-    console.log('✅ Acceso permitido a /new-contrasenia');
     return true;
   }
 

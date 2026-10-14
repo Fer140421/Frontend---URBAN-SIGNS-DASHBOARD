@@ -63,12 +63,10 @@ export class VerificationComponent {
     // Verificar que existe el email del flujo de recuperación
     const email = this.userService.getEmail();
     if (!email) {
-      console.log('❌ No hay email - redirigiendo a solicitud-email');
       this.router.navigate(['/solicitud-email']);
       return;
     }
 
-    console.log('✅ Componente verification inicializado correctamente');
 
     this.enteredEmail = email;
     this.startCountdown();
@@ -104,7 +102,6 @@ export class VerificationComponent {
   }
 
   previousStep() {
-    console.log(this.currentStep)
     if (this.currentStep > 0) {
       this.currentStep--;
       if (this.currentStep === 1) {

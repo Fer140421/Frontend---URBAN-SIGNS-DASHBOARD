@@ -134,7 +134,6 @@ export class RegistroPrestamoComponent implements OnInit {
         idHerramienta: h.idHerramienta
       }))
     };
-    console.log(payload);
     this.isProcessing = true;
     this.prestamoService.registrarPrestamo(payload).pipe(
       finalize(() => this.isProcessing = false)

@@ -111,7 +111,6 @@ export class VisualizarComponent {
   }
 
   private cargarDatosEnFormulario(solicitud: any): void {
-    console.log('Cargando solicitud:', solicitud);
     while (this.trabajos.length !== 0) {
       this.trabajos.removeAt(0);
     }

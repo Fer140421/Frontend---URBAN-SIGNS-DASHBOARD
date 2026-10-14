@@ -83,7 +83,6 @@ export class CompletarPedidoComponent {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['pedido'] && this.pedido) {
-      console.log('Pedido cargado:', this.pedido);
       this.resetearFormulario();
     }
   }

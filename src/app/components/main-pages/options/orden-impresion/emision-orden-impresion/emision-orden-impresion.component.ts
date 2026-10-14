@@ -98,7 +98,6 @@ export class EmisionOrdenImpresionComponent {
     ).subscribe({
       next: (data) => {
         this.listPedidos = data.content;
-        console.log('Pedidos:', this.listPedidos);
         this.totalItems = data.totalElements;
         this.totalPages = data.totalPages;
         this.cargando = false;
@@ -116,7 +115,6 @@ export class EmisionOrdenImpresionComponent {
     this.ordenImpresion.getOrdenesPaginadas(page - 1, this.pageSize).subscribe({
       next: (data) => {
         this.ListOrdenImpresion = data.content;
-        console.log('Órdenes:', this.ListOrdenImpresion);
         this.totalItems = data.totalElements;
         this.totalPages = data.totalPages;
         this.cargando = false;
@@ -134,7 +132,6 @@ export class EmisionOrdenImpresionComponent {
     this.pedidoService.obtenerDetallesPedido(id).subscribe({
       next: (data) => {
         this.pedido = data;
-        console.log(this.pedido)
       },
       error: (err) => {
         this.notificationService.error('Error al cargar el detalle del pedido');

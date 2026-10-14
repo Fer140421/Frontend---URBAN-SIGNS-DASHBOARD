@@ -45,7 +45,6 @@ export class PerfilComponent {
     this.isLoading = true;
     this.employeeService.getCurrentProfile().subscribe({
       next: (data: EmployeeProfileDTO) => {
-        console.log('Datos recibidos del backend:', data);
 
         // Mapear los datos del backend al formato del formulario
         this.userProfile = {
@@ -111,7 +110,6 @@ export class PerfilComponent {
       const reader = new FileReader();
       reader.onload = (e: any) => {
         this.userProfile.avatar = e.target.result;
-        console.log('Foto actualizada');
         // Aquí puedes agregar lógica para subir al servidor
       };
       reader.readAsDataURL(file);

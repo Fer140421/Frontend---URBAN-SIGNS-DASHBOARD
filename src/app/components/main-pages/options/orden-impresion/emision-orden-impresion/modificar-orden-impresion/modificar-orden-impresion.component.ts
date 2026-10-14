@@ -90,7 +90,6 @@ export class ModificarOrdenImpresionComponent {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['orden'] && this.orden && this.mostrar) {
-      console.log('📋 Orden recibida para modificar:', this.orden);
       this.cargarOrdenCompleta(this.orden.idOrden);
     }
   }
@@ -104,7 +103,6 @@ export class ModificarOrdenImpresionComponent {
     // 1. Obtener los detalles de la orden desde el backend
     this.ordenImpresionService.getOrdenById(idOrden).subscribe({
       next: (ordenData) => {
-        console.log('✅ Orden obtenida del backend:', ordenData);
         this.ordenOriginal = ordenData;
 
         // 2. Ahora obtenemos la cotización asociada
@@ -133,7 +131,6 @@ export class ModificarOrdenImpresionComponent {
   cargarCotizacionAsociada(idCotizacion: number, ordenData: any): void {
     this.cotizacionService.obtenerDetalleCotizacion(idCotizacion).subscribe({
       next: (cotizacion) => {
-        console.log('✅ Cotización asociada:', cotizacion);
         this.cotizacionData = cotizacion;
         this.mapearOrdenYCotizacion(ordenData, cotizacion);
         this.cargando = false;
@@ -202,7 +199,6 @@ export class ModificarOrdenImpresionComponent {
       this.cargarArchivoExistente(ordenData.archivoAdjunto);
     }
 
-    console.log('✅ Orden mapeada para edición:', this.ordenImpresion);
   }
 
   /**
@@ -340,16 +336,11 @@ export class ModificarOrdenImpresionComponent {
       }
     }
 
-    console.log('=== DATOS A ACTUALIZAR ===');
-    console.log('Orden DTO:', ordenDTO);
-    console.log('Archivo:', archivoFile ? archivoFile.name : 'Sin cambios en archivo');
-
     // Llamar al servicio de actualización
     this.ordenImpresionService.modificarOrdenImpresion(idOrden, ordenDTO, archivoFile)
       .subscribe({
         next: (response) => {
           this.guardando = false;
-          console.log('✅ Orden actualizada:', response);
 
           this.notificacionService.show('¡Orden actualizada exitosamente!');
           this.guardado.emit();

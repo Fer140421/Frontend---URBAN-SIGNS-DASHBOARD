@@ -18,7 +18,6 @@ export const noAuthGuard: CanActivateFn = (_route, state) => {
 
   // Si hay sesión local válida, redirigir a /home SIN renderizar el login
   if (isAuth && currentUser?.username) {
-    console.log('✅ noAuthGuard: sesión activa detectada para', currentUser.username, '→ /home');
     return router.createUrlTree(['/home']);
   }
 

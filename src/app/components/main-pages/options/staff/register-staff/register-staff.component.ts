@@ -72,7 +72,6 @@ export class RegisterStaffComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.roleService.getAllRoles().subscribe(data => {
       this.ListRoles = data;
-      console.log('Roles disponibles:', this.ListRoles);
     })
     if (this.currentStep === 2) {
       this.startCountdown();
@@ -141,7 +140,6 @@ export class RegisterStaffComponent implements OnInit, OnDestroy {
       roleIds: this.assignedRoles.map(r => r.idRole)
     };
 
-    console.log(payload)
     this.isProcessing = true;
     this.employeeService.createEmployee(payload, this.selectedFile).pipe(
       finalize(() => this.isProcessing = false)
@@ -332,7 +330,6 @@ export class RegisterStaffComponent implements OnInit, OnDestroy {
   }
 
   nextStep() {
-    console.log(this.currentStep)
     // Paso 0 (Datos Personales)
     if (this.currentStep === 0) {
       this.employeeForm.markAllAsTouched();
@@ -370,7 +367,6 @@ export class RegisterStaffComponent implements OnInit, OnDestroy {
       // Enviar el código
       this.userService.sendCode(email).subscribe({
         next: (res) => {
-          console.log('Código enviado:', res);
 
           // Pequeño delay para mejor UX (opcional)
           setTimeout(() => {
@@ -405,7 +401,6 @@ export class RegisterStaffComponent implements OnInit, OnDestroy {
   }
 
   previousStep() {
-    console.log(this.currentStep)
     if (this.currentStep > 0) {
       this.currentStep--;
 

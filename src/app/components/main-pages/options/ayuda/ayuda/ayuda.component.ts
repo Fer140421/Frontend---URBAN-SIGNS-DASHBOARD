@@ -137,7 +137,6 @@ export class AyudaComponent {
   }
 
   sendFeedback(type: 'positive' | 'negative'): void {
-    console.log('Feedback:', type);
     if (type === 'positive') {
       this.notificationService.success('¡Gracias por tu feedback positivo!');
     } else {

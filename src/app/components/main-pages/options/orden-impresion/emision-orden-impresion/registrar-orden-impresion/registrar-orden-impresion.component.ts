@@ -107,8 +107,6 @@ export class RegistrarOrdenImpresionComponent {
       next: (data) => {
         this.cotizacionData = data;
         this.mapearCotizacionAOrden(data);
-        console.log('Cotización cargada:', data);
-        console.log('Orden mapeada:', this.ordenImpresion);
       },
       error: (error) => {
         console.error('Error al cargar cotización:', error);
@@ -152,11 +150,9 @@ export class RegistrarOrdenImpresionComponent {
           materiales: this.mapearMateriales(trabajo.materiales || [])
         };
 
-        console.log('Trabajo mapeado:', detalle);
         return detalle;
       });
 
-      console.log('✅ Todos los trabajos mapeados:', this.ordenImpresion.trabajos);
     }
   }
 
@@ -270,18 +266,11 @@ export class RegistrarOrdenImpresionComponent {
         }
       }
     }
-
-    console.log('=== DATOS A ENVIAR AL BACKEND ===');
-    console.log('Orden DTO:', ordenDTO);
-    console.log('Archivo:', archivoFile ? archivoFile.name : 'Sin archivo');
-
     // Llamar al servicio
     this.ordenImpresionService.registrarOrdenImpresion(ordenDTO, archivoFile)
       .subscribe({
         next: (response) => {
           this.guardando = false;
-          console.log('✅ Respuesta del servidor:', response);
-
           this.notificacionService.show(
             `¡Orden creada exitosamente!`
           );

@@ -109,7 +109,6 @@ export class SolicitudCotizacionComponent {
   loadTrabajos() {
     this.trabajoService.listarSimple().subscribe(trabajos => {
       this.listTrabajos = trabajos;
-      console.log('Trabajos cargados:', this.listTrabajos);
       this.actualizarTrabajosDisponibles();
     });
   }
@@ -194,11 +193,6 @@ export class SolicitudCotizacionComponent {
     this.clienteService.buscarClientes(q).subscribe({
       next: (data) => {
         this.clientesFiltrados = data;
-
-        // Si no hay resultados, mostrar el mensaje
-        if (data.length === 0) {
-          console.log('Sin resultados');
-        }
       },
       error: (err) => console.error('Error en búsqueda', err)
     });
@@ -422,7 +416,6 @@ export class SolicitudCotizacionComponent {
           descripcion: trabajo.descripcion ? trabajo.descripcion.trim() : ''
         }))
       };
-      console.log(cotizacionData)
       this.solicitud.registrarSolicitud(cotizacionData, null, this.trabajoFiles).pipe(
         finalize(() => this.isLoading = false)
       ).subscribe({

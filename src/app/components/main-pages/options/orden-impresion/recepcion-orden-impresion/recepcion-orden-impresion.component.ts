@@ -65,7 +65,6 @@ export class RecepcionOrdenImpresionComponent {
           this.currentPage = data.number + 1;
           this.calculatePendientes();
           this.isLoading = false;
-          console.log('Órdenes cargadas:', this.ListOrdenImpresion);
         },
         error: (error) => {
           this.notificationService.error('Error al cargar las órdenes de impresión');

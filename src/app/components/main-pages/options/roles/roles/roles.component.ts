@@ -82,7 +82,6 @@ export class RolesComponent implements OnInit {
           );
         }
 
-        console.log('Empleados cargados:', this.listEmployee);
         this.totalPages = response.totalPages;
         this.totalItems = response.totalElements;
         this.currentPage = page;
@@ -139,14 +138,12 @@ export class RolesComponent implements OnInit {
         roles: selectedRoleIds
       };
 
-      console.log('Actualizando roles:', updateDto);
 
       this.isSaving = true;
       this.usuarioRoles.updateUserRoles(updateDto.idUser, updateDto).pipe(
         finalize(() => this.isSaving = false)
       ).subscribe({
         next: () => {
-          console.log(`Roles actualizados para ${this.selectedEmployee.name}`);
           this.notificacion.success("Roles registrados exitosamente");
           this.loadEmployees(this.currentPage);
           this.closeModal();

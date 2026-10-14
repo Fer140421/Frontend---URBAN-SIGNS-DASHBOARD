@@ -1,0 +1,70 @@
+<div class="min-h-screen bg-gray-50 p-4 sm:p-6 space-y-6">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Pagos enviados desde el portal</h1>
+      <p class="text-sm text-gray-600">Revisa el comprobante y confirma el abono bancario antes de crear el pedido.</p>
+    </div>
+    <button type="button" (click)="cargar()" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold">Actualizar</button>
+  </header>
+  <p *ngIf="cargando" class="text-sm text-gray-600">Cargando pagos...</p>
+  <section class="space-y-4">
+    <h2 class="text-lg font-bold text-gray-900">Pendientes de verificación ({{ pendientes.length }})</h2>
+    <p *ngIf="!cargando && pendientes.length === 0" class="rounded-xl border bg-white p-5 text-sm text-gray-600">No hay comprobantes pendientes.</p>
+    <article *ngFor="let item of pendientes" class="grid gap-5 rounded-2xl border bg-white p-5 shadow-sm lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div class="space-y-3">
+        <p class="font-bold text-gray-900">{{ item.nombreCliente }} · {{ item.codigoCotizacion }}</p>
+        <p class="text-sm text-gray-700">Monto declarado: <strong>Bs. {{ item.montoDeclarado | number:'1.2-2' }}</strong></p>
+        <p class="text-xs text-gray-500">Enviado: {{ item.enviadoEn | date:'dd/MM/yyyy HH:mm' }}</p>
+        <p class="text-xs text-amber-800">Comprueba el ingreso en la cuenta bancaria. La imagen por sí sola no verifica el pago.</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" (click)="aprobar(item)" [disabled]="procesando !== null" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">Pago verificado</button>
+          <a [routerLink]="['/home/confirmar-cotizacion', item.idSolicitud]" class="rounded-lg border px-4 py-2 text-sm font-semibold">Ver cotización</a>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input [(ngModel)]="motivoRechazo[item.idComprobante]" maxlength="500" placeholder="Motivo de rechazo" class="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm">
+          <button type="button" (click)="rechazar(item)" [disabled]="procesando !== null" class="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 disabled:opacity-50">Rechazar</button>
+        </div>
+      </div>
+      <a [href]="item.urlComprobante" target="_blank" rel="noopener noreferrer" class="rounded-xl border bg-gray-50 p-2 text-center">
+        <img [src]="item.urlComprobante" [alt]="'Comprobante de ' + item.nombreCliente" class="mx-auto max-h-72 w-full object-contain">
+        <span class="mt-2 block text-xs font-semibold text-blue-700">Ampliar comprobante</span>
+      </a>
+    </article>
+  </section>
+  <section class="space-y-3 rounded-2xl border bg-white p-5 shadow-sm">
+    <h2 class="text-lg font-bold text-gray-900">Pagos verificados pendientes de pedido ({{ aprobados.length }})</h2>
+    <p *ngIf="!cargando && aprobados.length === 0" class="text-sm text-gray-600">No hay pagos verificados esperando la creación del pedido.</p>
+    <div *ngFor="let item of aprobados" class="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+      <div>
+        <strong class="text-sm text-gray-900">{{ item.nombreCliente }} · {{ item.codigoCotizacion }}</strong>
+        <p class="text-xs text-gray-600">Bs. {{ item.montoDeclarado | number:'1.2-2' }} · Verificado por {{ item.revisadoPor }}</p>
+        <a [href]="item.urlComprobante" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-blue-700 underline">Ver comprobante</a>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" (click)="definirUbicacion(item)" class="rounded-lg border border-sky-300 px-4 py-2 text-sm font-semibold text-sky-800">Definir ubicación</button>
+        <a [routerLink]="['/home/confirmar-cotizacion', item.idSolicitud]" class="rounded-lg bg-[#FFD000] px-4 py-2 text-sm font-bold text-black">Confirmar pedido y etapas</a>
+      </div>
+    </div>
+  </section>
+  <section class="space-y-3 rounded-2xl border bg-white p-5 shadow-sm">
+    <h2 class="text-lg font-bold text-gray-900">Todos los comprobantes recibidos ({{ historial.length }})</h2>
+    <p *ngIf="!cargando && historial.length === 0" class="text-sm text-gray-600">Todavía no se recibieron pagos desde el portal.</p>
+    <div *ngFor="let item of historial" class="flex flex-wrap items-center justify-between gap-3 border-t pt-3 text-sm">
+      <div>
+        <strong>{{ item.nombreCliente }} · {{ item.codigoCotizacion }}</strong>
+        <p class="text-gray-600">Bs. {{ item.montoDeclarado | number:'1.2-2' }} · {{ item.estado }} · {{ item.enviadoEn | date:'dd/MM/yyyy HH:mm' }}</p>
+      </div>
+      <a [href]="item.urlComprobante" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-700 underline">Ver comprobante</a>
+    </div>
+  </section>
+</div>
+<div *ngIf="cotizacionUbicacion" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" (click)="cotizacionUbicacion = null">
+  <section class="w-full max-w-xl space-y-4 rounded-2xl bg-white p-6 shadow-2xl" (click)="$event.stopPropagation()">
+    <header><h2 class="text-xl font-bold">Definir ubicación</h2><p class="text-sm text-gray-600">{{ cotizacionUbicacion.codigoCotizacion }} · Esta ubicación se copiará al pedido al confirmarlo.</p></header>
+    <label class="block text-sm font-semibold">Dirección o referencia<input [(ngModel)]="destino.direccionDestino" maxlength="500" class="mt-1 w-full rounded-lg border p-3" placeholder="Calle, zona, número o referencia"></label>
+    <div><p class="mb-2 text-sm text-gray-600">Haz clic en el mapa o mueve el marcador para definir el punto:</p><app-google-map-picker [latitud]="destino.latitudDestino" [longitud]="destino.longitudDestino" (ubicacionSeleccionada)="destino.latitudDestino = $event.latitud; destino.longitudDestino = $event.longitud"></app-google-map-picker></div>
+    <div class="grid grid-cols-2 gap-3"><label class="text-sm font-semibold">Latitud<input type="number" step="any" min="-90" max="90" [(ngModel)]="destino.latitudDestino" class="mt-1 w-full rounded-lg border p-3"></label><label class="text-sm font-semibold">Longitud<input type="number" step="any" min="-180" max="180" [(ngModel)]="destino.longitudDestino" class="mt-1 w-full rounded-lg border p-3"></label></div>
+    <a *ngIf="mapaDestino() as mapa" [href]="mapa" target="_blank" rel="noopener noreferrer" class="inline-block text-sm font-semibold text-blue-700 underline">Ver punto en OpenStreetMap</a>
+    <footer class="flex justify-end gap-2"><button type="button" (click)="cotizacionUbicacion = null" class="rounded-lg border px-4 py-2">Cancelar</button><button type="button" (click)="guardarDestino()" [disabled]="guardandoDestino" class="rounded-lg bg-[#FFD000] px-4 py-2 font-bold disabled:opacity-50">{{ guardandoDestino ? 'Guardando...' : 'Guardar ubicación' }}</button></footer>
+  </section>
+</div>

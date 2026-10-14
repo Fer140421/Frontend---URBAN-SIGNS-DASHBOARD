@@ -74,7 +74,6 @@ export class ListSolicitudesComponent implements OnInit {
       .subscribe({
         next: (data) => {
           this.Listsolicitudes = data.content;
-          console.log(this.Listsolicitudes)
           this.totalItems = data.totalElements;
           this.totalPages = data.totalPages;
           this.cargando = false;

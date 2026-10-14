@@ -84,7 +84,6 @@ export class VerDetallesComponent {
         latitudDestino: this.pedido.latitudDestino ?? null,
         longitudDestino: this.pedido.longitudDestino ?? null
       });
-      console.log('Pedido cargado:', this.pedido);
     }
   }
 
