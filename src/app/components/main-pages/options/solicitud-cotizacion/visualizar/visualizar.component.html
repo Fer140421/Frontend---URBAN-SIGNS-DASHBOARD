@@ -181,21 +181,21 @@
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-gray-50 p-3 rounded-lg border border-gray-200 text-xs">
                             <div>
                                 <span class="text-gray-500 block mb-0.5">Unidad</span>
-                                <span class="font-medium text-gray-800">{{ trabajo.unidadMedida === 'cm' ? 'Centímetros (cm)' : 'Metros (m)' }}</span>
+                                <span class="font-medium text-gray-800">Base {{ trabajo.unidadBase || trabajo.unidadMedida || 'm' }} · Altura {{ trabajo.unidadAltura || trabajo.unidadMedida || 'm' }}</span>
                             </div>
                             <div>
                                 <span class="text-gray-500 block mb-0.5">Base</span>
-                                <span class="font-semibold text-gray-900 font-mono">{{ trabajo.base }} {{ trabajo.unidadMedida || 'm' }}</span>
+                                <span class="font-semibold text-gray-900 font-mono">{{ trabajo.base }} {{ trabajo.unidadBase || trabajo.unidadMedida || 'm' }}</span>
                             </div>
                             <div>
                                 <span class="text-gray-500 block mb-0.5">Altura</span>
-                                <span class="font-semibold text-gray-900 font-mono">{{ trabajo.altura }} {{ trabajo.unidadMedida || 'm' }}</span>
+                                <span class="font-semibold text-gray-900 font-mono">{{ trabajo.altura }} {{ trabajo.unidadAltura || trabajo.unidadMedida || 'm' }}</span>
                             </div>
                             <div>
                                 <span class="text-gray-500 block mb-0.5">Área Calculada</span>
                                 <span class="font-bold text-gray-900 font-mono">
                                     {{ trabajo.areaTotal || 0 }} m²
-                                    <span *ngIf="trabajo.unidadMedida === 'cm'" class="text-[11px] font-normal text-gray-500">
+                                    <span *ngIf="(trabajo.unidadBase || trabajo.unidadMedida) === 'cm' && (trabajo.unidadAltura || trabajo.unidadMedida) === 'cm'" class="text-[11px] font-normal text-gray-500">
                                         ({{ (trabajo.base * trabajo.altura) | number:'1.0-2' }} cm²)
                                     </span>
                                 </span>

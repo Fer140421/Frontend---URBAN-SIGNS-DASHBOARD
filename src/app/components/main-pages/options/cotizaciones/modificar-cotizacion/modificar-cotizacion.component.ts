@@ -108,6 +108,8 @@ export class ModificarCotizacionComponent implements OnInit, OnChanges {
       altura: [trabajo?.altura || null],
       area_total: [trabajo?.area_total || trabajo?.areaTotal || null],
       unidadMedida: [trabajo?.unidadMedida || 'm'],
+      unidadBase: [trabajo?.unidadBase || trabajo?.unidadMedida || 'm'],
+      unidadAltura: [trabajo?.unidadAltura || trabajo?.unidadMedida || 'm'],
       descripcion: [trabajo?.descripcion || ''],
       archivoReferencia: [trabajo?.archivoReferencia || null],
       materiales: this.fb.array([])
@@ -342,6 +344,8 @@ export class ModificarCotizacionComponent implements OnInit, OnChanges {
         subtotal: Number(t.cantidad) * Number(t.costoUnitario),
         material: t.material ? t.material.trim() : '',
         unidadMedida: t.unidadMedida ? t.unidadMedida.trim().toLowerCase() : 'm',
+        unidadBase: t.unidadBase || t.unidadMedida || 'm',
+        unidadAltura: t.unidadAltura || t.unidadMedida || 'm',
         materiales: (t.materiales || []).map((m: any) => ({
           idMaterial: Number(m.idMaterial)
         }))

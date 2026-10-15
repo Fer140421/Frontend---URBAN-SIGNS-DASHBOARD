@@ -177,12 +177,12 @@
                 class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-gray-50 p-3 rounded-lg border border-gray-200 text-xs">
                 <div>
                   <span class="text-gray-500 block mb-0.5 text-[11px]">Unidad de Medida</span>
-                  <span class="font-semibold text-gray-800">{{ trabajo.get('unidadMedida')?.value === 'cm' ? 'Centímetros (cm)' : 'Metros (m)' }}</span>
+                  <span class="font-semibold text-gray-800">Base {{ trabajo.get('unidadBase')?.value || trabajo.get('unidadMedida')?.value || 'm' }} · Altura {{ trabajo.get('unidadAltura')?.value || trabajo.get('unidadMedida')?.value || 'm' }}</span>
                 </div>
                 <div>
                   <span class="text-gray-500 block mb-0.5 text-[11px]">Medidas (Base x Altura)</span>
                   <span class="font-semibold text-gray-900 font-mono">
-                    {{ trabajo.get('base')?.value }} x {{ trabajo.get('altura')?.value }} {{ trabajo.get('unidadMedida')?.value || 'm' }}
+                    {{ trabajo.get('base')?.value }} {{ trabajo.get('unidadBase')?.value || trabajo.get('unidadMedida')?.value || 'm' }} x {{ trabajo.get('altura')?.value }} {{ trabajo.get('unidadAltura')?.value || trabajo.get('unidadMedida')?.value || 'm' }}
                   </span>
                 </div>
                 <div>

@@ -153,15 +153,15 @@
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-gray-50 p-3 rounded-lg border border-gray-200 text-xs">
               <div>
                 <span class="text-gray-500 block mb-0.5">Unidad</span>
-                <span class="font-medium text-gray-800">{{ trabajo.unidadMedida === 'cm' ? 'Centímetros (cm)' : 'Metros (m)' }}</span>
+                <span class="font-medium text-gray-800">Base {{ trabajo.unidadBase || trabajo.unidadMedida || 'm' }} · Altura {{ trabajo.unidadAltura || trabajo.unidadMedida || 'm' }}</span>
               </div>
               <div>
                 <span class="text-gray-500 block mb-0.5">Base</span>
-                <span class="font-semibold text-gray-900 font-mono">{{ trabajo.base }} {{ trabajo.unidadMedida || 'm' }}</span>
+                <span class="font-semibold text-gray-900 font-mono">{{ trabajo.base }} {{ trabajo.unidadBase || trabajo.unidadMedida || 'm' }}</span>
               </div>
               <div>
                 <span class="text-gray-500 block mb-0.5">Altura</span>
-                <span class="font-semibold text-gray-900 font-mono">{{ trabajo.altura }} {{ trabajo.unidadMedida || 'm' }}</span>
+                <span class="font-semibold text-gray-900 font-mono">{{ trabajo.altura }} {{ trabajo.unidadAltura || trabajo.unidadMedida || 'm' }}</span>
               </div>
               <div>
                 <span class="text-gray-500 block mb-0.5">Área Unitaria</span>

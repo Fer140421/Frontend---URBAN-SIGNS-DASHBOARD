@@ -104,19 +104,23 @@ export class ModificarSolicitudComponent implements OnInit, OnChanges {
   }
 
   crearTrabajoFormGroup(data?: any): FormGroup {
-    const unidad = (data?.unidadMedida || data?.unidad_medida || 'm').toLowerCase();
+    const unidadLegacy = (data?.unidadMedida || data?.unidad_medida || 'm').toLowerCase();
+    const unidadBase = (data?.unidadBase || data?.unidad_base || unidadLegacy).toLowerCase();
+    const unidadAltura = (data?.unidadAltura || data?.unidad_altura || unidadLegacy).toLowerCase();
     const base = Number(data?.base) || 0;
     const altura = Number(data?.altura) || 0;
     let areaTotal = Number(data?.areaTotal ?? data?.area_total);
     if (!areaTotal || isNaN(areaTotal)) {
-      areaTotal = unidad === 'cm' ? (base * altura) / 10000 : base * altura;
+      areaTotal = (base / (unidadBase === 'cm' ? 100 : 1)) * (altura / (unidadAltura === 'cm' ? 100 : 1));
       areaTotal = Number(areaTotal.toFixed(4));
     }
 
     return this.fb.group({
       id_trabajo: [data?.idTrabajo || data?.id_trabajo || '', Validators.required],
       cantidad: [data?.cantidad || 1, [Validators.required, Validators.min(1)]],
-      unidad_medida: [unidad, Validators.required],
+      unidad_medida: [unidadLegacy, Validators.required],
+      unidad_base: [unidadBase, Validators.required],
+      unidad_altura: [unidadAltura, Validators.required],
       base: [base, [Validators.required, Validators.min(0.01)]],
       altura: [altura, [Validators.required, Validators.min(0.01)]],
       area_total: [{ value: areaTotal, disabled: true }],
@@ -240,10 +244,16 @@ export class ModificarSolicitudComponent implements OnInit, OnChanges {
   cambiarUnidadMedida(index: number, nuevaUnidad: 'm' | 'cm'): void {
     const trabajo = this.trabajos.at(index);
     if (!trabajo) return;
-    const unidadActual = trabajo.get('unidad_medida')?.value || 'm';
-    if (unidadActual === nuevaUnidad) return;
+    trabajo.patchValue({ unidad_medida: nuevaUnidad, unidad_base: nuevaUnidad, unidad_altura: nuevaUnidad });
+    this.onDimensionesChange(index);
+  }
 
-    trabajo.patchValue({ unidad_medida: nuevaUnidad });
+  onUnidadDimensionChange(index: number): void {
+    const trabajo = this.trabajos.at(index);
+    if (!trabajo) return;
+    const base = trabajo.get('unidad_base')?.value;
+    const altura = trabajo.get('unidad_altura')?.value;
+    trabajo.patchValue({ unidad_medida: base === altura ? base : 'm' }, { emitEvent: false });
     this.onDimensionesChange(index);
   }
 
@@ -252,17 +262,30 @@ export class ModificarSolicitudComponent implements OnInit, OnChanges {
     if (!trabajo) return;
     const base = Number(trabajo.get('base')?.value) || 0;
     const altura = Number(trabajo.get('altura')?.value) || 0;
-    const unidad = trabajo.get('unidad_medida')?.value || 'm';
-
-    let areaTotal = 0;
-    if (unidad === 'cm') {
-      areaTotal = (base * altura) / 10000;
-    } else {
-      areaTotal = base * altura;
-    }
+    const unidadBase = trabajo.get('unidad_base')?.value || trabajo.get('unidad_medida')?.value || 'm';
+    const unidadAltura = trabajo.get('unidad_altura')?.value || trabajo.get('unidad_medida')?.value || 'm';
+    let areaTotal = (base / (unidadBase === 'cm' ? 100 : 1)) * (altura / (unidadAltura === 'cm' ? 100 : 1));
 
     areaTotal = Number(areaTotal.toFixed(4));
     trabajo.patchValue({ area_total: areaTotal });
+  }
+
+  esAreaEnCentimetros(unidadBase: string, unidadAltura: string): boolean {
+    return unidadBase === 'cm' && unidadAltura === 'cm';
+  }
+
+  calcularAreaMostrada(base: number, altura: number, unidadBase: string, unidadAltura: string): number {
+    const baseNumero = Number(base) || 0;
+    const alturaNumero = Number(altura) || 0;
+    const area = this.esAreaEnCentimetros(unidadBase, unidadAltura)
+      ? baseNumero * alturaNumero
+      : (baseNumero / (unidadBase === 'cm' ? 100 : 1))
+        * (alturaNumero / (unidadAltura === 'cm' ? 100 : 1));
+    return Number(area.toFixed(this.esAreaEnCentimetros(unidadBase, unidadAltura) ? 0 : 4));
+  }
+
+  obtenerUnidadArea(unidadBase: string, unidadAltura: string): string {
+    return this.esAreaEnCentimetros(unidadBase, unidadAltura) ? 'cm²' : 'm²';
   }
 
   onTrabajoChange(index: number): void {
@@ -440,6 +463,8 @@ export class ModificarSolicitudComponent implements OnInit, OnChanges {
         base: Number(t.base),
         altura: Number(t.altura),
         unidadMedida: t.unidad_medida || 'm',
+        unidadBase: t.unidad_base || t.unidad_medida || 'm',
+        unidadAltura: t.unidad_altura || t.unidad_medida || 'm',
         descripcion: t.descripcion ? t.descripcion.trim() : '',
         archivoReferencia: this.trabajoFiles[index] ? null : (t.archivoReferencia || this.trabajoPreviews[index] || null)
       }))

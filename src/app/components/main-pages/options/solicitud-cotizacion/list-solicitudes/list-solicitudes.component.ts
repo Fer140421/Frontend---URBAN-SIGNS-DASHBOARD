@@ -258,12 +258,13 @@ export class ListSolicitudesComponent implements OnInit {
 
       // 6) Filas de trabajos
       const trabajosTable = detalles.trabajos.map((t: any) => {
-        const unidad = t.unidadMedida || 'm';
+        const unidadBase = t.unidadBase || t.unidadMedida || 'm';
+        const unidadAltura = t.unidadAltura || t.unidadMedida || 'm';
         return [
           { text: t.cantidad, alignment: "center" },
           { text: t.nombreTrabajo, alignment: "center" },
-          { text: `${t.base} ${unidad}`, alignment: "center" },
-          { text: `${t.altura} ${unidad}`, alignment: "center" },
+          { text: `${t.base} ${unidadBase}`, alignment: "center" },
+          { text: `${t.altura} ${unidadAltura}`, alignment: "center" },
           { text: `${t.areaTotal} m²`, alignment: "center" },
           { text: t.descripcion || "-", alignment: "center" }
         ];

@@ -20,6 +20,8 @@ interface TrabajoSolicitud {
   base: number;
   altura: number;
   unidadMedida?: string;
+  unidadBase?: string;
+  unidadAltura?: string;
   areaTotal: number;
 }
 
@@ -219,6 +221,8 @@ export class RegistrarCotizacionComponent implements OnInit {
           subtotal: this.getSubtotalTrabajo(index),
           material: this.getMaterialTrabajo(index),
           unidadMedida: trabajo.unidadMedida || 'm',
+          unidadBase: trabajo.unidadBase || trabajo.unidadMedida || 'm',
+          unidadAltura: trabajo.unidadAltura || trabajo.unidadMedida || 'm',
           materiales: []
         }))
       };

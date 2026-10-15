@@ -132,6 +132,8 @@ export class SolicitudCotizacionComponent {
       cantidad: [1, [Validators.required, Validators.min(1)]],
       dpis: [0, [Validators.min(0)]],
       unidad_medida: ['m', Validators.required],
+      unidad_base: ['m', Validators.required],
+      unidad_altura: ['m', Validators.required],
       base: [0, [Validators.required, Validators.min(0.01)]],
       altura: [0, [Validators.required, Validators.min(0.01)]],
       area_total: [{ value: 0, disabled: true }],
@@ -335,7 +337,16 @@ export class SolicitudCotizacionComponent {
     const unidadActual = trabajo.get('unidad_medida')?.value || 'm';
     if (unidadActual === nuevaUnidad) return;
 
-    trabajo.patchValue({ unidad_medida: nuevaUnidad });
+    trabajo.patchValue({ unidad_medida: nuevaUnidad, unidad_base: nuevaUnidad, unidad_altura: nuevaUnidad });
+    this.onDimensionesChange(trabajoIndex);
+  }
+
+  onUnidadDimensionChange(trabajoIndex: number): void {
+    const trabajo = this.trabajos.at(trabajoIndex);
+    if (!trabajo) return;
+    const base = trabajo.get('unidad_base')?.value || 'm';
+    const altura = trabajo.get('unidad_altura')?.value || 'm';
+    trabajo.patchValue({ unidad_medida: base === altura ? base : 'm' }, { emitEvent: false });
     this.onDimensionesChange(trabajoIndex);
   }
 
@@ -344,14 +355,10 @@ export class SolicitudCotizacionComponent {
     if (!trabajo) return;
     const base = Number(trabajo.get('base')?.value) || 0;
     const altura = Number(trabajo.get('altura')?.value) || 0;
-    const unidad = trabajo.get('unidad_medida')?.value || 'm';
-
-    let areaTotal = 0;
-    if (unidad === 'cm') {
-      areaTotal = (base * altura) / 10000;
-    } else {
-      areaTotal = base * altura;
-    }
+    const unidadBase = trabajo.get('unidad_base')?.value || trabajo.get('unidad_medida')?.value || 'm';
+    const unidadAltura = trabajo.get('unidad_altura')?.value || trabajo.get('unidad_medida')?.value || 'm';
+        let areaTotal = (base / (unidadBase === 'cm' ? 100 : 1))
+      * (altura / (unidadAltura === 'cm' ? 100 : 1));
 
     areaTotal = Number(areaTotal.toFixed(4));
     trabajo.patchValue({ area_total: areaTotal });
@@ -362,11 +369,28 @@ export class SolicitudCotizacionComponent {
   calcularAreaTrabajoConfirmacion(trabajo: any): number {
     const base = Number(trabajo.base) || 0;
     const altura = Number(trabajo.altura) || 0;
-    const unidad = trabajo.unidad_medida || 'm';
-    if (unidad === 'cm') {
-      return Number(((base * altura) / 10000).toFixed(4));
-    }
-    return Number((base * altura).toFixed(4));
+    const unidadBase = trabajo.unidad_base || trabajo.unidad_medida || 'm';
+    const unidadAltura = trabajo.unidad_altura || trabajo.unidad_medida || 'm';
+    return Number(((base / (unidadBase === 'cm' ? 100 : 1))
+      * (altura / (unidadAltura === 'cm' ? 100 : 1))).toFixed(4));
+  }
+
+  esAreaEnCentimetros(unidadBase: string, unidadAltura: string): boolean {
+    return unidadBase === 'cm' && unidadAltura === 'cm';
+  }
+
+  calcularAreaMostrada(base: number, altura: number, unidadBase: string, unidadAltura: string): number {
+    const baseNumero = Number(base) || 0;
+    const alturaNumero = Number(altura) || 0;
+    const area = this.esAreaEnCentimetros(unidadBase, unidadAltura)
+      ? baseNumero * alturaNumero
+      : (baseNumero / (unidadBase === 'cm' ? 100 : 1))
+        * (alturaNumero / (unidadAltura === 'cm' ? 100 : 1));
+    return Number(area.toFixed(this.esAreaEnCentimetros(unidadBase, unidadAltura) ? 0 : 4));
+  }
+
+  obtenerUnidadArea(unidadBase: string, unidadAltura: string): string {
+    return this.esAreaEnCentimetros(unidadBase, unidadAltura) ? 'cm²' : 'm²';
   }
 
   validarPasoActual(): boolean {
@@ -413,6 +437,8 @@ export class SolicitudCotizacionComponent {
           base: trabajo.base,
           altura: trabajo.altura,
           unidadMedida: trabajo.unidad_medida || 'm',
+          unidadBase: trabajo.unidad_base || 'm',
+          unidadAltura: trabajo.unidad_altura || 'm',
           descripcion: trabajo.descripcion ? trabajo.descripcion.trim() : ''
         }))
       };

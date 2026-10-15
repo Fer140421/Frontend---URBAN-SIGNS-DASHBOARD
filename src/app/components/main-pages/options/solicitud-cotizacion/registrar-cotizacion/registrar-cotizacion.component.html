@@ -151,19 +151,19 @@
 
                 <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-200 text-center">
                   <span class="text-[10px] font-semibold text-gray-500 uppercase tracking-wider block">
-                    Base ({{ trabajo.unidadMedida || 'm' }})
+                    Base ({{ trabajo.unidadBase || trabajo.unidadMedida || 'm' }})
                   </span>
                   <span class="text-sm font-bold text-gray-900 font-mono mt-0.5 block">
-                    {{ trabajo.base || 0 }} {{ trabajo.unidadMedida || 'm' }}
+                    {{ trabajo.base || 0 }} {{ trabajo.unidadBase || trabajo.unidadMedida || 'm' }}
                   </span>
                 </div>
 
                 <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-200 text-center">
                   <span class="text-[10px] font-semibold text-gray-500 uppercase tracking-wider block">
-                    Altura ({{ trabajo.unidadMedida || 'm' }})
+                    Altura ({{ trabajo.unidadAltura || trabajo.unidadMedida || 'm' }})
                   </span>
                   <span class="text-sm font-bold text-gray-900 font-mono mt-0.5 block">
-                    {{ trabajo.altura || 0 }} {{ trabajo.unidadMedida || 'm' }}
+                    {{ trabajo.altura || 0 }} {{ trabajo.unidadAltura || trabajo.unidadMedida || 'm' }}
                   </span>
                 </div>
 
@@ -172,7 +172,7 @@
                   <span class="text-sm font-bold text-gray-900 font-mono mt-0.5 block">
                     {{ trabajo.areaTotal || 0 }} m²
                   </span>
-                  <span *ngIf="trabajo.unidadMedida === 'cm'" class="text-[10px] text-gray-500 block">
+                  <span *ngIf="(trabajo.unidadBase || trabajo.unidadMedida) === 'cm' && (trabajo.unidadAltura || trabajo.unidadMedida) === 'cm'" class="text-[10px] text-gray-500 block">
                     ({{ ((trabajo.base || 0) * (trabajo.altura || 0) * (trabajo.cantidad || 1)) | number:'1.0-2' }} cm²)
                   </span>
                 </div>
