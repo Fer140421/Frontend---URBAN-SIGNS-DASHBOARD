@@ -1,0 +1,29 @@
+<div class="fixed inset-0 backdrop-blur-sm bg-white/10 flex items-center justify-center z-50">
+  <section class="bg-white rounded-lg shadow-2xl w-96 max-w-[calc(100vw-2rem)] p-6 relative">
+    <header class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-bold text-gray-800">Notificaciones</h2>
+      <button (click)="closeModal()" class="text-gray-400 hover:text-gray-600" aria-label="Cerrar notificaciones">
+        <i class="ph ph-x text-xl"></i>
+      </button>
+    </header>
+
+    <ul *ngIf="notifications.length; else empty" class="divide-y divide-gray-200 max-h-80 overflow-y-auto">
+      <li *ngFor="let notification of notifications" class="py-3 px-2 rounded hover:bg-gray-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400"
+          role="button" tabindex="0" (click)="openNotification(notification)" (keydown.enter)="openNotification(notification)">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <strong [class.text-gray-400]="notification.leida" class="block text-sm">{{ notification.titulo }}</strong>
+            <span [class.text-gray-400]="notification.leida" class="text-sm">{{ notification.mensaje }}</span>
+          </div>
+          <small class="text-xs text-gray-400 whitespace-nowrap">{{ notification.fechaCreacion | date:'short' }}</small>
+        </div>
+        <small class="mt-2 block text-right text-xs text-blue-600">Abrir apartado</small>
+      </li>
+    </ul>
+    <ng-template #empty><p class="text-gray-500 text-center py-8">No tienes notificaciones nuevas.</p></ng-template>
+
+    <footer *ngIf="notifications.length" class="flex justify-end mt-4">
+      <button (click)="clearNotifications()" class="text-sm text-red-500 hover:text-red-700 font-medium">Limpiar todas</button>
+    </footer>
+  </section>
+</div>

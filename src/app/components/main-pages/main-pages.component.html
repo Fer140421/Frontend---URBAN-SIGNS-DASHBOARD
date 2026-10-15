@@ -211,9 +211,9 @@
                     (click)="onNotificationClick()">
                     <i class="ph ph-bell text-2xl transform group-hover:scale-110 transition-transform duration-200"
                         [class.animate-bounce]="notificationPulse"></i>
-                    <span
+                    <span *ngIf="unreadNotificationCount > 0"
                         class="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full font-semibold shadow-lg">
-                        3
+                        {{ unreadNotificationCount > 99 ? '99+' : unreadNotificationCount }}
                     </span>
                 </button>
 
@@ -269,4 +269,5 @@
     </main>
 </div>
 
-<app-notificaciones *ngIf="showNotifications" (close)="closeNotifications()"></app-notificaciones>
+<app-live-notificaciones *ngIf="showNotifications" (close)="closeNotifications()"
+    (unreadCountChange)="updateUnreadNotificationCount($event)"></app-live-notificaciones>

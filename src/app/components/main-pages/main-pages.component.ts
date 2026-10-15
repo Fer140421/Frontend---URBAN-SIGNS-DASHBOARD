@@ -1,30 +1,46 @@
-import { Component, HostListener, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { StorageService } from '../../core/services/storage/storage.service';
 import { CommonModule } from '@angular/common';
 import { LoginService } from '../../core/services/login/login.service';
-import { NotificacionesComponent } from "../../shared/notificaciones/notificaciones/notificaciones.component";
+import { LiveNotificacionesComponent } from "../../shared/notificaciones/notificaciones/live-notificaciones.component";
 import { HasRoleDirective } from '../../shared/directives/has-role.directive';
 import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
 import { Theme, ThemeService } from '../../core/services/theme/theme.service';
+import { NotificacionesService } from '../../core/services/notificaciones/notificaciones.service';
+import { Subscription, catchError, of, switchMap, timer } from 'rxjs';
 
 @Component({
   selector: 'app-main-pages',
   standalone: true,
-  imports: [RouterModule, CommonModule, NotificacionesComponent, HasRoleDirective, HasPermissionDirective],
+  imports: [RouterModule, CommonModule, LiveNotificacionesComponent, HasRoleDirective, HasPermissionDirective],
   templateUrl: './main-pages.component.html',
   styleUrl: './main-pages.component.css'
 })
-export class MainPagesComponent {
+export class MainPagesComponent implements OnInit, OnDestroy {
 
   storageService = inject(StorageService);
   loginService = inject(LoginService);
   router = inject(Router);
   themeService = inject(ThemeService);
+  private notificacionesService = inject(NotificacionesService);
+  private notificationSubscription = new Subscription();
+  unreadNotificationCount = 0;
   notificationState = '';
   menuAbierto = false;
   submenuAbierto: { [key: string]: boolean } = {};
   notificationPulse = false;
+
+  ngOnInit(): void {
+    this.notificationSubscription.add(timer(0, 30_000).pipe(
+      switchMap(() => this.notificacionesService.contarNoLeidas().pipe(catchError(() => of({ count: this.unreadNotificationCount }))))
+    )
+      .subscribe({ next: result => this.unreadNotificationCount = result.count }));
+  }
+
+  ngOnDestroy(): void {
+    this.notificationSubscription.unsubscribe();
+  }
   sidebarCollapsed = false;
   sidebarMobileOpen = false;
 
@@ -84,6 +100,10 @@ export class MainPagesComponent {
 
   closeNotifications() {
     this.showNotifications = false;
+  }
+
+  updateUnreadNotificationCount(count: number): void {
+    this.unreadNotificationCount = count;
   }
 
   setTheme(theme: Theme): void {
