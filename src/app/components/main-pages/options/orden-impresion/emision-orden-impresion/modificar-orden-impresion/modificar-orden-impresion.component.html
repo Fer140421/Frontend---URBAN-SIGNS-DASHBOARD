@@ -245,7 +245,7 @@
                     <div (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
                         [class.border-yellow-400]="isDragging" [class.bg-yellow-50]="isDragging"
                         class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-yellow-400 hover:bg-gray-50 transition-all duration-200">
-                        <input type="file" #fileInput id="fileInput" accept=".zip,.rar,.7z,.tar,.gz,.jpg,.jpeg,.png,.pdf"
+                        <input type="file" #fileInput id="fileInput" accept=".pdf,.zip,.rar"
                             (change)="onFileSelected($event)" class="hidden">
 
                         <label for="fileInput" class="cursor-pointer block">

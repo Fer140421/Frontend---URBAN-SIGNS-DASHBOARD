@@ -392,27 +392,22 @@ export class RegistrarOrdenImpresionComponent {
     const tiposPermitidos = [
       'application/zip', 'application/x-zip-compressed',
       'application/x-rar-compressed', 'application/vnd.rar',
-      'application/x-7z-compressed', 'application/x-tar', 'application/gzip',
-      'image/jpeg', 'image/png', 'image/jpg',
       'application/pdf'
     ];
 
-    const extensionesPermitidas = [
-      '.zip', '.rar', '.7z', '.tar', '.gz',
-      '.jpg', '.jpeg', '.png', '.pdf'
-    ];
+    const extensionesPermitidas = ['.zip', '.rar', '.pdf'];
 
     const extension = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
 
     if (!tiposPermitidos.includes(file.type) && !extensionesPermitidas.includes(extension)) {
-      this.errorArchivo = 'Formato no permitido. Usa: ZIP, RAR, 7Z, TAR, GZ, JPG, PNG o PDF';
+      this.errorArchivo = 'Formato no permitido. Usa: PDF, ZIP o RAR';
       setTimeout(() => this.errorArchivo = '', 5000);
       return;
     }
 
-    const maxSize = 50 * 1024 * 1024; // 50MB
+    const maxSize = 49 * 1024 * 1024; // 49 MiB
     if (file.size > maxSize) {
-      this.errorArchivo = 'El archivo es muy grande. Máximo 50MB';
+      this.errorArchivo = 'El archivo es muy grande. Máximo 49 MB';
       setTimeout(() => this.errorArchivo = '', 5000);
       return;
     }
@@ -456,12 +451,6 @@ export class RegistrarOrdenImpresionComponent {
     const tipos: any = {
       '.zip': 'application/zip',
       '.rar': 'application/vnd.rar',
-      '.7z': 'application/x-7z-compressed',
-      '.tar': 'application/x-tar',
-      '.gz': 'application/gzip',
-      '.jpg': 'image/jpeg',
-      '.jpeg': 'image/jpeg',
-      '.png': 'image/png',
       '.pdf': 'application/pdf'
     };
     return tipos[extension] || 'application/octet-stream';

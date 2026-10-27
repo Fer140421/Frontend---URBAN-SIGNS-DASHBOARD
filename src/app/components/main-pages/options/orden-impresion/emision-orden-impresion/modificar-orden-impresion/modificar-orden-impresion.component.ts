@@ -74,6 +74,7 @@ export class ModificarOrdenImpresionComponent {
   errorArchivo = '';
   guardando = false;
   isDragging = false;
+  eliminarArchivoExistente = false;
 
   estadosOrden = [
     { value: 'PENDIENTE', label: 'Pendiente', color: 'bg-yellow-100 text-yellow-800' },
@@ -98,6 +99,7 @@ export class ModificarOrdenImpresionComponent {
    * 🔑 MÉTODO CLAVE: Carga la orden completa desde el backend
    */
   cargarOrdenCompleta(idOrden: number): void {
+    this.eliminarArchivoExistente = false;
     this.cargando = true;
 
     // 1. Obtener los detalles de la orden desde el backend
@@ -261,7 +263,8 @@ export class ModificarOrdenImpresionComponent {
    */
   cargarArchivoExistente(rutaArchivo: string): void {
     // rutaArchivo = "uploads\\ordenes\\OI-00002.zip"
-    const nombreArchivo = rutaArchivo.split('\\').pop() || rutaArchivo;
+    let nombreArchivo = rutaArchivo.split(/[\\/]/).pop() || rutaArchivo;
+    nombreArchivo = nombreArchivo.replace(/^[0-9a-fA-F-]{36}_/, '');
 
     // Crear un archivo placeholder (el usuario puede reemplazarlo)
     this.ordenImpresion.archivos = [{
@@ -315,7 +318,8 @@ export class ModificarOrdenImpresionComponent {
 
     const ordenDTO: any = {
       observaciones: this.ordenImpresion.observacionesGenerales || '',
-      detalles: detalles
+      detalles: detalles,
+      eliminarArchivo: this.eliminarArchivoExistente && !this.ordenImpresion.archivos.some(a => a.base64)
     };
 
     // Preparar archivo si se subió uno nuevo
@@ -490,15 +494,10 @@ export class ModificarOrdenImpresionComponent {
     const tiposPermitidos = [
       'application/zip', 'application/x-zip-compressed',
       'application/x-rar-compressed', 'application/vnd.rar',
-      'application/x-7z-compressed', 'application/x-tar', 'application/gzip',
-      'image/jpeg', 'image/png', 'image/jpg',
       'application/pdf'
     ];
 
-    const extensionesPermitidas = [
-      '.zip', '.rar', '.7z', '.tar', '.gz',
-      '.jpg', '.jpeg', '.png', '.pdf'
-    ];
+    const extensionesPermitidas = ['.zip', '.rar', '.pdf'];
 
     const extension = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
 
@@ -508,9 +507,9 @@ export class ModificarOrdenImpresionComponent {
       return;
     }
 
-    const maxSize = 50 * 1024 * 1024;
+    const maxSize = 49 * 1024 * 1024;
     if (file.size > maxSize) {
-      this.errorArchivo = 'El archivo es muy grande. Máximo 50MB';
+      this.errorArchivo = 'El archivo es muy grande. Máximo 49 MB';
       setTimeout(() => this.errorArchivo = '', 5000);
       return;
     }
@@ -540,12 +539,6 @@ export class ModificarOrdenImpresionComponent {
     const tipos: any = {
       '.zip': 'application/zip',
       '.rar': 'application/vnd.rar',
-      '.7z': 'application/x-7z-compressed',
-      '.tar': 'application/x-tar',
-      '.gz': 'application/gzip',
-      '.jpg': 'image/jpeg',
-      '.jpeg': 'image/jpeg',
-      '.png': 'image/png',
       '.pdf': 'application/pdf'
     };
     return tipos[extension] || 'application/octet-stream';
@@ -560,6 +553,9 @@ export class ModificarOrdenImpresionComponent {
       type: 'danger'
     });
     if (confirmed) {
+      if (!this.ordenImpresion.archivos[index]?.base64) {
+        this.eliminarArchivoExistente = true;
+      }
       this.ordenImpresion.archivos.splice(index, 1);
     }
   }

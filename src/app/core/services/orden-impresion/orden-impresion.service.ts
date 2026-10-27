@@ -132,26 +132,25 @@ export class OrdenImpresionService {
       'application/x-zip-compressed',
       'application/x-rar-compressed',
       'application/vnd.rar',
-      'application/x-7z-compressed',
-      'application/octet-stream'
+      'application/pdf'
     ];
-    const tamanoMaximo = 50 * 1024 * 1024; // 50MB
+    const tamanoMaximo = 49 * 1024 * 1024; // 49 MiB
 
     const extension = archivo.name.substring(archivo.name.lastIndexOf('.')).toLowerCase();
-    const extensionesPermitidas = ['.zip', '.rar', '.7z'];
+    const extensionesPermitidas = ['.zip', '.rar', '.pdf'];
 
     if (!tiposPermitidos.includes(archivo.type) &&
       !extensionesPermitidas.includes(extension)) {
       return {
         valido: false,
-        mensaje: 'Solo se permiten archivos ZIP, RAR o 7Z'
+        mensaje: 'Solo se permiten archivos PDF, ZIP o RAR'
       };
     }
 
     if (archivo.size > tamanoMaximo) {
       return {
         valido: false,
-        mensaje: 'El archivo no puede superar los 50MB'
+        mensaje: 'El archivo no puede superar los 49 MB'
       };
     }
 
