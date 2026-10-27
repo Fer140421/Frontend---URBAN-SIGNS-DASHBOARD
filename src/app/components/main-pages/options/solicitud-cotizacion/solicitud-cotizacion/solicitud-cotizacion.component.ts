@@ -32,6 +32,9 @@ export class SolicitudCotizacionComponent {
   modoCliente: 'buscar' | 'registrar' = 'buscar';
   tipoCliente: 'Persona' | 'Empresa' = 'Persona';
   terminoBusqueda = false;
+  buscandoClientes = false;
+  errorBusquedaClientes = false;
+  private busquedaClientesId = 0;
   clientes: any[] = [];
   clientesFiltrados: ClienteBusquedaDTO[] = [];
   listTrabajos: any[] = [];
@@ -180,23 +183,47 @@ export class SolicitudCotizacionComponent {
     }
   }
 
-  onBuscar() {
+  onQueryChange(): void {
+    this.busquedaClientesId++;
+    this.buscandoClientes = false;
+    this.terminoBusqueda = false;
+    this.errorBusquedaClientes = false;
+    this.clientesFiltrados = [];
+  }
+
+  onBuscar(): void {
     const q = this.query.trim();
 
     // Si el buscador está vacío
     if (q.length === 0) {
-      this.clientesFiltrados = [];
-      this.terminoBusqueda = false; // No mostrar "sin resultados"
+      this.onQueryChange();
       return;
     }
 
-    this.terminoBusqueda = true;
+    const busquedaActual = ++this.busquedaClientesId;
+    this.buscandoClientes = true;
+    this.terminoBusqueda = false;
+    this.errorBusquedaClientes = false;
+    this.clientesFiltrados = [];
 
-    this.clienteService.buscarClientes(q).subscribe({
+    this.clienteService.buscarClientes(q).pipe(
+      finalize(() => {
+        if (busquedaActual === this.busquedaClientesId) {
+          this.buscandoClientes = false;
+        }
+      })
+    ).subscribe({
       next: (data) => {
+        if (busquedaActual !== this.busquedaClientesId) return;
         this.clientesFiltrados = data;
+        this.terminoBusqueda = true;
       },
-      error: (err) => console.error('Error en búsqueda', err)
+      error: (err) => {
+        if (busquedaActual !== this.busquedaClientesId) return;
+        this.errorBusquedaClientes = true;
+        this.terminoBusqueda = true;
+        console.error('Error en búsqueda de clientes', err);
+      }
     });
   }
 
