@@ -287,7 +287,7 @@ export class RegistrarOrdenImpresionComponent {
           console.error('❌ Error al guardar orden:', error);
 
           this.notificacionService.error(
-            error.message || 'Error al guardar la orden de impresión'
+            error.error?.message || error.message || 'Error al guardar la orden de impresión'
           );
         }
       });

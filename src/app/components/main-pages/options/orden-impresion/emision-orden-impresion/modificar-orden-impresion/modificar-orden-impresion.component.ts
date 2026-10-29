@@ -354,7 +354,7 @@ export class ModificarOrdenImpresionComponent {
           this.guardando = false;
           console.error('❌ Error al actualizar orden:', error);
           this.notificacionService.error(
-            error.message || 'Error al actualizar la orden de impresión'
+            error.error?.message || error.message || 'Error al actualizar la orden de impresión'
           );
         }
       });
