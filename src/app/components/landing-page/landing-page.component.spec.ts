@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HTTP_TEST_PROVIDERS } from '../../../testing/test-providers';
 
 import { LandingPageComponent } from './landing-page.component';
 
@@ -8,6 +9,7 @@ describe('LandingPageComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [...HTTP_TEST_PROVIDERS],
       imports: [LandingPageComponent]
     })
     .compileComponents();

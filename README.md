@@ -29,22 +29,15 @@ src/
 └── environments/         # URL de API por ambiente
 ```
 
-## Build, pruebas y SSR
+## Build y publicación
 
 ```bash
 npm run build
-npm test -- --watch=false --browsers=ChromeHeadless
-npm run serve:ssr:urban_sings
 ```
 
-El build queda en `dist/urban_sings`. El servidor SSR requiere ejecutar primero `npm run build`.
+El dashboard es una SPA privada que se ejecuta en el navegador; no necesita SSR ni prerenderizado. El build queda en `dist/urban_sings/browser`.
 
-## Despliegue
-
-El contenido de `dist/urban_sings/browser` puede publicarse en un hosting estático como GitHub Pages. El backend y PostgreSQL deben desplegarse por separado. Si se usa SSR, despliega el servidor Node generado en `dist/urban_sings/server`.
-
-Configura la URL HTTPS de la API, el origen permitido en `CORS_ALLOWED_ORIGINS` y cookies seguras antes de publicar.
-
+Publica ese directorio en un hosting estático con fallback de rutas a `index.html`. El proyecto ya incluye la regla de Vercel en `vercel.json`. El backend y PostgreSQL se despliegan por separado.
 ## Publicación segura
 
 No agregues `node_modules/`, `dist/`, `.angular/`, archivos `.env`, tokens ni URLs con credenciales. Antes de hacer push:

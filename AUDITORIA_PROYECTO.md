@@ -8,7 +8,7 @@
 
 ## 1. Resumen Ejecutivo
 
-El proyecto **URBAN SIGNS Front-End** está construido sobre **Angular 18.2** e incluye librerías modernas como TailwindCSS, RxJS, StompJS (WebSockets) y soporte para SSR (`@angular/ssr`). La aplicación posee una base sólida y funcional, así como la incorporación inicial de características modernas de Angular (como Signals en servicios de autenticación e inyección con `inject()`).
+El proyecto **URBAN SIGNS Front-End** esta construido sobre **Angular 18.2** con TailwindCSS, RxJS y StompJS (WebSockets). El dashboard se publica como SPA privada sin SSR; las rutas validan permisos en el cliente y el backend aplica la autorizacion.
 
 Sin embargo, el proyecto presenta un nivel considerable de **deuda técnica y patrones heterogéneos** heredados de versiones anteriores de Angular o por falta de convenciones estrictas. Destacan: la mezcla de `NgModule` con componentes `Standalone`, carga estática masiva de componentes en las rutas sin Lazy Loading refinado, un uso masivo del tipo `: any`, suscripciones RxJS sin estrategia de desuscripción y falta de separación por arquitectura de *Features*.
 

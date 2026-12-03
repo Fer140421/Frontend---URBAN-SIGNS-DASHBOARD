@@ -2,28 +2,27 @@
   *ngIf="transactionState.isProcessing()"
   class="transaction-overlay"
   role="status"
-  aria-live="assertive"
+  aria-live="polite"
   aria-busy="true"
   [attr.aria-label]="transactionState.message()">
 
   <div class="transaction-card">
-    <div class="loader" aria-hidden="true">
-      <span class="loader-ring loader-ring-outer"></span>
-      <span class="loader-ring loader-ring-inner"></span>
-      <span class="loader-mark">U</span>
+    <div class="transaction-content">
+      <span class="loader-wrap" aria-hidden="true">
+        <span class="loader"></span>
+      </span>
+      <div class="transaction-copy">
+        <p class="transaction-message">{{ transactionState.message() }}</p>
+        <p class="transaction-hint">Esto puede tardar unos segundos</p>
+      </div>
     </div>
-
-    <div class="transaction-copy">
-      <p class="transaction-eyebrow">URBAN SIGNS</p>
-      <p class="transaction-message">{{ transactionState.message() }}</p>
-      <p class="transaction-hint">Por favor, espera y no cierres esta ventana.</p>
-      <p *ngIf="transactionState.pendingCount() > 1" class="transaction-count">
-        {{ transactionState.pendingCount() }} operaciones en proceso
-      </p>
-    </div>
-
     <div class="progress-track" aria-hidden="true">
       <span class="progress-bar"></span>
+    </div>
+    <div *ngIf="transactionState.pendingCount() > 1" class="transaction-footer">
+      <p class="transaction-count">
+        {{ transactionState.pendingCount() }} operaciones en curso
+      </p>
     </div>
   </div>
 </div>

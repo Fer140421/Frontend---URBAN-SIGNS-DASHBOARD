@@ -1,6 +1,6 @@
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, timeout } from 'rxjs';
 import { Employee } from '../../models/employee/employee.model';
 import { environment } from '../../../../environments/environment'
 import { Empleado } from '../../models/employee/ListEmpleadosActivos.model';
@@ -64,7 +64,10 @@ export class EmployeeService {
     }
 
     const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Guardando cambios del empleado...');
-    return this.http.put(`${this.apiUrl}/mod/${id}`, formData, { context });
+    return this.http.put(`${this.apiUrl}/mod/${id}`, formData, { context }).pipe(
+      // Evita que una subida sin respuesta deje activo el overlay global para siempre.
+      timeout({ first: 60_000 })
+    );
   }
 
   deleteEmployee(id: number): Observable<void> {

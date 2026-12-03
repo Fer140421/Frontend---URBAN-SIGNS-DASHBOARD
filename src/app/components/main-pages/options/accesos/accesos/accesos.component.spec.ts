@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HTTP_TEST_PROVIDERS } from '../../../../../../testing/test-providers';
 
 import { AccesosComponent } from './accesos.component';
 
@@ -8,6 +9,7 @@ describe('AccesosComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [...HTTP_TEST_PROVIDERS],
       imports: [AccesosComponent]
     })
     .compileComponents();

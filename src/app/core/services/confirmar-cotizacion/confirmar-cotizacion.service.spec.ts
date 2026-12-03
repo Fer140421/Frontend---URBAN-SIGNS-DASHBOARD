@@ -1,4 +1,5 @@
-import { TestBed } from '@angular/core/testing';
+﻿import { TestBed } from '@angular/core/testing';
+import { HTTP_TEST_PROVIDERS } from '../../../../testing/test-providers';
 
 import { ConfirmarCotizacionService } from './confirmar-cotizacion.service';
 
@@ -6,7 +7,7 @@ describe('ConfirmarCotizacionService', () => {
   let service: ConfirmarCotizacionService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ providers: [...HTTP_TEST_PROVIDERS] });
     service = TestBed.inject(ConfirmarCotizacionService);
   });
 

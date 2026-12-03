@@ -1,4 +1,5 @@
-import { TestBed } from '@angular/core/testing';
+﻿import { TestBed } from '@angular/core/testing';
+import { HTTP_TEST_PROVIDERS } from '../../../testing/test-providers';
 import { CanActivateFn } from '@angular/router';
 
 import { noAuthGuard } from './no-auth.guard';
@@ -8,7 +9,7 @@ describe('noAuthGuard', () => {
       TestBed.runInInjectionContext(() => noAuthGuard(...guardParameters));
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ providers: [...HTTP_TEST_PROVIDERS] });
   });
 
   it('should be created', () => {

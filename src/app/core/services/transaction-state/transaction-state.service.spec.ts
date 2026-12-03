@@ -1,18 +1,19 @@
-import { TestBed } from '@angular/core/testing';
+﻿import { TestBed } from '@angular/core/testing';
+import { HTTP_TEST_PROVIDERS } from '../../../../testing/test-providers';
 import { TransactionStateService } from './transaction-state.service';
 
 describe('TransactionStateService', () => {
   let service: TransactionStateService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ providers: [...HTTP_TEST_PROVIDERS] });
     service = TestBed.inject(TransactionStateService);
   });
 
   it('should start without active transactions', () => {
     expect(service.isProcessing()).toBeFalse();
     expect(service.pendingCount()).toBe(0);
-    expect(service.message()).toBe('Procesando operación...');
+    expect(service.message()).toBe('Procesando operaci\u00f3n...');
   });
 
   it('should expose the latest transaction message', () => {

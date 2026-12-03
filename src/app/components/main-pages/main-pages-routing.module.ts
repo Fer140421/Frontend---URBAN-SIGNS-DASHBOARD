@@ -7,6 +7,7 @@ import { RegisterStaffComponent } from './options/staff/register-staff/register-
 import { RegisterInventoryMaterialsComponent } from './options/inventory-materials/register-inventory-materials/register-inventory-materials.component';
 import { RegisterClientsComponent } from './options/clients/register-clients/register-clients.component';
 import { WelcomeComponent } from './options/welcome/welcome/welcome.component';
+import { AccessDeniedComponent } from './options/access-denied/access-denied.component';
 import { ListPrestamosComponent } from './options/prestamos/list-prestamos/list-prestamos.component';
 import { RegistroPrestamoComponent } from './options/prestamos/registro-prestamo/registro-prestamo.component';
 import { ListSolicitudesComponent } from './options/solicitud-cotizacion/list-solicitudes/list-solicitudes.component';
@@ -47,6 +48,10 @@ const routes: Routes = [
   {
     path: 'welcome',
     component: WelcomeComponent
+  },
+  {
+    path: 'access-denied',
+    component: AccessDeniedComponent
   },
   // --- Personal y Seguridad (Oficina) ---
   {

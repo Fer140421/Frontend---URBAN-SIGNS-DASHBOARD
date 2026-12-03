@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HTTP_TEST_PROVIDERS } from '../../../../../../testing/test-providers';
 
 import { RegisterInventoryMaterialsComponent } from './register-inventory-materials.component';
 
@@ -8,6 +9,7 @@ describe('RegisterInventoryMaterialsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [...HTTP_TEST_PROVIDERS],
       imports: [RegisterInventoryMaterialsComponent]
     })
     .compileComponents();

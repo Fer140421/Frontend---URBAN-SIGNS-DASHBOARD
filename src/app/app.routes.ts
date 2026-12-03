@@ -1,4 +1,4 @@
-import { inject, PLATFORM_ID } from '@angular/core';
+import { inject } from '@angular/core';
 import { CanActivateFn, Routes, Router } from '@angular/router';
 import { LoginComponent } from './components/auth/login/login.component';
 import { MainPagesComponent } from './components/main-pages/main-pages.component';
@@ -10,7 +10,6 @@ import { NewContraseniaComponent } from './components/auth/new-contrasenia/new-c
 import { SolicitudEmailComponent } from './components/auth/solicitud-email/solicitud-email.component';
 import { passwordRecoveryGuard } from './core/guards/passwordRecoveryGuard/password-recovery-guard.guard';
 import { LoginService } from './core/services/login/login.service';
-import { isPlatformBrowser } from '@angular/common';
 
 /**
  * Guard para la ruta raíz '/'.
@@ -22,13 +21,6 @@ import { isPlatformBrowser } from '@angular/common';
 const rootRedirectGuard: CanActivateFn = () => {
     const authService = inject(LoginService);
     const router = inject(Router);
-    const platformId = inject(PLATFORM_ID);
-
-    // En SSR redirigir siempre a login para que el servidor no exponga nada privado
-    if (!isPlatformBrowser(platformId)) {
-        return router.createUrlTree(['/login']);
-    }
-
     const isAuth = authService.isAuthenticated();
     const currentUser = authService.currentUser();
 

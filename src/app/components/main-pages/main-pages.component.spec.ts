@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HTTP_TEST_PROVIDERS } from '../../../testing/test-providers';
 
 import { MainPagesComponent } from './main-pages.component';
 
@@ -8,7 +9,8 @@ describe('MainPagesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MainPagesComponent]
+      imports: [MainPagesComponent],
+      providers: [...HTTP_TEST_PROVIDERS]
     })
     .compileComponents();
 

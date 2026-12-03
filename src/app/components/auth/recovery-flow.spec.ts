@@ -1,4 +1,5 @@
-import { fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
+﻿import { fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
+import { HTTP_TEST_PROVIDERS } from '../../../testing/test-providers';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { of, Subject } from 'rxjs';
@@ -17,7 +18,8 @@ describe('Recovery forms', () => {
     users = jasmine.createSpyObj('UsersService', ['verificarEmailRecuperacion', 'enviarCodigo', 'setEmail', 'getEmail', 'restablecerContrasena', 'clearRecoveryData', 'verificarCodigo', 'setCodeVerified', 'isCodeVerified']);
     router = jasmine.createSpyObj('Router', ['navigate']);
     users.getEmail.and.returnValue('ana@example.com');
-    TestBed.configureTestingModule({ providers: [FormBuilder,
+    TestBed.configureTestingModule({
+      providers: [...HTTP_TEST_PROVIDERS, FormBuilder,
       { provide: UsersService, useValue: users }, { provide: Router, useValue: router },
       { provide: NotificationService, useValue: { show: jasmine.createSpy() } },
       { provide: EmployeeService, useValue: {} }, { provide: RoleService, useValue: {} }

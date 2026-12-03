@@ -10,7 +10,7 @@ import { ViewToggleComponent } from '../../../../../shared/components/view-toggl
 import { ResponsiveDataViewComponent } from '../../../../../shared/components/responsive-data-view/responsive-data-view.component';
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
-import { finalize } from 'rxjs';
+import { finalize, timeout } from 'rxjs';
 
 @Component({
   selector: 'app-list-staff',
@@ -65,18 +65,22 @@ export class ListStaffComponent implements OnInit {
 
   loadEmployees(page: number) {
     this.isLoading = true;
-    this.employeeService.listEmployees(this.filterStatus, page, this.pageSize, this.searchTerm || undefined).subscribe({
+    this.employeeService.listEmployees(this.filterStatus, page, this.pageSize, this.searchTerm || undefined).pipe(
+      timeout({ first: 30_000 }),
+      finalize(() => this.isLoading = false)
+    ).subscribe({
       next: response => {
         this.listEmployee = response.content;
         this.filteredEmployees = this.listEmployee;
         this.totalPages = response.totalPages;
         this.totalItems = response.totalElements;
         this.currentPage = page;
-        this.isLoading = false;
       },
       error: err => {
         console.error('Error al listar empleados:', err);
-        this.isLoading = false;
+        if (err?.name === 'TimeoutError') {
+          this.notificationService.show('La carga de empleados tardó demasiado. Intenta actualizar la lista.', 'warning');
+        }
       }
     });
   }
@@ -260,11 +264,28 @@ export class ListStaffComponent implements OnInit {
       finalize(() => this.isProcessing = false)
     ).subscribe({
       next: (res) => {
-        this.loadEmployees(this.currentPage);
+        const savedEmployee = res && typeof res === 'object'
+          ? { ...this.selectedEmployee, ...res }
+          : { ...this.selectedEmployee };
+        const savedEmployeeId = this.selectedEmployee.idEmployee;
+        this.listEmployee = this.listEmployee.map(employee =>
+          employee.idEmployee === savedEmployeeId ? savedEmployee : employee
+        );
+        this.filteredEmployees = this.listEmployee;
         this.closeEditModal();
         this.notificationService.show('Empleado modificado exitosamente', 'success');
       },
       error: (err) => {
+        if (err?.name === 'TimeoutError') {
+          this.closeEditModal();
+          this.notificationService.show(
+            'El servidor tardó demasiado en confirmar el cambio. Se actualizará la lista para comprobar si se guardó.',
+            'warning',
+            8000
+          );
+          this.loadEmployees(this.currentPage);
+          return;
+        }
         this.notificationService.show('Error al modificar el empleado', 'error');
         console.error(err);
       }

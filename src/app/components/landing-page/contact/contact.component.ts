@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ScrollRevealDirectiveDirective } from '../../../shared/directives/scroll-reveal-directive.directive';
-import { NotificationService } from '../../../../core/services/notification/notification.service';
+import { NotificationService } from '../../../core/services/notification/notification.service';
 
 @Component({
   selector: 'app-contact',

@@ -50,6 +50,8 @@ export class LoginService {
   // ✅ NUEVO: Control de verificación periódica
   private verificationInterval: any;
   private readonly VERIFICATION_INTERVAL_MS = 5 * 60 * 1000; // 5 minutos
+  private profileLoadedAt = 0;
+  private readonly PROFILE_CACHE_MS = 60 * 1000;
   private isLoggingOut = false; // ✅ Flag para evitar verificaciones durante logout
 
   constructor() {
@@ -136,6 +138,7 @@ export class LoginService {
           this.saveToStorage('currentUser', JSON.stringify(user));
           this.currentUser.set(user);
           this.isAuthenticated.set(true);
+          this.profileLoadedAt = 0;
           this.authState$.next(true);
 
           this.redirectByRole(response.roles);
@@ -195,6 +198,7 @@ export class LoginService {
         this.saveToStorage('currentUser', JSON.stringify(user));
         this.currentUser.set(user);
         this.isAuthenticated.set(true);
+        this.profileLoadedAt = Date.now();
         this.authState$.next(true);
       }),
       catchError(error => {
@@ -204,6 +208,14 @@ export class LoginService {
         throw error;
       })
     );
+  }
+
+  ensureCurrentUserInfo(): Observable<UserMeResponse> {
+    const user = this.currentUser();
+    if (user && this.profileLoadedAt > 0 && Date.now() - this.profileLoadedAt < this.PROFILE_CACHE_MS) {
+      return of({ username: user.username, roles: user.roles, permissions: user.permissions });
+    }
+    return this.getCurrentUserInfo();
   }
 
   checkAuthStatus(): void {
@@ -274,6 +286,7 @@ export class LoginService {
 
     this.isAuthenticated.set(false);
     this.currentUser.set(null);
+    this.profileLoadedAt = 0;
     this.authState$.next(false);
     this.removeFromStorage('currentUser');
   }
