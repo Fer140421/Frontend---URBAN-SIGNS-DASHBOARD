@@ -6,11 +6,12 @@ import { PedidosService } from '../../../../../core/services/pedidos/pedidos.ser
 import { Router } from '@angular/router';
 import { LoginService } from '../../../../../core/services/login/login.service';
 import { FormatoEstadoPipe, formatearEstado, obtenerClaseEstadoPedido, obtenerClaseEstadoPago } from '../../../../../shared/pipes/formato-estado.pipe';
+import { GoogleMapPickerComponent } from '../../../../../shared/components/google-map-picker/google-map-picker.component';
 
 @Component({
   selector: 'app-ver-detalles',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormatoEstadoPipe],
+  imports: [CommonModule, ReactiveFormsModule, FormatoEstadoPipe, GoogleMapPickerComponent],
   templateUrl: './ver-detalles.component.html',
   styleUrl: './ver-detalles.component.css'
 })
@@ -95,7 +96,7 @@ export class VerDetallesComponent {
     const longitudDestino = raw.longitudDestino == null ? null : Number(raw.longitudDestino);
     this.errorDestino = '';
     this.exitoDestino = '';
-    if ((!direccionDestino && latitudDestino === null) || (latitudDestino === null) !== (longitudDestino === null)) {
+    if (latitudDestino === null || longitudDestino === null) {
       this.errorDestino = 'Indique una dirección o ambas coordenadas del destino.';
       return;
     }
@@ -109,6 +110,15 @@ export class VerDetallesComponent {
         },
         error: err => this.errorDestino = err?.error?.message || 'No se pudo actualizar el destino.'
       });
+  }
+
+  seleccionarDestino(point: { latitud: number; longitud: number }): void {
+    this.destinoForm.patchValue({
+      latitudDestino: point.latitud,
+      longitudDestino: point.longitud
+    });
+    this.errorDestino = '';
+    this.exitoDestino = '';
   }
 
   /**
