@@ -20,7 +20,7 @@ export function formatearEstado(estado: string | null | undefined): string {
     // Estados de Pago
     'SIN_PAGAR': 'Sin Pagar',
     'NO_PAGADO': 'No Pagado',
-    'ANTICIPO_PAGADO': 'Anticipo Pagado',
+    'ANTICIPO_PAGADO': 'Pago Parcial',
     'PAGO_PARCIAL': 'Pago Parcial',
     'PAGADO_COMPLETO': 'Pagado Completo',
     'PAGADO': 'Pagado',

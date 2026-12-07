@@ -1,529 +1,204 @@
-<!-- Modal de Detalles de Pedido -->
-<div class="fixed inset-0 backdrop-blur-sm bg-black/60 flex items-center justify-center z-50 p-4 transition-opacity duration-300 ease-in-out"
-    *ngIf="mostrar">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[92vh] overflow-hidden flex flex-col border border-gray-200 animate-fade-in-modal">
-
-        <!-- Header del Modal -->
-        <div class="px-6 py-4 border-b border-gray-200 bg-white flex items-center justify-between flex-shrink-0">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
-                    <i class="ph ph-receipt text-xl"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-lg font-bold text-gray-900">Detalles de Pedido</h2>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-800 border border-gray-200 font-mono">
-                            #{{ pedido?.idPedido }}
-                        </span>
-                    </div>
-                    <p class="text-gray-500 text-xs mt-0.5">
-                        Cotización Base: <span class="font-mono font-medium text-gray-700">{{ pedido?.cotizacion?.codCotizacion || 'N/A' }}</span>
-                    </p>
-                </div>
-            </div>
-            <button type="button" (click)="cerrarModal()" class="text-gray-400 hover:text-gray-700 p-2 rounded-lg hover:bg-gray-100 transition-colors">
-                <i class="ph ph-x text-xl"></i>
-            </button>
+<div *ngIf="mostrar && pedido" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-5" (click)="cerrarModal()">
+  <section class="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" (click)="$event.stopPropagation()">
+    <header class="flex items-center justify-between border-b border-gray-200 px-5 py-4 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+          <i class="ph" [ngClass]="modo === 'ver' ? 'ph-eye' : modo === 'editar' ? 'ph-pencil-simple' : modo === 'ubicacion' ? 'ph-map-pin' : 'ph-wallet'"></i>
         </div>
+        <div>
+          <h2 class="text-lg font-bold text-gray-900">{{ tituloModal() }}</h2>
+          <p class="text-xs text-gray-500">Pedido #{{ pedido.idPedido }} <span *ngIf="pedido.codCotizacion">· Cotización {{ pedido.codCotizacion }}</span></p>
+        </div>
+      </div>
+      <button type="button" aria-label="Cerrar" (click)="cerrarModal()" class="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900">
+        <i class="ph ph-x text-xl"></i>
+      </button>
+    </header>
 
-        <!-- Contenido Scrollable del Modal -->
-        <div class="p-6 overflow-y-auto space-y-6 bg-gray-50 flex-1">
+    <main class="overflow-y-auto bg-gray-50 p-4 sm:p-6">
+      <ng-container [ngSwitch]="modo">
+        <!-- Solo lectura: ningún formulario ni botón de acción dentro de este modo. -->
+        <div *ngSwitchCase="'ver'" class="space-y-5">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="rounded-xl border border-gray-200 bg-white p-4">
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Estado del pedido</p>
+              <span class="mt-2 inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold" [ngClass]="obtenerClaseEstadoPedido(pedido.estadoPedido)">{{ pedido.estadoPedido | formatoEstado }}</span>
+            </div>
+            <div class="rounded-xl border border-gray-200 bg-white p-4">
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Estado de pago</p>
+              <span class="mt-2 inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold" [ngClass]="obtenerClaseEstadoPago(pedido.estadoPago)">{{ pedido.estadoPago | formatoEstado }}</span>
+            </div>
+            <div class="rounded-xl border border-gray-200 bg-white p-4">
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Total del pedido</p>
+              <p class="mt-2 text-xl font-bold text-gray-900">{{ pedido.totalPedido | number:'1.2-2' }} Bs</p>
+            </div>
+          </div>
 
-            <section class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm space-y-3" *ngIf="pedido">
-                <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wider">Destino de entrega o instalación</h3>
-                <p class="text-xs text-gray-600">Confirme el lugar de este pedido antes de la salida. La dirección del cliente puede ser distinta.</p>
-                <form [formGroup]="destinoForm" (ngSubmit)="guardarDestino()" class="space-y-3">
-                    <label class="block text-xs font-semibold text-gray-700">Dirección
-                        <input formControlName="direccionDestino" maxlength="500" class="mt-1 w-full rounded-lg border border-gray-300 p-2 text-sm" placeholder="Dirección de obra o entrega">
-                    </label>
-                    <div class="space-y-2">
-                        <p class="text-xs text-gray-600">Selecciona el punto exacto en el mapa o arrastra el marcador. Las coordenadas se completan automÃ¡ticamente.</p>
-                        <app-google-map-picker
-                            [latitud]="destinoForm.get('latitudDestino')?.value ?? null"
-                            [longitud]="destinoForm.get('longitudDestino')?.value ?? null"
-                            (ubicacionSeleccionada)="seleccionarDestino($event)">
-                        </app-google-map-picker>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label class="block text-xs font-semibold text-gray-700">Latitud
-                            <input type="number" step="any" formControlName="latitudDestino" class="mt-1 w-full rounded-lg border border-gray-300 p-2 text-sm">
-                        </label>
-                        <label class="block text-xs font-semibold text-gray-700">Longitud
-                            <input type="number" step="any" formControlName="longitudDestino" class="mt-1 w-full rounded-lg border border-gray-300 p-2 text-sm">
-                        </label>
-                    </div>
-                    <p *ngIf="errorDestino" class="text-xs text-red-700">{{ errorDestino }}</p>
-                    <p *ngIf="exitoDestino" class="text-xs text-emerald-700">{{ exitoDestino }}</p>
-                    <button type="submit" *ngIf="puedeEditarDestino() && pedido.estadoPedido !== 'ENTREGADO' && pedido.estadoPedido !== 'CANCELADO'"
-                        [disabled]="guardandoDestino || destinoForm.invalid"
-                        class="rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-gray-950 disabled:opacity-50">Guardar destino</button>
-                </form>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <section class="rounded-xl border border-gray-200 bg-white p-4">
+              <h3 class="mb-3 text-sm font-bold text-gray-900">Datos del pedido</h3>
+              <dl class="space-y-2 text-sm">
+                <div class="flex justify-between gap-4"><dt class="text-gray-500">Cliente</dt><dd class="text-right font-medium text-gray-900">{{ pedido.nombreCliente || '—' }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="text-gray-500">Cotización</dt><dd class="text-right font-medium text-gray-900">{{ pedido.codCotizacion || '—' }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="text-gray-500">Fecha de registro</dt><dd class="text-right font-medium text-gray-900">{{ pedido.fechaPedido ? (pedido.fechaPedido | date:'dd/MM/yyyy') : '—' }}</dd></div>
+                <div class="flex justify-between gap-4" *ngIf="pedido.fechaEntregaPrometida"><dt class="text-gray-500">Fecha oficial de entrega</dt><dd class="text-right font-semibold text-blue-700">{{ pedido.fechaEntregaPrometida.slice(8, 10) }}/{{ pedido.fechaEntregaPrometida.slice(5, 7) }}/{{ pedido.fechaEntregaPrometida.slice(0, 4) }}</dd></div>
+              </dl>
             </section>
+            <section class="rounded-xl border border-gray-200 bg-white p-4">
+              <h3 class="mb-3 text-sm font-bold text-gray-900">Entrega</h3>
+              <p class="text-sm text-gray-700">{{ pedido.direccionDestino || 'Dirección pendiente de registrar' }}</p>
+              <p *ngIf="pedido.latitudDestino != null && pedido.longitudDestino != null" class="mt-1 text-xs text-gray-500">{{ pedido.latitudDestino }}, {{ pedido.longitudDestino }}</p>
+              <p *ngIf="pedido.latitudDestino != null && pedido.longitudDestino != null" class="mt-1 text-xs text-gray-500">Coordenadas registradas: {{ pedido.latitudDestino }}, {{ pedido.longitudDestino }}</p>
+              <div *ngIf="pedido.fechaEntregaReal" class="mt-3 border-t border-gray-100 pt-3 text-xs text-gray-600">
+                <p class="font-semibold">Entregado {{ pedido.fechaEntregaReal | date:'dd/MM/yyyy HH:mm' }}</p>
+                <p *ngIf="pedido.recibidoPor" class="mt-1">Recibió: {{ pedido.recibidoPor }}</p>
+                <p *ngIf="pedido.observacionEntrega" class="mt-1">{{ pedido.observacionEntrega }}</p>
+                <img *ngIf="pedido.fotoEvidencia" [src]="pedido.fotoEvidencia" alt="Evidencia de entrega" class="mt-2 max-h-48 rounded-lg border border-gray-200 object-contain">
+              </div>
+            </section>
+          </div>
 
-            <!-- Stepper de Trazabilidad Operativa -->
-            <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
-                <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
-                    <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
-                        <i class="ph ph-git-fork text-amber-600 text-base"></i> Trazabilidad del Flujo Operativo
-                    </h3>
-                    <span class="text-xs text-gray-500">
-                        Etapa actual: <span class="font-bold text-gray-800">{{ pedido?.estadoPedido | formatoEstado }}</span>
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
-                    <!-- Paso 1: Anticipo -->
-                    <div class="p-3 rounded-xl border flex flex-col items-center text-center transition-all"
-                         [ngClass]="{
-                             'bg-emerald-50 border-emerald-200 text-emerald-900 shadow-sm': getEtapaActual() > 1,
-                             'bg-amber-50 border-amber-300 text-amber-900 ring-2 ring-amber-400/40 shadow-sm': getEtapaActual() === 1,
-                             'bg-gray-50 border-gray-200 text-gray-400': getEtapaActual() < 1
-                         }">
-                        <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs mb-2 transition-colors"
-                             [ngClass]="{
-                                 'bg-emerald-600 text-white': getEtapaActual() > 1,
-                                 'bg-amber-500 text-gray-950 font-bold': getEtapaActual() === 1,
-                                 'bg-gray-200 text-gray-500': getEtapaActual() < 1
-                             }">
-                            <i *ngIf="getEtapaActual() > 1" class="ph ph-check font-bold"></i>
-                            <span *ngIf="getEtapaActual() <= 1">1</span>
-                        </div>
-                        <span class="text-xs font-bold">1. Anticipo</span>
-                        <span class="text-[10px] text-gray-500 mt-0.5">Comercial / Caja</span>
-                    </div>
-
-                    <!-- Paso 2: Impresión -->
-                    <div class="p-3 rounded-xl border flex flex-col items-center text-center transition-all"
-                         [ngClass]="{
-                             'bg-emerald-50 border-emerald-200 text-emerald-900 shadow-sm': getEtapaActual() > 2,
-                             'bg-amber-50 border-amber-300 text-amber-900 ring-2 ring-amber-400/40 shadow-sm': getEtapaActual() === 2,
-                             'bg-gray-50 border-gray-200 text-gray-400': getEtapaActual() < 2
-                         }">
-                        <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs mb-2 transition-colors"
-                             [ngClass]="{
-                                 'bg-emerald-600 text-white': getEtapaActual() > 2,
-                                 'bg-amber-500 text-gray-950 font-bold': getEtapaActual() === 2,
-                                 'bg-gray-200 text-gray-500': getEtapaActual() < 2
-                             }">
-                            <i *ngIf="getEtapaActual() > 2" class="ph ph-check font-bold"></i>
-                            <span *ngIf="getEtapaActual() <= 2">2</span>
-                        </div>
-                        <span class="text-xs font-bold">2. Impresión</span>
-                        <span class="text-[10px] text-gray-500 mt-0.5">Diseño y Plotter</span>
-                    </div>
-
-                    <!-- Paso 3: Taller & Armado -->
-                    <div class="p-3 rounded-xl border flex flex-col items-center text-center transition-all"
-                         [ngClass]="{
-                             'bg-emerald-50 border-emerald-200 text-emerald-900 shadow-sm': getEtapaActual() > 3,
-                             'bg-amber-50 border-amber-300 text-amber-900 ring-2 ring-amber-400/40 shadow-sm': getEtapaActual() === 3,
-                             'bg-gray-50 border-gray-200 text-gray-400': getEtapaActual() < 3
-                         }">
-                        <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs mb-2 transition-colors"
-                             [ngClass]="{
-                                 'bg-emerald-600 text-white': getEtapaActual() > 3,
-                                 'bg-amber-500 text-gray-950 font-bold': getEtapaActual() === 3,
-                                 'bg-gray-200 text-gray-500': getEtapaActual() < 3
-                             }">
-                            <i *ngIf="getEtapaActual() > 3" class="ph ph-check font-bold"></i>
-                            <span *ngIf="getEtapaActual() <= 3">3</span>
-                        </div>
-                        <span class="text-xs font-bold">3. Taller</span>
-                        <span class="text-[10px] text-gray-500 mt-0.5">Planner / Armado</span>
-                    </div>
-
-                    <!-- Paso 4: Listo p/ Entrega -->
-                    <div class="p-3 rounded-xl border flex flex-col items-center text-center transition-all"
-                         [ngClass]="{
-                             'bg-emerald-50 border-emerald-200 text-emerald-900 shadow-sm': getEtapaActual() > 4,
-                             'bg-amber-50 border-amber-300 text-amber-900 ring-2 ring-amber-400/40 shadow-sm': getEtapaActual() === 4,
-                             'bg-gray-50 border-gray-200 text-gray-400': getEtapaActual() < 4
-                         }">
-                        <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs mb-2 transition-colors"
-                             [ngClass]="{
-                                 'bg-emerald-600 text-white': getEtapaActual() > 4,
-                                 'bg-amber-500 text-gray-950 font-bold': getEtapaActual() === 4,
-                                 'bg-gray-200 text-gray-500': getEtapaActual() < 4
-                             }">
-                            <i *ngIf="getEtapaActual() > 4" class="ph ph-check font-bold"></i>
-                            <span *ngIf="getEtapaActual() <= 4">4</span>
-                        </div>
-                        <span class="text-xs font-bold">4. Finalizado</span>
-                        <span class="text-[10px] text-gray-500 mt-0.5">Listo en Almacén</span>
-                    </div>
-
-                    <!-- Paso 5: Entregado -->
-                    <div class="col-span-2 md:col-span-1 p-3 rounded-xl border flex flex-col items-center text-center transition-all"
-                         [ngClass]="{
-                             'bg-emerald-50 border-emerald-200 text-emerald-900 shadow-sm': getEtapaActual() >= 5,
-                             'bg-gray-50 border-gray-200 text-gray-400': getEtapaActual() < 5
-                         }">
-                        <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs mb-2 transition-colors"
-                             [ngClass]="{
-                                 'bg-emerald-600 text-white': getEtapaActual() >= 5,
-                                 'bg-gray-200 text-gray-500': getEtapaActual() < 5
-                             }">
-                            <i *ngIf="getEtapaActual() >= 5" class="ph ph-check font-bold"></i>
-                            <span *ngIf="getEtapaActual() < 5">5</span>
-                        </div>
-                        <span class="text-xs font-bold">5. Entregado</span>
-                        <span class="text-[10px] text-gray-500 mt-0.5">Con Evidencia ✓</span>
-                    </div>
-                </div>
+          <section class="rounded-xl border border-gray-200 bg-white p-4">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-gray-900">Trabajos incluidos</h3>
+              <span class="text-xs text-gray-500">{{ pedido.cotizacion?.trabajos?.length || 0 }} trabajo(s)</span>
             </div>
-
-            <!-- Evidencia de Entrega Física (si existe) -->
-            <div *ngIf="pedido?.fotoEvidencia" class="bg-white rounded-xl p-5 border border-emerald-200 shadow-sm">
-                <div class="flex items-center justify-between mb-4 pb-2 border-b border-emerald-100">
-                    <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
-                            <i class="ph ph-camera text-base"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-sm font-bold text-gray-900">Evidencia Fotográfica de Entrega</h3>
-                            <p class="text-[11px] text-gray-500">
-                                Fecha de entrega: {{ pedido?.fechaEntregaReal ? (pedido?.fechaEntregaReal | date:'dd/MM/yyyy HH:mm') : 'Completado' }}
-                            </p>
-                        </div>
-                    </div>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                        <i class="ph ph-seal-check text-sm text-emerald-600"></i> Verificada
-                    </span>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
-                    <div>
-                        <a [href]="pedido?.fotoEvidencia" target="_blank" rel="noopener noreferrer" class="block group relative overflow-hidden rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all">
-                            <img [src]="pedido?.fotoEvidencia" alt="Foto Evidencia de Entrega"
-                                 class="h-56 w-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold gap-1.5">
-                                <i class="ph ph-arrows-out text-base"></i> Ver imagen completa
-                            </div>
-                        </a>
-                        <p class="text-[11px] text-gray-400 mt-1.5 text-center">Haz clic para abrir la imagen en tamaño completo</p>
-                    </div>
-                    <div class="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
-                        <div *ngIf="pedido?.observacionEntrega">
-                            <span class="text-[11px] font-semibold text-gray-500 uppercase block tracking-wider">Observaciones:</span>
-                            <p class="text-xs font-medium text-gray-800 mt-0.5">{{ pedido?.observacionEntrega }}</p>
-                        </div>
-                        <div *ngIf="pedido?.entregadoPor">
-                            <span class="text-[11px] font-semibold text-gray-500 uppercase block tracking-wider">Responsable de Entrega:</span>
-                            <p class="text-xs font-medium text-gray-800 mt-0.5">Operario / Empleado ID #{{ pedido?.entregadoPor }}</p>
-                        </div>
-                        <div class="pt-2 border-t border-gray-200 flex items-center gap-2 text-emerald-700 font-medium text-xs">
-                            <i class="ph ph-check-circle text-base"></i>
-                            <span>Entrega confirmada y registrada en el sistema</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Fila de Metadatos Rápidos (4 Tarjetas) -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <!-- Estado del Pedido -->
-                <div class="bg-white rounded-xl p-3.5 border border-gray-200 shadow-sm">
-                    <span class="text-[11px] font-medium text-gray-500 block mb-1 uppercase tracking-wider">Estado Pedido</span>
-                    <span [ngClass]="obtenerClaseEstadoPedido(pedido?.estadoPedido)"
-                          class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-semibold border">
-                        {{ pedido?.estadoPedido | formatoEstado }}
-                    </span>
-                </div>
-
-                <!-- Fecha de Emisión -->
-                <div class="bg-white rounded-xl p-3.5 border border-gray-200 shadow-sm">
-                    <span class="text-[11px] font-medium text-gray-500 block mb-1 uppercase tracking-wider">Fecha Emisión</span>
-                    <p class="text-xs font-semibold text-gray-900 font-mono">
-                        {{ pedido?.cotizacion?.fechaEmision ? (pedido?.cotizacion?.fechaEmision | date:'dd/MM/yyyy') : '—' }}
-                    </p>
-                </div>
-
-                <!-- Fecha de Caducidad -->
-                <div class="bg-white rounded-xl p-3.5 border border-gray-200 shadow-sm">
-                    <span class="text-[11px] font-medium text-gray-500 block mb-1 uppercase tracking-wider">Vigencia Cotización</span>
-                    <p class="text-xs font-semibold font-mono" [ngClass]="estaVencida() ? 'text-rose-600' : 'text-gray-900'">
-                        {{ pedido?.cotizacion?.fechaCaducado ? (pedido?.cotizacion?.fechaCaducado | date:'dd/MM/yyyy') : '—' }}
-                    </p>
-                    <p class="text-[10px] mt-0.5 font-medium" [ngClass]="{
-                        'text-rose-600 font-bold': estaVencida() || diasRestantes() <= 3,
-                        'text-amber-600': !estaVencida() && diasRestantes() > 3 && diasRestantes() <= 7,
-                        'text-emerald-600': !estaVencida() && diasRestantes() > 7
-                    }">
-                        <span *ngIf="estaVencida()">Caducada</span>
-                        <span *ngIf="!estaVencida()">{{ diasRestantes() }} días restantes</span>
-                    </p>
-                </div>
-
-                <!-- Total del Pedido -->
-                <div class="bg-white rounded-xl p-3.5 border border-gray-200 shadow-sm">
-                    <span class="text-[11px] font-medium text-gray-500 block mb-1 uppercase tracking-wider">Total Pedido</span>
-                    <p class="text-sm font-bold text-gray-900 font-mono">
-                        {{ (pedido?.totalPedido || 0) | number:'1.2-2' }} Bs
-                    </p>
-                </div>
-            </div>
-
-            <!-- Información Financiera -->
-            <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
-                <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
-                    <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
-                            <i class="ph ph-wallet text-base"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-sm font-bold text-gray-900">Estado Financiero y Pagos</h3>
-                            <p class="text-[11px] text-gray-500">Balance del anticipo y saldo del pedido</p>
-                        </div>
-                    </div>
-                    <span *ngIf="pedido?.estadoPago" [ngClass]="obtenerClaseEstadoPago(pedido?.estadoPago)"
-                          class="px-2.5 py-1 rounded text-xs font-semibold border">
-                        {{ pedido?.estadoPago | formatoEstado }}
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-                    <!-- Anticipo -->
-                    <div class="bg-gray-50 rounded-xl p-3.5 border border-gray-200">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Anticipo Pagado</span>
-                            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                                {{ getPorcentajePagado() | number:'1.0-0' }}%
-                            </span>
-                        </div>
-                        <p class="text-lg font-bold text-emerald-700 font-mono">{{ (pedido?.anticipo || 0) | number:'1.2-2' }} <span class="text-xs font-normal text-gray-500">Bs</span></p>
-                        <p class="text-[10px] text-gray-400 mt-0.5">Abonado inicialmente</p>
-                    </div>
-
-                    <!-- Saldo Pendiente -->
-                    <div class="bg-gray-50 rounded-xl p-3.5 border border-gray-200">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Saldo Pendiente</span>
-                            <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded border"
-                                  [ngClass]="pedido?.saldoPendiente > 0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'">
-                                {{ (100 - getPorcentajePagado()) | number:'1.0-0' }}%
-                            </span>
-                        </div>
-                        <p class="text-lg font-bold font-mono" [ngClass]="pedido?.saldoPendiente > 0 ? 'text-amber-700' : 'text-emerald-700'">
-                            {{ (pedido?.saldoPendiente || 0) | number:'1.2-2' }} <span class="text-xs font-normal text-gray-500">Bs</span>
-                        </p>
-                        <p class="text-[10px] text-gray-400 mt-0.5">
-                            {{ pedido?.saldoPendiente > 0 ? 'Por cobrar al entregar' : 'Completamente saldado' }}
-                        </p>
-                    </div>
-
-                    <div class="bg-gray-50 rounded-xl p-3.5 border border-gray-200 sm:col-span-3">
-                        <span class="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Modalidad de pago</span>
-                        <p class="text-sm font-bold text-gray-900 mt-1">{{ pedido?.modalidadPago || 'CONTADO' }}</p>
-                        <p *ngIf="pedido?.modalidadPago === 'CUOTAS'" class="text-xs text-gray-700 mt-1">
-                            {{ pedido?.numeroCuotas }} cuotas · Primer vencimiento: {{ pedido?.primerVencimiento | date:'dd/MM/yyyy' }}
-                        </p>
-                        <p *ngIf="pedido?.modalidadPago === 'CREDITO'" class="text-xs text-gray-700 mt-1">
-                            Vencimiento: {{ pedido?.vencimientoCredito | date:'dd/MM/yyyy' }}
-                        </p>
-                        <p *ngIf="pedido?.acuerdoPago" class="text-xs text-gray-700 mt-1 whitespace-pre-line">{{ pedido?.acuerdoPago }}</p>
-                        <p *ngIf="pedido?.acuerdoRegistradoPor" class="text-[11px] text-gray-500 mt-1">Registrado por: {{ pedido?.acuerdoRegistradoPor }}</p>
-                    </div>
-
-                    <!-- Total -->
-                    <div class="bg-gray-50 rounded-xl p-3.5 border border-gray-200">
-                        <span class="text-[11px] font-medium text-gray-500 block mb-1 uppercase tracking-wider">Total Acordado</span>
-                        <p class="text-lg font-bold text-gray-900 font-mono">{{ (pedido?.totalPedido || 0) | number:'1.2-2' }} <span class="text-xs font-normal text-gray-500">Bs</span></p>
-                        <p class="text-[10px] text-gray-400 mt-0.5">Monto total de la cotización</p>
-                    </div>
-                </div>
-
-                <!-- Barra de progreso de pago -->
+            <div *ngIf="pedido.cotizacion?.trabajos?.length; else sinTrabajos" class="divide-y divide-gray-100">
+              <article *ngFor="let trabajo of pedido.cotizacion.trabajos" class="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
                 <div>
-                    <div class="flex justify-between items-center mb-1.5 text-xs">
-                        <span class="text-gray-500 font-medium">Progreso de Pago</span>
-                        <span class="font-bold text-gray-800 font-mono">{{ getPorcentajePagado() | number:'1.1-1' }}%</span>
-                    </div>
-                    <div class="w-full bg-gray-100 rounded-full h-2 overflow-hidden border border-gray-200">
-                        <div class="h-2 rounded-full transition-all duration-500"
-                            [ngClass]="getPorcentajePagado() >= 100 ? 'bg-emerald-500' : 'bg-amber-500'"
-                            [style.width.%]="getPorcentajePagado()">
-                        </div>
-                    </div>
+                  <h4 class="text-sm font-semibold text-gray-900">{{ trabajo.nombre || ('Trabajo #' + trabajo.idCotizacionTrabajo) }}</h4>
+                  <p class="mt-1 text-xs text-gray-500">{{ trabajo.etapas?.join(', ') || 'Etapas no especificadas' }}</p>
                 </div>
+                <span class="text-sm font-semibold text-gray-900">{{ trabajo.subtotal | number:'1.2-2' }} Bs</span>
+              </article>
             </div>
-
-            <!-- Sección de Trabajos -->
-            <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
-                <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
-                    <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
-                            <i class="ph ph-hammer text-base"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-sm font-bold text-gray-900">Trabajos de la Cotización</h3>
-                            <p class="text-[11px] text-gray-500">Desglose de tareas y materiales asociados</p>
-                        </div>
-                    </div>
-                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 border border-gray-200">
-                        {{ pedido?.cotizacion?.trabajos?.length || 0 }} {{ (pedido?.cotizacion?.trabajos?.length === 1) ? 'trabajo' : 'trabajos' }}
-                    </span>
-                </div>
-
-                <!-- Lista de Trabajos -->
-                <p *ngIf="errorEtapa" class="mb-3 text-xs font-semibold text-red-700">{{ errorEtapa }}</p>
-                <div class="space-y-4" *ngIf="pedido?.cotizacion?.trabajos && pedido.cotizacion.trabajos.length > 0">
-                    <div *ngFor="let trabajo of pedido?.cotizacion?.trabajos; let i = index"
-                        class="rounded-xl border border-gray-200 bg-gray-50/50 p-4 transition-all">
-
-                        <!-- Header del Trabajo -->
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-gray-200 mb-3">
-                            <div class="flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 text-xs font-bold flex items-center justify-center">
-                                    {{ i + 1 }}
-                                </span>
-                                <h4 class="text-xs font-bold text-gray-800 uppercase tracking-wide">
-                                    {{ trabajo.nombre || ('Trabajo #' + trabajo.idCotizacionTrabajo) }}
-                                </h4>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs text-gray-500">Subtotal:</span>
-                                <span class="text-xs font-bold text-gray-900 font-mono bg-white px-2.5 py-1 rounded border border-gray-200 shadow-sm">
-                                    {{ (trabajo.subtotal || 0) | number:'1.2-2' }} Bs
-                                </span>
-                            </div>
-                        </div>
-
-                        <div *ngIf="trabajo.estadosEtapas?.length" class="space-y-2 mb-3">
-                            <div *ngFor="let etapa of trabajo.estadosEtapas"
-                                class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white border border-gray-200 p-2.5 text-xs">
-                                <div class="flex items-center gap-2">
-                                    <span class="font-semibold text-gray-800">{{ etapa.etapa | formatoEstado }}</span>
-                                    <span class="px-2 py-0.5 rounded-full border"
-                                        [ngClass]="etapa.estado === 'COMPLETADO' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : etapa.estado === 'EN_PROCESO' ? 'bg-blue-50 text-blue-800 border-blue-200' : 'bg-gray-100 text-gray-600 border-gray-200'">
-                                        {{ etapa.estado | formatoEstado }}
-                                    </span>
-                                </div>
-                                <div *ngIf="puedeEditarEtapa(etapa.etapa) && pedido?.estadoPedido !== 'ENTREGADO' && pedido?.estadoPedido !== 'CANCELADO'" class="flex gap-1.5">
-                                    <button *ngIf="etapa.estado === 'PENDIENTE'" type="button" [disabled]="guardandoEtapa !== null"
-                                        (click)="actualizarEtapa(etapa.idPedidoEtapa, 'EN_PROCESO')" class="px-2 py-1 rounded border border-blue-300 text-blue-800 disabled:opacity-50">Iniciar</button>
-                                    <button *ngIf="etapa.estado !== 'COMPLETADO'" type="button" [disabled]="guardandoEtapa !== null"
-                                        (click)="actualizarEtapa(etapa.idPedidoEtapa, 'COMPLETADO')" class="px-2 py-1 rounded bg-emerald-600 text-white disabled:opacity-50">Completar</button>
-                                    <button *ngIf="etapa.estado === 'COMPLETADO'" type="button" [disabled]="guardandoEtapa !== null"
-                                        (click)="actualizarEtapa(etapa.idPedidoEtapa, 'EN_PROCESO')" class="px-2 py-1 rounded border border-amber-300 text-amber-800 disabled:opacity-50">Reabrir</button>
-                                </div>
-                                <span *ngIf="etapa.etapa === 'INSTALACION' && etapa.estado !== 'COMPLETADO'" class="text-gray-500">Se completa con la entrega</span>
-                            </div>
-                        </div>
-
-                        <!-- Materiales Utilizados -->
-                        <div *ngIf="trabajo.detalles && trabajo.detalles.length > 0">
-                            <span class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider block mb-2 flex items-center gap-1.5">
-                                <i class="ph ph-package text-gray-500"></i> Materiales Utilizados ({{ trabajo.detalles.length }})
-                            </span>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <div *ngFor="let detalle of trabajo.detalles"
-                                    class="bg-white rounded-lg p-2.5 border border-gray-200 flex items-center justify-between text-xs">
-                                    <div class="flex items-center gap-2.5">
-                                        <div class="w-7 h-7 rounded-lg bg-gray-50 border border-gray-200 flex items-center justify-center text-gray-600">
-                                            <i class="ph ph-cube text-sm"></i>
-                                        </div>
-                                        <div>
-                                            <p class="font-medium text-gray-800">{{ detalle.nombreMaterial }}</p>
-                                            <p class="text-[10px] text-gray-400 font-mono">ID Mat: #{{ detalle.idMaterial }}</p>
-                                        </div>
-                                    </div>
-                                    <span class="text-[10px] font-mono text-gray-500 bg-gray-100 px-2 py-0.5 rounded border border-gray-200">
-                                        Det. #{{ detalle.idDetalleCotizacion }}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Sin materiales -->
-                        <div *ngIf="!trabajo.detalles || trabajo.detalles.length === 0"
-                            class="p-3 text-center rounded-lg bg-white border border-dashed border-gray-200 text-xs text-gray-400">
-                            Sin materiales registrados en este trabajo
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Mensaje cuando no hay trabajos -->
-                <div *ngIf="!pedido?.cotizacion?.trabajos || pedido.cotizacion.trabajos.length === 0"
-                    class="text-center py-10 rounded-xl bg-gray-50 border border-dashed border-gray-200 text-gray-400">
-                    <i class="ph ph-hammer text-3xl mb-1 text-gray-300"></i>
-                    <p class="text-xs">No hay trabajos registrados en este pedido</p>
-                </div>
-            </div>
-
-            <!-- Resumen Final -->
-            <div class="bg-gray-900 rounded-xl p-4 text-white shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gray-800 border border-gray-700 flex items-center justify-center text-amber-400">
-                        <i class="ph ph-calculator text-xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-xs text-gray-400 font-medium">Resumen Global</p>
-                        <div class="flex items-center gap-3 text-xs text-gray-300 mt-0.5">
-                            <span>Trabajos: <strong class="text-white">{{ pedido?.cotizacion?.trabajos?.length || 0 }}</strong></span>
-                            <span class="text-gray-600">•</span>
-                            <span>Materiales: <strong class="text-white">{{ getTotalMateriales() }}</strong></span>
-                            <span class="text-gray-600">•</span>
-                            <span>Anticipo: <strong class="text-emerald-400 font-mono">{{ (pedido?.anticipo || 0) | number:'1.2-2' }} Bs</strong></span>
-                        </div>
-                    </div>
-                </div>
-                <div class="text-right sm:border-l sm:border-gray-800 sm:pl-6">
-                    <span class="text-[11px] text-gray-400 uppercase tracking-wider block">Total Pedido</span>
-                    <span class="text-xl font-extrabold text-amber-400 font-mono">
-                        {{ (pedido?.totalPedido || 0) | number:'1.2-2' }} Bs
-                    </span>
-                </div>
-            </div>
-
+            <ng-template #sinTrabajos><p class="text-sm text-gray-500">No hay trabajos asociados a la cotización.</p></ng-template>
+          </section>
         </div>
 
-        <div class="px-6 py-5 bg-white border-t border-gray-200 space-y-4">
-            <h3 class="text-sm font-bold text-gray-900">Pagos del pedido</h3>
-            <div *ngIf="pedido?.pagos?.length; else sinPagos" class="space-y-1 text-xs text-gray-700">
-                <div *ngFor="let pago of pedido.pagos" class="flex flex-wrap gap-2 justify-between border-b border-gray-100 py-2">
-                    <span>{{ pago.fechaPago | date:'dd/MM/yyyy' }} · {{ pago.metodoPago }}</span>
-                    <span class="font-bold">{{ pago.monto | number:'1.2-2' }} Bs</span>
-                    <span *ngIf="pago.observacion" class="w-full text-gray-500">{{ pago.observacion }}</span>
-                </div>
+        <!-- Edición: únicamente las condiciones registradas para el pedido. -->
+        <section *ngSwitchCase="'editar'" class="space-y-4">
+          <div class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950">
+            <p class="font-semibold">Editar datos comerciales del pedido</p>
+            <p class="mt-1 text-xs">El importe y los trabajos aprobados se conservan según la cotización. Desde aquí solo se ajustan las condiciones de pago.</p>
+            <p class="mt-2 text-xs">Total: <strong>{{ pedido.totalPedido | number:'1.2-2' }} Bs</strong> · Saldo: <strong>{{ pedido.saldoPendiente | number:'1.2-2' }} Bs</strong></p>
+          </div>
+          <form id="pedido-condiciones-form" [formGroup]="condicionesForm" (ngSubmit)="guardarCondicionesPago()" class="space-y-4 rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
+            <label class="block text-sm font-semibold text-gray-800">Modalidad de pago
+              <select formControlName="modalidadPago" class="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm">
+                <option *ngIf="pedido.estadoPedido !== 'ENTREGADO'" value="CONTADO">Contado</option>
+                <option value="CUOTAS">Cuotas</option>
+                <option value="CREDITO">Crédito</option>
+              </select>
+            </label>
+            <div *ngIf="condicionesForm.get('modalidadPago')?.value === 'CUOTAS'" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label class="block text-sm font-semibold text-gray-800">Número de cuotas
+                <input type="number" min="2" formControlName="numeroCuotas" class="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm">
+              </label>
+              <label class="block text-sm font-semibold text-gray-800">Primer vencimiento
+                <input type="date" formControlName="primerVencimiento" class="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm">
+              </label>
             </div>
-            <ng-template #sinPagos><p class="text-xs text-gray-500">Sin pagos registrados.</p></ng-template>
+            <label *ngIf="condicionesForm.get('modalidadPago')?.value === 'CREDITO'" class="block text-sm font-semibold text-gray-800">Fecha de vencimiento
+              <input type="date" formControlName="vencimientoCredito" class="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm">
+            </label>
+            <label *ngIf="condicionesForm.get('modalidadPago')?.value !== 'CONTADO'" class="block text-sm font-semibold text-gray-800">Acuerdo con el cliente
+              <textarea rows="3" maxlength="2000" formControlName="acuerdoPago" class="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm" placeholder="Describe las condiciones acordadas"></textarea>
+            </label>
+            <p *ngIf="errorCondiciones" class="text-sm text-rose-700">{{ errorCondiciones }}</p>
+            <p *ngIf="exitoCondiciones" class="text-sm text-emerald-700">{{ exitoCondiciones }}</p>
+          </form>
+        </section>
 
-            <form *ngIf="pedido?.saldoPendiente > 0 && pedido?.estadoPedido !== 'CANCELADO'"
-                [formGroup]="pagoForm" (ngSubmit)="registrarPago()" class="space-y-3 rounded-xl bg-gray-50 p-4">
-                <p class="text-xs font-semibold text-gray-800">Registrar cobro adicional</p>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <label class="text-xs text-gray-700">Monto (Bs)
-                        <input type="number" formControlName="monto" min="0.01" step="0.01" [max]="pedido.saldoPendiente"
-                            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
-                    </label>
-                    <label class="text-xs text-gray-700">Método
-                        <select formControlName="metodoPago" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2">
-                            <option value="EFECTIVO">Efectivo</option><option value="QR">QR</option><option value="TRANSFERENCIA">Transferencia</option>
-                        </select>
-                    </label>
-                    <label class="text-xs text-gray-700">Observación
-                        <input type="text" formControlName="observacion" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
-                    </label>
-                </div>
-                <p *ngIf="errorPago" class="text-xs text-rose-700">{{ errorPago }}</p>
-                <p *ngIf="exitoPago" class="text-xs text-emerald-700">{{ exitoPago }}</p>
-                <button type="submit" [disabled]="guardandoPago"
-                    class="rounded-lg bg-gray-900 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">Registrar pago</button>
-            </form>
-        </div>
+        <!-- Ubicación: formulario y mapa solamente. -->
+        <section *ngSwitchCase="'ubicacion'" class="space-y-4">
+          <div class="rounded-xl border border-gray-200 bg-white p-4">
+            <p class="text-sm font-semibold text-gray-900">Ubicación del pedido #{{ pedido.idPedido }}</p>
+            <p class="mt-1 text-xs text-gray-500">Registra la dirección específica de entrega o instalación y selecciona el punto en el mapa.</p>
+          </div>
+          <form id="pedido-destino-form" [formGroup]="destinoForm" (ngSubmit)="guardarDestino()" class="space-y-4 rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
+            <label class="block text-sm font-semibold text-gray-800">Dirección de entrega
+              <input formControlName="direccionDestino" maxlength="500" [readonly]="!puedeEditarDestino()" class="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm read-only:bg-gray-100" placeholder="Calle, número, zona o referencia">
+            </label>
+            <div *ngIf="puedeEditarDestino()" class="space-y-2">
+              <p class="text-xs text-gray-600">Haz clic en el mapa o arrastra el marcador para fijar el punto exacto.</p>
+              <app-google-map-picker [latitud]="destinoForm.get('latitudDestino')?.value ?? null" [longitud]="destinoForm.get('longitudDestino')?.value ?? null" (ubicacionSeleccionada)="seleccionarDestino($event)"></app-google-map-picker>
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label class="block text-sm font-semibold text-gray-800">Latitud
+                <input type="number" step="any" formControlName="latitudDestino" [readonly]="!puedeEditarDestino()" class="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm read-only:bg-gray-100">
+              </label>
+              <label class="block text-sm font-semibold text-gray-800">Longitud
+                <input type="number" step="any" formControlName="longitudDestino" [readonly]="!puedeEditarDestino()" class="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm read-only:bg-gray-100">
+              </label>
+            </div>
+            <a *ngIf="!puedeEditarDestino() && pedido.latitudDestino != null && pedido.longitudDestino != null" [href]="'https://www.google.com/maps?q=' + pedido.latitudDestino + ',' + pedido.longitudDestino" target="_blank" rel="noopener noreferrer" class="inline-block text-sm font-semibold text-blue-700 underline">Abrir punto guardado en el mapa</a>
+            <p *ngIf="errorDestino" class="text-sm text-rose-700">{{ errorDestino }}</p>
+            <p *ngIf="exitoDestino" class="text-sm text-emerald-700">{{ exitoDestino }}</p>
+            <p *ngIf="!puedeEditarDestino()" class="text-xs text-gray-500">Este pedido ya no admite cambios de ubicación.</p>
+          </form>
+        </section>
 
-        <!-- Botones de Acción / Footer -->
-        <div class="px-6 py-4 bg-white border-t border-gray-200 flex flex-wrap items-center justify-end gap-3 flex-shrink-0">
-            <button *ngIf="pedido?.idPedido" type="button" (click)="irAPrestarHerramientas()"
-                class="px-4 py-2 bg-gray-900 hover:bg-gray-800 text-white rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 shadow-sm">
-                <i class="ph ph-wrench text-amber-400 text-sm"></i>
-                Prestar Herramientas
-            </button>
-            <button type="button" (click)="cerrarModal()"
-                class="px-5 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2">
-                <i class="ph ph-x text-sm"></i>
-                Cerrar
-            </button>
-        </div>
+        <!-- Pagos: información financiera, calendario, historial y registro de abono. -->
+        <section *ngSwitchCase="'pagos'" class="space-y-4">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="rounded-xl border border-gray-200 bg-white p-4"><p class="text-xs text-gray-500">Total</p><p class="mt-1 text-lg font-bold">{{ pedido.totalPedido | number:'1.2-2' }} Bs</p></div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4"><p class="text-xs text-emerald-800">Pagado</p><p class="mt-1 text-lg font-bold text-emerald-800">{{ pedido.anticipo | number:'1.2-2' }} Bs <span class="text-xs font-medium">({{ getPorcentajePagado() | number:'1.0-0' }}%)</span></p></div>
+            <div class="rounded-xl border border-amber-200 bg-amber-50 p-4"><p class="text-xs text-amber-900">Saldo pendiente</p><p class="mt-1 text-lg font-bold text-amber-900">{{ pedido.saldoPendiente | number:'1.2-2' }} Bs</p></div>
+          </div>
 
-    </div>
+          <section class="rounded-xl border border-gray-200 bg-white p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-gray-900">Condiciones de pago</h3>
+              <span class="rounded-full border px-2.5 py-1 text-xs font-semibold" [ngClass]="obtenerClaseEstadoPago(pedido.estadoPago)">{{ pedido.estadoPago | formatoEstado }}</span>
+            </div>
+            <p class="mt-2 text-sm font-semibold text-gray-800">{{ pedido.modalidadPago || 'CONTADO' }}</p>
+            <p *ngIf="pedido.modalidadPago === 'CUOTAS'" class="mt-1 text-xs text-gray-600">{{ pedido.numeroCuotas }} cuotas · primera fecha {{ pedido.primerVencimiento | date:'dd/MM/yyyy' }}</p>
+            <p *ngIf="pedido.modalidadPago === 'CREDITO'" class="mt-1 text-xs" [ngClass]="creditoVencido() ? 'font-semibold text-rose-700' : 'text-gray-600'">{{ creditoVencido() ? 'Crédito vencido' : 'Pago único' }} · vence {{ pedido.vencimientoCredito | date:'dd/MM/yyyy' }}</p>
+            <p *ngIf="pedido.acuerdoPago" class="mt-2 whitespace-pre-line text-sm text-gray-700">{{ pedido.acuerdoPago }}</p>
+          </section>
+
+          <section *ngIf="pedido.modalidadPago === 'CUOTAS' && pedido.cuotas?.length" class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4">
+            <h3 class="mb-2 text-sm font-bold text-indigo-950">Calendario de cuotas</h3>
+            <div class="space-y-2">
+              <div *ngFor="let cuota of pedido.cuotas" class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white p-3 text-xs">
+                <span class="font-semibold text-gray-800">Cuota {{ cuota.numeroCuota }} · vence {{ cuota.fechaVencimiento | date:'dd/MM/yyyy' }}</span>
+                <span>{{ cuota.montoPagado | number:'1.2-2' }} / {{ cuota.monto | number:'1.2-2' }} Bs pagados</span>
+                <span class="rounded-full px-2 py-1 font-semibold" [ngClass]="cuota.saldoCuota <= 0 ? 'bg-emerald-100 text-emerald-800' : cuotaVencida(cuota) ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'">{{ cuota.saldoCuota <= 0 ? 'Pagada' : cuotaVencida(cuota) ? 'Vencida' : 'Pendiente' }} · {{ cuota.saldoCuota | number:'1.2-2' }} Bs</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="rounded-xl border border-gray-200 bg-white p-4">
+            <h3 class="mb-3 text-sm font-bold text-gray-900">Historial de pagos</h3>
+            <div *ngIf="pedido.pagos?.length; else sinPagos" class="divide-y divide-gray-100">
+              <article *ngFor="let pago of pedido.pagos" class="flex flex-wrap justify-between gap-2 py-3 first:pt-0 last:pb-0 text-sm">
+                <div><p class="font-semibold text-gray-800">{{ pago.fechaPago | date:'dd/MM/yyyy' }} · {{ pago.metodoPago }}</p><p *ngIf="pago.registradoPor" class="mt-1 text-xs text-gray-500">Registrado por {{ pago.registradoPor }}</p><p *ngIf="pago.observacion" class="mt-1 text-xs text-gray-500">{{ pago.observacion }}</p></div>
+                <span class="font-bold text-gray-900">{{ pago.monto | number:'1.2-2' }} Bs</span>
+              </article>
+            </div>
+            <ng-template #sinPagos><p class="text-sm text-gray-500">Aún no hay pagos registrados.</p></ng-template>
+          </section>
+
+          <form *ngIf="puedeEditarPedido() && pedido.saldoPendiente > 0 && pedido.estadoPedido !== 'CANCELADO'" id="pedido-pago-form" [formGroup]="pagoForm" (ngSubmit)="registrarPago()" class="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
+            <h3 class="text-sm font-bold text-gray-900">Registrar un abono</h3>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <label class="text-xs font-semibold text-gray-700">Monto (Bs)<input type="number" formControlName="monto" min="0.01" step="0.01" [max]="pedido.saldoPendiente" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></label>
+              <label class="text-xs font-semibold text-gray-700">Método<select formControlName="metodoPago" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"><option value="EFECTIVO">Efectivo</option><option value="QR">QR</option><option value="TRANSFERENCIA">Transferencia</option></select></label>
+              <label class="text-xs font-semibold text-gray-700">Observación<input type="text" formControlName="observacion" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></label>
+            </div>
+            <p *ngIf="errorPago" class="text-sm text-rose-700">{{ errorPago }}</p>
+            <p *ngIf="exitoPago" class="text-sm text-emerald-700">{{ exitoPago }}</p>
+          </form>
+        </section>
+      </ng-container>
+    </main>
+
+    <footer class="flex flex-shrink-0 justify-end gap-3 border-t border-gray-200 bg-gray-50 px-6 py-4">
+      <button type="button" (click)="cerrarModal()" [disabled]="guardandoCondiciones || guardandoDestino || guardandoPago" class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50">Cancelar</button>
+      <button *ngIf="modo === 'editar'" type="submit" form="pedido-condiciones-form" [disabled]="guardandoCondiciones || !puedeEditarCondicionesPago()" class="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50">{{ guardandoCondiciones ? 'Guardando...' : 'Guardar cambios' }}</button>
+      <button *ngIf="modo === 'ubicacion' && puedeEditarDestino()" type="submit" form="pedido-destino-form" [disabled]="guardandoDestino || destinoForm.invalid" class="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50">{{ guardandoDestino ? 'Guardando...' : 'Guardar ubicación' }}</button>
+      <button *ngIf="modo === 'pagos' && puedeEditarPedido() && pedido.saldoPendiente > 0 && pedido.estadoPedido !== 'CANCELADO'" type="submit" form="pedido-pago-form" [disabled]="guardandoPago || pagoForm.invalid" class="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50">{{ guardandoPago ? 'Registrando...' : 'Registrar abono' }}</button>
+    </footer>
+  </section>
 </div>

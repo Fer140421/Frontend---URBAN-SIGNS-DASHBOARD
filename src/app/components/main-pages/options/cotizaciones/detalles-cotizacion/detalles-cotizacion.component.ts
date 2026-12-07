@@ -1,3 +1,4 @@
+import { FormatoEstadoPipe } from '../../../../../shared/pipes/formato-estado.pipe';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -5,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 @Component({
   selector: 'app-detalles-cotizacion',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormatoEstadoPipe, CommonModule, FormsModule],
   templateUrl: './detalles-cotizacion.component.html',
   styleUrl: './detalles-cotizacion.component.css'
 })

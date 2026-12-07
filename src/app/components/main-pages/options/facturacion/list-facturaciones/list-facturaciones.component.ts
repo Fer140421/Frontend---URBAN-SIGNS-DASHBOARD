@@ -1,3 +1,4 @@
+import { FormatoEstadoPipe } from '../../../../../shared/pipes/formato-estado.pipe';
 import { Component, inject, Input, OnInit } from '@angular/core';
 import { SolicitudService } from '../../../../../core/services/solicitud/solicitud.service';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
@@ -17,7 +18,7 @@ import { ActionIconButtonComponent } from '../../../../../shared/components/acti
 @Component({
   selector: 'app-list-facturaciones',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, FormsModule, LoadingComponent, ViewToggleComponent,
+  imports: [FormatoEstadoPipe, CommonModule, ReactiveFormsModule, RouterModule, FormsModule, LoadingComponent, ViewToggleComponent,
     ResponsiveDataViewComponent, DataHeaderDirective, DataRowDirective, DataCardDirective, ActionIconButtonComponent],
   templateUrl: './list-facturaciones.component.html',
   styleUrl: './list-facturaciones.component.css'

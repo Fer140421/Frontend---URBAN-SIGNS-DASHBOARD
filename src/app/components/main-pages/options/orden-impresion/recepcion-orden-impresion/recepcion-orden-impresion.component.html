@@ -34,7 +34,6 @@
                 class="block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
                 <option value="PENDIENTE">Pendientes</option>
                 <option value="RECEPCIONADO">Recepcionado</option>
-                <option value="CANCELADO">Cancelados</option>
             </select>
         </div>
     </div>
@@ -43,8 +42,8 @@
 <!-- Tabla responsiva de Órdenes de Impresión -->
 <app-responsive-data-view [items]="ListOrdenImpresion" [mode]="viewMode" [loading]="isLoading" loadingLabel="Cargando órdenes" emptyTitle="No hay órdenes de impresión" emptyMessage="Las órdenes aparecerán aquí cuando sean creadas." tableMinWidth="66rem" [columns]="6">
     <ng-template appDataHeader><div class="grid grid-cols-[13rem_14rem_12rem_11rem_10rem_16rem] gap-4 items-center px-6 py-3"><span>Nro. orden</span><span>Responsable</span><span>Fecha emisión</span><span>Estado</span><span>Archivo</span><span class="text-center">Acciones</span></div></ng-template>
-    <ng-template appDataRow let-orden><div class="grid grid-cols-[13rem_14rem_12rem_11rem_10rem_16rem] gap-4 items-center px-6 py-4"><div class="flex items-center gap-3"><div class="w-10 h-10 flex-shrink-0 flex items-center justify-center bg-blue-100 rounded-lg"><i class="ph ph-printer text-blue-600 text-xl"></i></div><div class="min-w-0"><p class="font-bold text-gray-900 truncate">{{ orden.nroOrden }}</p><p class="text-xs text-gray-500">ID: {{ orden.idOrden }}</p></div></div><span class="text-sm font-medium text-gray-900 truncate">{{ orden.usuario?.userAcces || 'N/A' }}</span><div><p class="text-sm">{{ formatDate(orden.fechaEmision) }}</p><p class="text-xs text-gray-500">{{ formatTime(orden.fechaEmision) }}</p></div><span class="justify-self-start px-3 py-1 text-xs font-semibold rounded-full whitespace-nowrap" [ngClass]="{'bg-yellow-100 text-yellow-800': orden.estado === 'PENDIENTE','bg-blue-100 text-blue-800': orden.estado === 'EN_PROCESO' || orden.estado === 'RECEPCIONADO','bg-green-100 text-green-800': orden.estado === 'COMPLETADO','bg-red-100 text-red-800': orden.estado === 'CANCELADO'}">{{ orden.estado }}</span><div><app-action-icon-button *ngIf="orden.archivoAdjunto" label="Descargar archivo" icon="ph ph-download-simple" variant="primary" (action)="descargarArchivo(orden)"></app-action-icon-button><span *ngIf="!orden.archivoAdjunto" class="text-xs text-gray-400 italic">Sin archivo</span></div><div class="flex justify-center gap-2"><app-action-icon-button label="Ver detalles" icon="ph ph-eye" variant="primary" (action)="verDetalles(orden)"></app-action-icon-button><app-action-icon-button *ngIf="orden.estado === 'PENDIENTE'" label="Recepcionar orden" icon="ph ph-package" variant="warning" (action)="abrirModalRecepcion(orden)"></app-action-icon-button><app-action-icon-button *ngIf="orden.estado === 'PENDIENTE'" label="Iniciar trabajo" icon="ph ph-play-circle" variant="success"></app-action-icon-button><app-action-icon-button *ngIf="orden.estado === 'EN_PROCESO'" label="Marcar completado" icon="ph ph-check-circle" variant="success" (action)="completarTrabajo(orden)"></app-action-icon-button><app-action-icon-button label="Imprimir" icon="ph ph-printer" variant="neutral" (action)="imprimirOrden(orden)"></app-action-icon-button></div></div></ng-template>
-    <ng-template appDataCard let-orden><article class="h-full min-w-0 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col"><div class="p-4 border-b border-gray-100 flex items-start gap-3"><div class="w-12 h-12 flex-shrink-0 flex items-center justify-center bg-blue-100 rounded-lg"><i class="ph ph-printer text-blue-600 text-2xl"></i></div><div class="min-w-0 flex-1"><h3 class="font-semibold text-gray-900 break-all">{{ orden.nroOrden }}</h3><p class="text-xs text-gray-500 mt-1">ID: {{ orden.idOrden }}</p></div><span class="px-2.5 py-1 text-xs font-semibold rounded-full whitespace-nowrap" [ngClass]="{'bg-yellow-100 text-yellow-800': orden.estado === 'PENDIENTE','bg-blue-100 text-blue-800': orden.estado === 'EN_PROCESO' || orden.estado === 'RECEPCIONADO','bg-green-100 text-green-800': orden.estado === 'COMPLETADO','bg-red-100 text-red-800': orden.estado === 'CANCELADO'}">{{ orden.estado }}</span></div><div class="p-4 flex-1 space-y-3 text-sm"><div class="flex justify-between gap-3"><span class="text-gray-500">Responsable</span><span class="text-right break-all">{{ orden.usuario?.userAcces || 'N/A' }}</span></div><div class="flex justify-between gap-3"><span class="text-gray-500">Emisión</span><span>{{ formatDate(orden.fechaEmision) }} {{ formatTime(orden.fechaEmision) }}</span></div><div class="flex justify-between gap-3"><span class="text-gray-500">Archivo</span><app-action-icon-button *ngIf="orden.archivoAdjunto" label="Descargar archivo" icon="ph ph-download-simple" variant="primary" (action)="descargarArchivo(orden)"></app-action-icon-button><span *ngIf="!orden.archivoAdjunto" class="text-gray-400 italic">Sin archivo</span></div></div><footer class="px-4 py-3 border-t border-gray-100 bg-gray-50 flex justify-end gap-2"><app-action-icon-button label="Ver detalles" icon="ph ph-eye" variant="primary" (action)="verDetalles(orden)"></app-action-icon-button><app-action-icon-button *ngIf="orden.estado === 'PENDIENTE'" label="Recepcionar orden" icon="ph ph-package" variant="warning" (action)="abrirModalRecepcion(orden)"></app-action-icon-button><app-action-icon-button *ngIf="orden.estado === 'PENDIENTE'" label="Iniciar trabajo" icon="ph ph-play-circle" variant="success"></app-action-icon-button><app-action-icon-button *ngIf="orden.estado === 'EN_PROCESO'" label="Marcar completado" icon="ph ph-check-circle" variant="success" (action)="completarTrabajo(orden)"></app-action-icon-button><app-action-icon-button label="Imprimir" icon="ph ph-printer" variant="neutral" (action)="imprimirOrden(orden)"></app-action-icon-button></footer></article></ng-template>
+    <ng-template appDataRow let-orden><div class="grid grid-cols-[13rem_14rem_12rem_11rem_10rem_16rem] gap-4 items-center px-6 py-4"><div class="flex items-center gap-3"><div class="w-10 h-10 flex-shrink-0 flex items-center justify-center bg-blue-100 rounded-lg"><i class="ph ph-printer text-blue-600 text-xl"></i></div><div class="min-w-0"><p class="font-bold text-gray-900 truncate">{{ orden.nroOrden }}</p><p class="text-xs text-gray-500">Pedido #{{ orden.pedido?.idPedido || '—' }}</p></div></div><span class="text-sm font-medium text-gray-900 truncate">{{ orden.usuario?.userAcces || 'N/A' }}</span><div><p class="text-sm">{{ formatDate(orden.fechaEmision) }}</p><p class="text-xs text-gray-500">{{ formatTime(orden.fechaEmision) }}</p></div><span class="justify-self-start px-3 py-1 text-xs font-semibold rounded-full whitespace-nowrap" [ngClass]="{'bg-yellow-100 text-yellow-800': orden.estado === 'PENDIENTE','bg-blue-100 text-blue-800': orden.estado === 'RECEPCIONADO'}">{{ orden.estado | formatoEstado }}</span><div><button type="button" *ngIf="orden.archivoAdjunto" (click)="descargarArchivo(orden)" class="rounded border px-2 py-1 text-sm font-semibold">Descargar archivos de diseño</button><span *ngIf="!orden.archivoAdjunto" class="text-xs text-gray-400 italic">Sin archivo adjunto</span></div><div class="flex flex-wrap justify-center gap-2"><button type="button" (click)="verDetalles(orden)" class="rounded border px-2 py-1 text-sm font-semibold">Ver instrucciones</button><button type="button" *ngIf="orden.estado === 'PENDIENTE'" (click)="abrirModalRecepcion(orden)" class="rounded border px-2 py-1 text-sm font-semibold">Confirmar recepción</button><button type="button" *ngIf="orden.estado === 'RECEPCIONADO'" (click)="revertirRecepcion(orden)" class="rounded border px-2 py-1 text-sm font-semibold">Revertir recepción</button></div></div></ng-template>
+    <ng-template appDataCard let-orden><article class="h-full min-w-0 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col"><div class="p-4 border-b border-gray-100 flex items-start gap-3"><div class="w-12 h-12 flex-shrink-0 flex items-center justify-center bg-blue-100 rounded-lg"><i class="ph ph-printer text-blue-600 text-2xl"></i></div><div class="min-w-0 flex-1"><h3 class="font-semibold text-gray-900 break-all">{{ orden.nroOrden }}</h3><p class="text-xs text-gray-500 mt-1">Pedido #{{ orden.pedido?.idPedido || '—' }}</p></div><span class="px-2.5 py-1 text-xs font-semibold rounded-full whitespace-nowrap" [ngClass]="{'bg-yellow-100 text-yellow-800': orden.estado === 'PENDIENTE','bg-blue-100 text-blue-800': orden.estado === 'RECEPCIONADO'}">{{ orden.estado | formatoEstado }}</span></div><div class="p-4 flex-1 space-y-3 text-sm"><div class="flex justify-between gap-3"><span class="text-gray-500">Responsable</span><span class="text-right break-all">{{ orden.usuario?.userAcces || 'N/A' }}</span></div><div class="flex justify-between gap-3"><span class="text-gray-500">Emisión</span><span>{{ formatDate(orden.fechaEmision) }} {{ formatTime(orden.fechaEmision) }}</span></div><div class="flex justify-between gap-3"><span class="text-gray-500">Archivos de diseño</span><button type="button" *ngIf="orden.archivoAdjunto" (click)="descargarArchivo(orden)" class="rounded border px-2 py-1 text-sm font-semibold">Descargar archivos</button><span *ngIf="!orden.archivoAdjunto" class="text-gray-400 italic">Sin archivo adjunto</span></div></div><footer class="px-4 py-3 border-t border-gray-100 bg-gray-50 flex justify-end gap-2"><button type="button" (click)="verDetalles(orden)" class="rounded border px-2 py-1 text-sm font-semibold">Ver instrucciones</button><button type="button" *ngIf="orden.estado === 'PENDIENTE'" (click)="abrirModalRecepcion(orden)" class="rounded border px-2 py-1 text-sm font-semibold">Confirmar recepción</button><button type="button" *ngIf="orden.estado === 'RECEPCIONADO'" (click)="revertirRecepcion(orden)" class="rounded border px-2 py-1 text-sm font-semibold">Revertir recepción</button></footer></article></ng-template>
     <div dataViewFooter class="px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-gray-200 sm:px-6"><p class="text-sm text-gray-700">Mostrando <span class="font-medium">{{ totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1 }}</span> a <span class="font-medium">{{ Math.min(currentPage * pageSize, totalItems) }}</span> de <span class="font-medium">{{ totalItems }}</span> órdenes</p><nav class="inline-flex rounded-md shadow-sm -space-x-px"><button (click)="previousPage()" [disabled]="currentPage === 1" class="px-3 py-2 border rounded-l-md disabled:opacity-50"><i class="ph ph-caret-left"></i></button><button *ngFor="let page of getPages()" (click)="goToPage(page)" [ngClass]="page === currentPage ? 'bg-black border-black text-white' : 'bg-white border-gray-300 text-gray-500'" class="px-4 py-2 border text-sm">{{ page }}</button><button (click)="nextPage()" [disabled]="currentPage === totalPages" class="px-3 py-2 border rounded-r-md disabled:opacity-50"><i class="ph ph-caret-right"></i></button></nav></div>
 </app-responsive-data-view>
 
@@ -111,7 +110,7 @@
                             'bg-red-100 text-red-800': orden.estado === 'CANCELADO'
                         }" class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full">
                             <i class="ph ph-circle-wavy mr-1"></i>
-                            {{orden.estado}}
+                            {{orden.estado | formatoEstado}}
                         </span>
                     </td>
 
@@ -128,7 +127,7 @@
 
                     <!-- Acciones -->
                     <td data-label="Acciones" class="px-6 py-4 whitespace-nowrap text-center">
-                        <div class="flex justify-center gap-2">
+                        <div class="flex flex-wrap justify-center gap-2">
                             <button (click)="verDetalles(orden)" 
                                 title="Ver detalles y observaciones"
                                 class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all">
@@ -261,7 +260,7 @@
                         <label class="text-xs font-medium text-gray-500 uppercase">Estado Actual</label>
                         <p class="mt-1">
                             <span class="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs font-semibold rounded-full">
-                                {{selectedOrden?.estado}}
+                                {{ selectedOrden?.estado | formatoEstado }}
                             </span>
                         </p>
                     </div>
@@ -309,7 +308,7 @@
 
 <!-- Modal de Detalles -->
 <div *ngIf="isDetalleModalOpen" class="fixed inset-0 backdrop-blur-sm bg-white/10 flex items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
-    <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-auto transition-all duration-300 ease-out opacity-0 scale-95 animate-fade-in-modal">
+    <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-auto transition-all duration-300 ease-out max-h-[90vh] overflow-y-auto">
         <!-- Header del Modal -->
         <div class="flex items-center justify-between p-6 border-b border-gray-200">
             <div>
@@ -338,7 +337,7 @@
                             'bg-green-100 text-green-800': selectedOrden?.estado === 'COMPLETADO',
                             'bg-red-100 text-red-800': selectedOrden?.estado === 'CANCELADO'
                         }" class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full">
-                            {{selectedOrden?.estado}}
+                            {{ selectedOrden?.estado | formatoEstado }}
                         </span>
                     </p>
                 </div>
@@ -352,6 +351,12 @@
                 </div>
             </div>
 
+            <p *ngIf="selectedOrden?.clienteNombre"><strong>Cliente</strong> · {{selectedOrden.clienteNombre}}</p>
+            <article *ngFor="let t of selectedOrden?.detalles" class="rounded border p-3">
+                <h4 class="font-semibold">{{ t.nombreTrabajo }} · {{ t.cantidad }} unid.</h4>
+                <p>{{ t.material }} · {{ t.base }} {{ t.unidadBase }} × {{ t.altura }} {{ t.unidadAltura }}</p>
+                <p class="whitespace-pre-line">{{ t.observaciones || t.descripcion }}</p>
+            </article>
             <!-- Observaciones -->
             <div>
                 <label class="text-xs font-medium text-gray-500 uppercase">Observaciones / Instrucciones</label>
@@ -385,11 +390,6 @@
             <button (click)="closeDetalleModal()"
                 class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
                 Cerrar
-            </button>
-            <button *ngIf="selectedOrden?.estado === 'PENDIENTE'" 
-                class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors text-sm font-medium flex items-center">
-                <i class="ph ph-play-circle mr-2"></i>
-                Iniciar Trabajo
             </button>
             <button *ngIf="selectedOrden?.estado === 'EN_PROCESO'" 
                 (click)="completarTrabajo(selectedOrden); closeDetalleModal()"

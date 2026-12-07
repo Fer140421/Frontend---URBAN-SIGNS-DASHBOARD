@@ -42,7 +42,7 @@
               'bg-rose-50 text-rose-800 border-rose-200': modificacionForm.get('estado')?.value === 'CANCELADA' || modificacionForm.get('estado')?.value === 'RECHAZADO',
               'bg-gray-50 text-gray-800 border-gray-200': !modificacionForm.get('estado')?.value
             }" class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-semibold border">
-              {{ modificacionForm.get('estado')?.value || 'PENDIENTE' }}
+              {{ (modificacionForm.get('estado')?.value || 'PENDIENTE') | formatoEstado }}
             </span>
           </div>
 

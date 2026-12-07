@@ -116,7 +116,7 @@
                             'bg-green-100 text-green-800': data.estado === 'COTIZADA',
                             'bg-red-100 text-red-800': data.estado === 'CANCELADA',
                             'bg-yellow-100 text-yellow-800': data.estado === 'PENDIENTE'
-                        }">{{ data.estado }}</span>
+                        }">{{ data.estado | formatoEstado }}</span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-right">
                         <div class="inline-flex items-center justify-end gap-1">
@@ -180,7 +180,7 @@
                             'bg-green-100 text-green-800': data.estado === 'COTIZADA',
                             'bg-red-100 text-red-800': data.estado === 'CANCELADA',
                             'bg-yellow-100 text-yellow-800': data.estado === 'PENDIENTE'
-                        }">{{ data.estado }}</span>
+                        }">{{ data.estado | formatoEstado }}</span>
                     </header>
 
                     <div class="p-4 space-y-3 flex-1 min-w-0">
@@ -333,7 +333,7 @@
         'bg-red-100 text-red-800': data.estado === 'CANCELADA',
         'bg-yellow-100 text-yellow-800': data.estado === 'PENDIENTE'
     }">
-                                <strong>{{ data.estado }}</strong>
+                                <strong>{{ data.estado | formatoEstado }}</strong>
                             </td>
 
                             <!-- Acciones -->

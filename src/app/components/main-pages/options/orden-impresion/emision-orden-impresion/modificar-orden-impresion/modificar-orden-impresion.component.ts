@@ -3,8 +3,8 @@ import { OrdenImpresionService } from '../../../../../../core/services/orden-imp
 import { NotificationService } from '../../../../../../core/services/notification/notification.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CotizacionService } from '../../../../../../core/services/cotizacion/cotizacion.service';
 import { ConfirmModalService } from '../../../../../../core/services/confirm-modal/confirm-modal.service';
+import { FormatoEstadoPipe } from '../../../../../../shared/pipes/formato-estado.pipe';
 interface ArchivoAdjunto {
   nombre: string;
   tipo: string;
@@ -37,13 +37,12 @@ interface OrdenImpresion {
 @Component({
   selector: 'app-modificar-orden-impresion',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, FormatoEstadoPipe],
   templateUrl: './modificar-orden-impresion.component.html',
   styleUrl: './modificar-orden-impresion.component.css'
 })
 export class ModificarOrdenImpresionComponent {
   private ordenImpresionService = inject(OrdenImpresionService);
-  private cotizacionService = inject(CotizacionService);
   private notificacionService = inject(NotificationService);
   private confirmService = inject(ConfirmModalService);
 
@@ -66,8 +65,6 @@ export class ModificarOrdenImpresionComponent {
   };
 
   // Nueva propiedad para almacenar datos originales de la orden
-  ordenOriginal: any = null;
-  cotizacionData: any = null;
   cargando: boolean = false;
 
   archivoSubiendo = false;
@@ -81,6 +78,16 @@ export class ModificarOrdenImpresionComponent {
     { value: 'EN_PROCESO', label: 'En Proceso', color: 'bg-blue-100 text-blue-800' },
     { value: 'COMPLETADA', label: 'Completada', color: 'bg-green-100 text-green-800' },
     { value: 'CANCELADA', label: 'Cancelada', color: 'bg-red-100 text-red-800' }
+  ];
+
+  tiposTrabajo = [
+    { value: 'impresion', label: 'Impresión' },
+    { value: 'corte', label: 'Corte' },
+    { value: 'instalacion', label: 'Instalación' },
+    { value: 'diseno', label: 'Diseño' },
+    { value: 'efecto_espejo', label: 'Efecto Espejo' },
+    { value: 'efecto_esmeril', label: 'Efecto Esmeril' },
+    { value: 'laminado', label: 'Laminado' }
   ];
 
   tiposResolucion = [
@@ -102,144 +109,40 @@ export class ModificarOrdenImpresionComponent {
     this.eliminarArchivoExistente = false;
     this.cargando = true;
 
-    // 1. Obtener los detalles de la orden desde el backend
-    this.ordenImpresionService.getOrdenById(idOrden).subscribe({
-      next: (ordenData) => {
-        this.ordenOriginal = ordenData;
-
-        // 2. Ahora obtenemos la cotización asociada
-        const idCotizacion = ordenData.idCotizacion; // O como venga en tu JSON
-
-        if (idCotizacion) {
-          this.cargarCotizacionAsociada(idCotizacion, ordenData);
-        } else {
-          // Si no hay cotización, solo mapeamos la orden
-          this.mapearOrdenParaEdicion(ordenData);
-          this.cargando = false;
-        }
-      },
-      error: (error) => {
-        console.error('❌ Error al cargar orden:', error);
-        this.notificacionService.error('Error al cargar los datos de la orden');
+    this.ordenImpresionService.getFicha(idOrden).subscribe({
+      next: ficha => {
+        if (!this.mostrar || this.orden?.idOrden !== idOrden) return;
+        this.ordenImpresion = {
+          ...ficha, numeroOrden: ficha.nroOrden, fecha: ficha.fechaEmision?.slice(0, 10) || '',
+          estadoOrden: ficha.estado, observacionesGenerales: ficha.disenoCompletado ? (ficha.observaciones || '') : '', archivos: [],
+          trabajos: ficha.detalles.map((t: any) => {
+            const instrucciones = this.extraerCamposDeObservaciones(t.observaciones);
+            return {...t, ...instrucciones, descripcion: instrucciones.descripcion || '',
+              materialDescripcion: t.material || instrucciones.materialDescripcion, materiales: []};
+          })
+        };
+        if (ficha.archivoAdjunto) this.cargarArchivoExistente(ficha.archivoAdjunto);
         this.cargando = false;
+      },
+      error: () => {
+        if (!this.mostrar || this.orden?.idOrden !== idOrden) return;
+        this.cargando = false;
+        this.notificacionService.error('No se pudo cargar la ficha de impresión.');
         this.cerrarModal();
       }
     });
   }
 
   /**
-   * Carga la cotización asociada para obtener más detalles
-   */
-  cargarCotizacionAsociada(idCotizacion: number, ordenData: any): void {
-    this.cotizacionService.obtenerDetalleCotizacion(idCotizacion).subscribe({
-      next: (cotizacion) => {
-        this.cotizacionData = cotizacion;
-        this.mapearOrdenYCotizacion(ordenData, cotizacion);
-        this.cargando = false;
-      },
-      error: (error) => {
-        console.error('⚠️ Error al cargar cotización, continuando sin ella:', error);
-        // Aunque falle la cotización, mostramos la orden
-        this.mapearOrdenParaEdicion(ordenData);
-        this.cargando = false;
-      }
-    });
-  }
-
-  /**
-   * Mapea la orden y la cotización al formato del formulario
-   */
-  mapearOrdenYCotizacion(ordenData: any, cotizacion: any): void {
-    this.ordenImpresion = {
-      idOrden: ordenData.idOrden,
-      numeroOrden: ordenData.nroOrden,
-      fecha: ordenData.fechaEmision.split('T')[0],
-      codCotizacion: cotizacion.codCotizacion,
-      codSolicitud: cotizacion.codSolicitud,
-      clienteNombre: cotizacion.clienteNombre,
-      estadoCotizacion: cotizacion.estado,
-      estadoOrden: ordenData.estado,
-      observacionesGenerales: ordenData.observaciones || '',
-      trabajos: [],
-      archivos: []
-    };
-
-    // Mapear los detalles de la orden con los trabajos de cotización
-    if (ordenData.detalles && ordenData.detalles.length > 0) {
-      this.ordenImpresion.trabajos = ordenData.detalles.map((detalle: any) => {
-        // Buscar el trabajo correspondiente en la cotización
-        const trabajoCotizacion = cotizacion.trabajos?.find(
-          (t: any) => t.idCotizacionTrabajo === detalle.idCotizacionTrabajo
-        );
-
-        // Extraer descripción y resolución de las observaciones del detalle
-        const { descripcion, resolucion } = this.extraerCamposDeObservaciones(detalle.observaciones);
-
-        return {
-          // IDs necesarios
-          idDetalleOrden: detalle.idDetalleOrden, // Para actualizar después
-          idCotizacionTrabajo: detalle.idCotizacionTrabajo,
-
-          // Datos de la cotización (solo lectura)
-          nombreTrabajo: trabajoCotizacion?.nombreTrabajo || 'Trabajo sin nombre',
-          cantidad: trabajoCotizacion?.cantidad || 0,
-          base: trabajoCotizacion?.base || 0,
-          altura: trabajoCotizacion?.altura || 0,
-          unidadMedida: trabajoCotizacion?.unidadMedida || 'm',
-          areaTotal: trabajoCotizacion?.area_total || trabajoCotizacion?.areaTotal || 0,
-          materiales: this.mapearMateriales(trabajoCotizacion?.materiales || []),
-
-          // Campos editables (extraídos de observaciones)
-          descripcion: descripcion,
-          resolucion: resolucion
-        };
-      });
-    }
-
-    // Cargar archivo adjunto si existe
-    if (ordenData.archivoAdjunto) {
-      this.cargarArchivoExistente(ordenData.archivoAdjunto);
-    }
-
-  }
-
-  /**
-   * Mapea solo la orden (cuando no hay cotización disponible)
-   */
-  mapearOrdenParaEdicion(ordenData: any): void {
-    this.ordenImpresion = {
-      idOrden: ordenData.idOrden,
-      numeroOrden: ordenData.nroOrden,
-      fecha: ordenData.fechaEmision.split('T')[0],
-      codCotizacion: '',
-      codSolicitud: '',
-      clienteNombre: '',
-      estadoCotizacion: '',
-      estadoOrden: ordenData.estado,
-      observacionesGenerales: ordenData.observaciones || '',
-      trabajos: ordenData.detalles?.map((detalle: any) => ({
-        idDetalleOrden: detalle.idDetalleOrden,
-        idCotizacionTrabajo: detalle.idCotizacionTrabajo,
-        nombreTrabajo: 'Trabajo #' + detalle.idDetalleOrden,
-        ...this.extraerCamposDeObservaciones(detalle.observaciones),
-        materiales: []
-      })) || [],
-      archivos: []
-    };
-
-    if (ordenData.archivoAdjunto) {
-      this.cargarArchivoExistente(ordenData.archivoAdjunto);
-    }
-  }
-
-  /**
    * Extrae descripción y resolución de las observaciones guardadas
    */
-  extraerCamposDeObservaciones(observaciones: string): { descripcion: string; resolucion: string } {
+  extraerCamposDeObservaciones(observaciones: string): { descripcion: string; resolucion: string; materialDescripcion: string; tipoTrabajo: string } {
     let descripcion = '';
     let resolucion = '';
+    let materialDescripcion = '';
+    let tipoTrabajo = '';
 
-    if (!observaciones) return { descripcion, resolucion };
+    if (!observaciones) return { descripcion, resolucion, materialDescripcion, tipoTrabajo };
 
     const partes = observaciones.split(' | ');
 
@@ -252,10 +155,14 @@ export class ModificarOrdenImpresionComponent {
         if (resTexto.includes('1440')) resolucion = '1440';
         else if (resTexto.includes('720')) resolucion = '720';
         else if (resTexto.includes('Troquel')) resolucion = 'Troquel';
+      } else if (parte.startsWith('Tipo:')) {
+        tipoTrabajo = parte.slice(5).trim();
+      } else if (parte.startsWith('Materiales:')) {
+        materialDescripcion = parte.replace('Materiales:', '').trim();
       }
     });
 
-    return { descripcion, resolucion };
+    return { descripcion, resolucion, materialDescripcion, tipoTrabajo };
   }
 
   /**
@@ -294,7 +201,7 @@ export class ModificarOrdenImpresionComponent {
    * Guarda los cambios de la orden
    */
   guardarCambios(): void {
-    if (this.guardando) return;
+    if (this.guardando || this.cargando) return;
 
     if (!this.validarFormulario()) {
       return;
@@ -389,6 +296,7 @@ export class ModificarOrdenImpresionComponent {
 
   private construirObservacionesDetalle(trabajo: any): string {
     const partes: string[] = [];
+    if (trabajo.tipoTrabajo) partes.push(`Tipo: ${trabajo.tipoTrabajo}`);
 
     if (trabajo.descripcion) {
       partes.push(`Descripción: ${trabajo.descripcion}`);
@@ -407,11 +315,8 @@ export class ModificarOrdenImpresionComponent {
       partes.push(`Cantidad: ${trabajo.cantidad} unidades`);
     }
 
-    if (trabajo.materiales && trabajo.materiales.length > 0) {
-      const nombresMateriales = trabajo.materiales
-        .map((m: any) => m.nombreMaterial)
-        .join(', ');
-      partes.push(`Materiales: ${nombresMateriales}`);
+    if (trabajo.materialDescripcion) {
+      partes.push(`Materiales: ${trabajo.materialDescripcion}`);
     }
 
     return partes.join(' | ');

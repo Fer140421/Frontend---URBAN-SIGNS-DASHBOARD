@@ -50,7 +50,7 @@
               'bg-rose-50 text-rose-800 border-rose-200': cotizacion?.estado === 'CADUCADA' || cotizacion?.estado === 'RECHAZADO',
               'bg-blue-50 text-blue-800 border-blue-200': cotizacion?.estado === 'EN_PROCESO'
             }" class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-semibold border">
-              {{ cotizacion?.estado || 'PENDIENTE' }}
+              {{ (cotizacion?.estado || 'PENDIENTE') | formatoEstado }}
             </span>
           </div>
 

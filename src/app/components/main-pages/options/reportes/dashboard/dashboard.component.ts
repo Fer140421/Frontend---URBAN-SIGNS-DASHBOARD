@@ -1,3 +1,4 @@
+import { FormatoEstadoPipe } from '../../../../../shared/pipes/formato-estado.pipe';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Component, inject, OnInit } from '@angular/core';
@@ -16,7 +17,7 @@ import {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormatoEstadoPipe, CommonModule, FormsModule],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })

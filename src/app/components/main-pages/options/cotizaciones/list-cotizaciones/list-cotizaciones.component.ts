@@ -1,3 +1,4 @@
+import { FormatoEstadoPipe } from '../../../../../shared/pipes/formato-estado.pipe';
 import { Component, inject, Input } from '@angular/core';
 import { SolicitudService } from '../../../../../core/services/solicitud/solicitud.service';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
@@ -21,7 +22,7 @@ import pdfFonts from 'pdfmake/build/vfs_fonts';
 @Component({
   selector: 'app-list-cotizaciones',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, DetallesCotizacionComponent, ModificarCotizacionComponent,
+  imports: [FormatoEstadoPipe, CommonModule, FormsModule, RouterModule, DetallesCotizacionComponent, ModificarCotizacionComponent,
     LoadingComponent, ViewToggleComponent, HasPermissionDirective, HasRoleDirective, ResponsiveDataViewComponent,
     DataHeaderDirective, DataRowDirective, DataCardDirective, ActionIconButtonComponent],
   templateUrl: './list-cotizaciones.component.html',

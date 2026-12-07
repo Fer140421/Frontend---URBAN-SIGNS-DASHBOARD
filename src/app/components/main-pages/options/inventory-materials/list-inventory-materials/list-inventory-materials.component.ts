@@ -1,3 +1,4 @@
+import { FormatoEstadoPipe } from '../../../../../shared/pipes/formato-estado.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -18,7 +19,7 @@ import { finalize } from 'rxjs';
 @Component({
   selector: 'app-list-inventory-materials',
   standalone: true,
-  imports: [RouterModule, CommonModule, ReactiveFormsModule, FormsModule, LoadingComponent, ViewToggleComponent,
+  imports: [FormatoEstadoPipe, RouterModule, CommonModule, ReactiveFormsModule, FormsModule, LoadingComponent, ViewToggleComponent,
     ResponsiveDataViewComponent, DataHeaderDirective, DataRowDirective, DataCardDirective, ActionIconButtonComponent],
   templateUrl: './list-inventory-materials.component.html',
   styleUrl: './list-inventory-materials.component.css'

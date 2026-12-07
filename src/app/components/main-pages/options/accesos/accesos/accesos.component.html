@@ -45,12 +45,12 @@
                         <div class="min-w-0 flex items-center gap-4"><div class="w-12 h-12 rounded-full flex-shrink-0 bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-white font-semibold text-lg uppercase">{{ sesion.usuario.userAcces.charAt(0) }}</div><h3 class="font-semibold text-gray-900 truncate">{{ sesion.usuario.userAcces }}</h3></div>
                         <div class="min-w-0 space-y-1 text-sm"><div class="flex items-center gap-2"><i class="ph ph-browser text-gray-400"></i><span class="truncate">{{ sesion.dispositivo }}</span></div><div class="flex items-center gap-2"><i class="ph ph-globe text-gray-400"></i><span class="truncate text-gray-600">{{ sesion.ipDireccion }}</span></div></div>
                         <div class="space-y-1 text-sm"><div class="flex items-center gap-2"><i class="ph ph-sign-in text-green-500"></i><span>{{ sesion.loginInicio | date:'dd/MM/yyyy HH:mm' }}</span></div><div *ngIf="sesion.loginFin" class="flex items-center gap-2"><i class="ph ph-sign-out text-red-500"></i><span>{{ sesion.loginFin | date:'dd/MM/yyyy HH:mm' }}</span></div><div *ngIf="!sesion.loginFin" class="flex items-center gap-2 text-blue-600"><i class="ph ph-timer"></i><span>En curso</span></div><p *ngIf="sesion.loginFin" class="text-xs text-gray-500">Duración: {{ calcularDuracion(sesion.loginInicio, sesion.loginFin) }}</p></div>
-                        <div class="flex items-center justify-end gap-3"><span class="inline-flex px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap" [ngClass]="{'bg-green-100 text-green-800': sesion.estado === 'ACTIVO','bg-gray-100 text-gray-800': sesion.estado === 'CERRADO','bg-yellow-100 text-yellow-800': sesion.estado === 'EXPIRADO'}">{{ sesion.estado }}</span><app-action-icon-button label="Ver detalle de sesión" icon="ph ph-eye" variant="neutral" (action)="abrirDetalleSesion(sesion.idSesion)"></app-action-icon-button></div>
+                        <div class="flex items-center justify-end gap-3"><span class="inline-flex px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap" [ngClass]="{'bg-green-100 text-green-800': sesion.estado === 'ACTIVO','bg-gray-100 text-gray-800': sesion.estado === 'CERRADO','bg-yellow-100 text-yellow-800': sesion.estado === 'EXPIRADO'}">{{ sesion.estado | formatoEstado }}</span><app-action-icon-button label="Ver detalle de sesión" icon="ph ph-eye" variant="neutral" (action)="abrirDetalleSesion(sesion.idSesion)"></app-action-icon-button></div>
                     </div>
                 </ng-template>
                 <ng-template appDataCard let-sesion>
                     <article class="h-full min-w-0 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
-                        <div class="p-4 flex items-center gap-4 border-b border-gray-100"><div class="w-12 h-12 rounded-full flex-shrink-0 bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-white font-semibold text-lg uppercase">{{ sesion.usuario.userAcces.charAt(0) }}</div><div class="min-w-0 flex-1"><h3 class="font-semibold text-gray-900 break-all">{{ sesion.usuario.userAcces }}</h3><p class="text-xs text-gray-500 mt-1 break-all">{{ sesion.ipDireccion }}</p></div><span class="px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap" [ngClass]="{'bg-green-100 text-green-800': sesion.estado === 'ACTIVO','bg-gray-100 text-gray-800': sesion.estado === 'CERRADO','bg-yellow-100 text-yellow-800': sesion.estado === 'EXPIRADO'}">{{ sesion.estado }}</span></div>
+                        <div class="p-4 flex items-center gap-4 border-b border-gray-100"><div class="w-12 h-12 rounded-full flex-shrink-0 bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-white font-semibold text-lg uppercase">{{ sesion.usuario.userAcces.charAt(0) }}</div><div class="min-w-0 flex-1"><h3 class="font-semibold text-gray-900 break-all">{{ sesion.usuario.userAcces }}</h3><p class="text-xs text-gray-500 mt-1 break-all">{{ sesion.ipDireccion }}</p></div><span class="px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap" [ngClass]="{'bg-green-100 text-green-800': sesion.estado === 'ACTIVO','bg-gray-100 text-gray-800': sesion.estado === 'CERRADO','bg-yellow-100 text-yellow-800': sesion.estado === 'EXPIRADO'}">{{ sesion.estado | formatoEstado }}</span></div>
                         <div class="p-4 space-y-3 flex-1 text-sm min-w-0"><div class="flex gap-2 min-w-0"><i class="ph ph-browser text-gray-400 flex-shrink-0"></i><span class="break-words min-w-0">{{ sesion.dispositivo }}</span></div><div class="flex gap-2"><i class="ph ph-sign-in text-green-500"></i><span>{{ sesion.loginInicio | date:'dd/MM/yyyy HH:mm' }}</span></div><div *ngIf="sesion.loginFin" class="flex gap-2"><i class="ph ph-sign-out text-red-500"></i><span>{{ sesion.loginFin | date:'dd/MM/yyyy HH:mm' }}</span></div><div *ngIf="!sesion.loginFin" class="flex gap-2 text-blue-600"><i class="ph ph-timer"></i><span>En curso</span></div><p *ngIf="sesion.loginFin" class="pt-3 border-t border-gray-100 text-xs text-gray-500">Duración: {{ calcularDuracion(sesion.loginInicio, sesion.loginFin) }}</p></div>
                         <footer class="px-4 py-3 border-t border-gray-100 bg-gray-50 flex justify-end"><app-action-icon-button label="Ver detalle de sesión" icon="ph ph-eye" variant="neutral" (action)="abrirDetalleSesion(sesion.idSesion)"></app-action-icon-button></footer>
                     </article>
@@ -137,7 +137,7 @@
             'ph ph-x-circle text-gray-600': sesion.estado === 'CERRADO',
             'ph ph-warning text-yellow-600': sesion.estado === 'EXPIRADO'
         }"></i>
-                                {{ sesion.estado }}
+                                {{ sesion.estado | formatoEstado }}
                             </span>
 
                             <button (click)="abrirDetalleSesion(sesion.idSesion)" title="Ver detalle de sesión"
@@ -171,7 +171,7 @@
                                     'bg-gray-100 text-gray-800': sesion.estado === 'CERRADO',
                                     'bg-yellow-100 text-yellow-800': sesion.estado === 'EXPIRADO'
                                 }">
-                                {{ sesion.estado }}
+                                {{ sesion.estado | formatoEstado }}
                             </span>
                         </div>
 

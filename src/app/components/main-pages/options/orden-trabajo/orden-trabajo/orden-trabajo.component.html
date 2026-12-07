@@ -102,7 +102,7 @@
             <td class="px-6 py-4 whitespace-nowrap">
               <span class="inline-flex px-3 py-1 rounded-full text-xs font-bold border"
                 [ngClass]="getClaseEstado(pedido.estadoPedido)">
-                {{ pedido.estadoPedido }}
+                {{ pedido.estadoPedido | formatoEstado }}
               </span>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm">
@@ -136,7 +136,7 @@
                 </div>
                 <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold border"
                   [ngClass]="getClaseEstado(pedido.estadoPedido)">
-                  {{ pedido.estadoPedido }}
+                  {{ pedido.estadoPedido | formatoEstado }}
                 </span>
               </div>
               <h3 class="font-bold text-gray-900 text-base mb-2">{{ pedido.nombreCliente }}</h3>
@@ -219,7 +219,7 @@
           <p class="text-xs text-gray-500 uppercase font-semibold">Estado Operativo</p>
           <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold border mt-0.5"
             [ngClass]="getClaseEstado(pedidoSeleccionado.estadoPedido)">
-            {{ pedidoSeleccionado.estadoPedido }}
+            {{ pedidoSeleccionado.estadoPedido | formatoEstado }}
           </span>
         </div>
       </div>
@@ -244,14 +244,11 @@
               <h4 class="font-bold text-sm text-gray-900">
                 Item #{{ idx + 1 }}: {{ trabajo.nombre || 'Trabajo de Taller' }}
               </h4>
-              <span class="text-xs font-bold bg-yellow-100 text-yellow-800 px-2.5 py-0.5 rounded-full">
-                Subtotal: {{ trabajo.subtotal | number:'1.2-2' }} Bs
-              </span>
             </div>
 
             <div *ngFor="let etapa of trabajo.estadosEtapas" class="flex flex-wrap items-center gap-2 text-xs mb-3">
               <ng-container *ngIf="etapa.etapa === 'TALLER'">
-                <span class="font-semibold text-gray-700">Taller: {{ etapa.estado }}</span>
+                <span class="font-semibold text-gray-700">Taller: {{ etapa.estado | formatoEstado }}</span>
                 <button *ngIf="etapa.estado === 'PENDIENTE' && pedidoSeleccionado.estadoPedido !== 'ENTREGADO' && pedidoSeleccionado.estadoPedido !== 'CANCELADO'" type="button" [disabled]="guardandoEtapa !== null"
                   (click)="actualizarEtapaTaller(etapa, 'EN_PROCESO')" class="px-2 py-1 rounded border border-blue-300 text-blue-800 disabled:opacity-50">Iniciar</button>
                 <button *ngIf="etapa.estado !== 'COMPLETADO' && pedidoSeleccionado.estadoPedido !== 'ENTREGADO' && pedidoSeleccionado.estadoPedido !== 'CANCELADO'" type="button" [disabled]="guardandoEtapa !== null"
@@ -308,7 +305,7 @@
               <i class="ph ph-wrench text-blue-700 text-xl"></i>
               <div>
                 <p class="font-bold text-blue-900">Préstamo #{{ prestamo.idPrestamo }} • {{ prestamo.nombreEmpleado }}</p>
-                <p class="text-blue-700">Estado: {{ prestamo.estado }} • Fecha: {{ prestamo.fechaPrestamo | date:'dd/MM/yyyy HH:mm' }}</p>
+                <p class="text-blue-700">Estado: {{ prestamo.estado | formatoEstado }} • Fecha: {{ prestamo.fechaPrestamo | date:'dd/MM/yyyy HH:mm' }}</p>
               </div>
             </div>
             <span class="px-2.5 py-1 bg-white text-blue-800 font-bold rounded-lg border border-blue-200">

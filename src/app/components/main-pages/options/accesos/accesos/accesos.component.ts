@@ -1,3 +1,4 @@
+import { FormatoEstadoPipe } from '../../../../../shared/pipes/formato-estado.pipe';
 import { Component, inject, OnInit } from '@angular/core';
 import { SesionService } from '../../../../../core/services/sesion/sesion.service';
 import { SessionService } from '../../../../../core/services/session/session.service';
@@ -13,7 +14,7 @@ import { ActionIconButtonComponent } from '../../../../../shared/components/acti
 @Component({
   selector: 'app-accesos',
   standalone: true,
-  imports: [CommonModule, FormsModule, DetalleAccesoComponent, LoadingComponent, ViewToggleComponent,
+  imports: [FormatoEstadoPipe, CommonModule, FormsModule, DetalleAccesoComponent, LoadingComponent, ViewToggleComponent,
     ResponsiveDataViewComponent, DataHeaderDirective, DataRowDirective, DataCardDirective, ActionIconButtonComponent],
   templateUrl: './accesos.component.html',
   styleUrl: './accesos.component.css'

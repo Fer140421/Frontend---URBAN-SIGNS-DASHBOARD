@@ -10,7 +10,6 @@ export interface TrabajoDisponible {
   descripcionTrabajo: string;
   cantidad: number;
   areaTotal: number;
-  subtotal: number;
   yaProgramado: boolean;
 }
 
@@ -70,6 +69,7 @@ export interface PedidoResumen {
   cliente: string;
   cotizador?: string;
   fechaPedido: string;
+  fechaEntregaPrometida?: string;
   total: number;
   estadoPedido: string;
 }
@@ -140,6 +140,10 @@ export class PlanificacionService {
 
   obtenerTrabajosVencidos(): Observable<TrabajoProgramado[]> {
     return this.http.get<TrabajoProgramado[]>(`${this.apiUrl}/trabajos/vencidos`);
+  }
+
+  obtenerPedidosSinProgramar(): Observable<PedidoResumen[]> {
+    return this.http.get<PedidoResumen[]>(`${this.apiUrl}/pedidos-sin-programar`);
   }
 
 }

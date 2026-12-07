@@ -3,11 +3,12 @@ import { SolicitudService } from '../../../../../core/services/solicitud/solicit
 import { TrabajosService } from '../../../../../core/services/trabajos/trabajos.service';
 import { FormArray, FormBuilder, FormGroup, FormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { FormatoEstadoPipe } from '../../../../../shared/pipes/formato-estado.pipe';
 
 @Component({
   selector: 'app-visualizar',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, FormatoEstadoPipe],
   templateUrl: './visualizar.component.html',
   styleUrl: './visualizar.component.css'
 })

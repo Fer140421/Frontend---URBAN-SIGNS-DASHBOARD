@@ -1,3 +1,4 @@
+import { FormatoEstadoPipe } from '../../../../../shared/pipes/formato-estado.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
@@ -53,7 +54,7 @@ interface ColumnaKanban {
 @Component({
   selector: 'app-seguimiento',
   standalone: true,
-  imports: [CommonModule, FormsModule, LoadingComponent, ViewToggleComponent, ResponsiveDataViewComponent,
+  imports: [FormatoEstadoPipe, CommonModule, FormsModule, LoadingComponent, ViewToggleComponent, ResponsiveDataViewComponent,
     DataHeaderDirective, DataRowDirective, DataCardDirective, ActionIconButtonComponent],
   templateUrl: './seguimiento.component.html',
   styleUrl: './seguimiento.component.css'
@@ -92,10 +93,10 @@ export class SeguimientoComponent {
   filtroBusqueda: string = '';
   filtroEstado: string = '';
   filtroFecha: string = '';
-  filtroAreaTrabajo: string = '';
 
-  // Áreas de trabajo únicas
-  areasTrabajo: string[] = ['ENSAMBLAJE', 'ESTRUCTURAS', 'TALLER', 'EXTERNO'];
+  get pedidosSinProgramar(): PedidoResumen[] {
+    return this.pedidosPendientes;
+  }
 
   // Estadísticas
   estadisticas = {
@@ -118,7 +119,7 @@ export class SeguimientoComponent {
   // ✅ Formulario de nuevo trabajo con cotizador
   nuevoTrabajo = {
     idPedido: null as number | null,
-    areaTrabajo: 'ENSAMBLAJE',
+    areaTrabajo: '',
     idTrabajador: null as number | null,
     trabajador: '',
     cotizador: '',
@@ -134,7 +135,7 @@ export class SeguimientoComponent {
   }
 
   cargarEmpleadosActivos(): void {
-    this.employeeService.obtenerEmpleadosActivos().subscribe({
+    this.employeeService.obtenerEmpleadosTallerActivos().subscribe({
       next: (empleados) => {
         this.empleadosActivos = empleados;
       },
@@ -208,7 +209,7 @@ export class SeguimientoComponent {
 
   cargarPedidosPendientes(): void {
     this.cargandoPedidos = true;
-    this.pedidosService.obtenerPedidosPendientes().subscribe({
+    this.planificacionService.obtenerPedidosSinProgramar().subscribe({
       next: (pedidos) => {
         this.pedidosPendientes = pedidos;
         this.cargandoPedidos = false;
@@ -267,10 +268,6 @@ export class SeguimientoComponent {
 
     if (this.filtroEstado) {
       resultados = resultados.filter(trabajo => trabajo.estado === this.filtroEstado);
-    }
-
-    if (this.filtroAreaTrabajo) {
-      resultados = resultados.filter(trabajo => trabajo.areaTrabajo === this.filtroAreaTrabajo);
     }
 
     if (this.filtroFecha) {
@@ -341,27 +338,27 @@ export class SeguimientoComponent {
     });
   }
 
-  abrirModalNuevoTrabajo(): void {
+  abrirModalNuevoTrabajo(idPedido?: number): void {
     if (!this.planificacionActual) {
       this.notificationService.error('No hay planificación activa');
       return;
     }
 
-    const fechaPorDefecto = this.diasSemana.length > 0 ? this.diasSemana[0].fechaStr : this.formatearFechaISO(new Date());
-
     this.nuevoTrabajo = {
       idPedido: null,
-      areaTrabajo: 'ENSAMBLAJE',
+      areaTrabajo: '',
       idTrabajador: null,
       trabajador: '',
       cotizador: '',
-      fechaProgramada: fechaPorDefecto,
+      fechaProgramada: '',
       horaProgramada: '',
       observaciones: ''
     };
 
-    this.pedidoSeleccionado = null;
+    this.pedidoSeleccionado = idPedido ?? null;
+    this.nuevoTrabajo.idPedido = idPedido ?? null;
     this.trabajosDisponibles = [];
+    if (idPedido) this.onPedidoSeleccionado(idPedido);
     this.mostrarModalNuevoTrabajo = true;
   }
 
@@ -552,7 +549,7 @@ export class SeguimientoComponent {
 
   getClaseFechaEntrega(fechaProgramada: string): string {
     const hoy = new Date();
-    const fecha = new Date(fechaProgramada);
+    const fecha = this.parseFechaLocal(fechaProgramada);
     const diffTime = fecha.getTime() - hoy.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
@@ -563,9 +560,10 @@ export class SeguimientoComponent {
   }
 
   calcularDiasRestantes(fechaProgramada: string): string {
+    if (!fechaProgramada) return 'Sin fecha oficial de entrega';
     const hoy = new Date();
     hoy.setHours(0, 0, 0, 0);
-    const fecha = new Date(fechaProgramada);
+    const fecha = this.parseFechaLocal(fechaProgramada);
     fecha.setHours(0, 0, 0, 0);
     const diffTime = fecha.getTime() - hoy.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -575,6 +573,12 @@ export class SeguimientoComponent {
     if (diffDays > 1) return `En ${diffDays} días`;
     if (diffDays === -1) return 'Ayer';
     return `Hace ${Math.abs(diffDays)} días`;
+  }
+
+  parseFechaLocal(fecha: string): Date {
+    if (!fecha) return new Date(NaN);
+    const [year, month, day] = fecha.slice(0, 10).split('-').map(Number);
+    return new Date(year, month - 1, day);
   }
 
   getIniciales(nombre: string): string {
@@ -628,7 +632,6 @@ export class SeguimientoComponent {
       'NOMBRE DEL CLIENTE',
       'COTIZADOR',
       'BREVE DESCRIPCIÓN DEL TRABAJO',
-      'ÁREA REQUERIDA',
       'DIRECCIÓN DE COLOCADOS / CONTACTO',
       'NOMBRE DEL TRABAJADOR',
       ...this.diasSemana.map(d => d.nombre.toUpperCase()),
@@ -649,7 +652,6 @@ export class SeguimientoComponent {
         `"${(t.cliente || '').replace(/"/g, '""')}"`,
         `"${(t.cotizador || '').replace(/"/g, '""')}"`,
         `"${(t.descripcionTrabajo || '').replace(/"/g, '""')}"`,
-        `"${(t.areaTrabajo || '').replace(/"/g, '""')}"`,
         `"${(t.direccion || '').replace(/"/g, '""')}"`,
         `"${(t.trabajador || '').replace(/"/g, '""')}"`,
         ...diasCols.map(c => `"${c}"`),

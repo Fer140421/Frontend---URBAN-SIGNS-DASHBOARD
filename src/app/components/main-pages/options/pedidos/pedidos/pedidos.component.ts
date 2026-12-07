@@ -1,11 +1,11 @@
-import { Component, inject, ViewChild } from '@angular/core';
+﻿import { Component, inject, ViewChild } from '@angular/core';
 import { NotificationService } from '../../../../../core/services/notification/notification.service';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Category } from '../../../../../core/models/category/category.model';
 import { CategoryService } from '../../../../../core/services/category/category.service';
 import { CommonModule } from '@angular/common';
 import { PedidosService } from '../../../../../core/services/pedidos/pedidos.service';
-import { VerDetallesComponent } from "../ver-detalles/ver-detalles.component";
+import { VerDetallesComponent, type ModoModalPedido } from "../ver-detalles/ver-detalles.component";
 import { CompletarPedidoComponent } from "../completar-pedido/completar-pedido.component";
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 import { ViewToggleComponent } from '../../../../../shared/components/view-toggle/view-toggle.component';
@@ -14,6 +14,11 @@ import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 import { finalize } from 'rxjs';
 import { FormatoEstadoPipe, formatearEstado, obtenerClaseEstadoPedido, obtenerClaseEstadoPago } from '../../../../../shared/pipes/formato-estado.pipe';
+import { LoginService } from '../../../../../core/services/login/login.service';
+import pdfMake from 'pdfmake/build/pdfmake';
+import pdfFonts from 'pdfmake/build/vfs_fonts';
+
+(pdfMake as any).vfs = (pdfFonts as any).vfs;
 
 @Component({
   selector: 'app-pedidos',
@@ -33,6 +38,7 @@ export class PedidosComponent {
   obtenerClaseEstadoPago = obtenerClaseEstadoPago;
 
   notificationService = inject(NotificationService)
+  private loginService = inject(LoginService);
   private pedidoService = inject(PedidosService);
   fb = inject(FormBuilder);
 
@@ -65,12 +71,21 @@ export class PedidosComponent {
   totalPages = 0;
   mostrarModalVisualizacion = false;
   mostrarModalCompletar = false;
+  modoModalPedido: ModoModalPedido = 'ver';
 
   cotizacionSeleccionada: any;
   pedidoSeleccionado: any;
 
 
   constructor(private categoryService: CategoryService) { }
+
+  puedeEditarPedido(): boolean {
+    return this.loginService.hasRole('OFICINA') || this.loginService.hasPermission('PEDIDO_EDITAR');
+  }
+
+  puedeRegistrarEntrega(): boolean {
+    return this.loginService.hasAnyRole(['OFICINA', 'TALLER']) || this.loginService.hasPermission('PEDIDO_EDITAR');
+  }
 
   ngOnInit(): void {
     this.initForm();
@@ -168,11 +183,12 @@ export class PedidosComponent {
   }
 
 
-  visualizarModal(pedido: any): void {
+  visualizarModal(pedido: any, modo: ModoModalPedido = 'ver'): void {
     this.cargandoAccion = true;
     this.pedidoService.obtenerDetallesPedido(pedido.idPedido).subscribe({
       next: (detalle) => {
-        this.pedidoSeleccionado = detalle;
+        this.pedidoSeleccionado = { ...detalle, nombreCliente: pedido.nombreCliente, codCotizacion: pedido.codCotizacion };
+        this.modoModalPedido = modo;
         this.mostrarModalVisualizacion = true;
         this.cargandoAccion = false;
       },
@@ -180,6 +196,82 @@ export class PedidosComponent {
         this.cargandoAccion = false;
         console.error('Error al cargar detalle:', err);
         this.notificationService.error('No se pudo cargar el detalle del pedido');
+      }
+    });
+  }
+
+  generarNotaVenta(pedidoResumen: any): void {
+    this.cargandoAccion = true;
+    this.pedidoService.obtenerDetallesPedido(pedidoResumen.idPedido).pipe(
+      finalize(() => this.cargandoAccion = false)
+    ).subscribe({
+      next: detalle => {
+        const pagos = (detalle.pagos || []).map((pago: any) => [
+          pago.fechaPago || '—', pago.metodoPago || '—', `${Number(pago.monto || 0).toFixed(2)} Bs`,
+          [pago.registradoPor ? `Registrado por: ${pago.registradoPor}` : '', pago.observacion || ''].filter(Boolean).join(' · ')
+        ]);
+        const trabajos = (detalle.cotizacion?.trabajos || []).map((trabajo: any) => [
+          trabajo.nombre || `Trabajo #${trabajo.idCotizacionTrabajo}`,
+          `${Number(trabajo.subtotal || 0).toFixed(2)} Bs`,
+          (trabajo.etapas || []).join(', ') || '—'
+        ]);
+        const cuotas = (detalle.cuotas || []).map((cuota: any) => [
+          `Cuota ${cuota.numeroCuota}`, cuota.fechaVencimiento || '—',
+          `${Number(cuota.montoPagado || 0).toFixed(2)} / ${Number(cuota.monto || 0).toFixed(2)} Bs`,
+          `${Number(cuota.saldoCuota || 0).toFixed(2)} Bs`
+        ]);
+        const doc: any = {
+          pageSize: 'A4', pageMargins: [40, 48, 40, 54],
+          content: [
+            { text: 'URBAN SIGNS', style: 'brand' },
+            { text: 'NOTA DE VENTA', style: 'title' },
+            { text: 'Comprobante interno del pedido', style: 'subtitle' },
+            { canvas: [{ type: 'line', x1: 0, y1: 4, x2: 515, y2: 4, lineWidth: 1, lineColor: '#d1d5db' }], margin: [0, 8, 0, 14] },
+            { columns: [
+              { text: [{ text: 'Pedido: ', bold: true }, `#${detalle.idPedido}`] },
+              { text: [{ text: 'Fecha: ', bold: true }, detalle.fechaPedido || '—'], alignment: 'right' }
+            ] },
+            { text: [{ text: 'Cliente: ', bold: true }, pedidoResumen.nombreCliente || '—'], margin: [0, 8, 0, 2] },
+            { text: [{ text: 'Cotización: ', bold: true }, detalle.cotizacion?.codCotizacion || '—'] },
+            { text: [{ text: 'Estado del pedido: ', bold: true }, detalle.estadoPedido || '—'] },
+            { text: [{ text: 'Dirección de entrega: ', bold: true }, detalle.direccionDestino || 'Pendiente de registrar'], margin: [0, 2, 0, 2] },
+            ...(detalle.latitudDestino != null && detalle.longitudDestino != null
+              ? [{ text: `Ubicación en mapa: ${detalle.latitudDestino}, ${detalle.longitudDestino}`, fontSize: 9, color: '#4b5563', margin: [0, 0, 0, 10] }]
+              : [{ text: 'Ubicación en mapa: Pendiente de registrar', fontSize: 9, color: '#9ca3af', margin: [0, 0, 0, 10] }]),
+            { text: 'TRABAJOS DEL PEDIDO', style: 'section' },
+            { table: { headerRows: 1, widths: ['*', 95, 135], body: [[{ text: 'Trabajo', bold: true }, { text: 'Subtotal', bold: true }, { text: 'Etapas', bold: true }], ...(trabajos.length ? trabajos : [['Sin detalle', '—', '—']])] }, layout: 'lightHorizontalLines', fontSize: 9 },
+            { text: 'RESUMEN DE PAGO', style: 'section' },
+            { columns: [
+              { text: `Total: ${Number(detalle.totalPedido || 0).toFixed(2)} Bs`, bold: true },
+              { text: `Pagado: ${Number(detalle.anticipo || 0).toFixed(2)} Bs`, alignment: 'center' },
+              { text: `Saldo: ${Number(detalle.saldoPendiente || 0).toFixed(2)} Bs`, alignment: 'right', bold: true }
+            ] },
+            { text: `Modalidad: ${detalle.modalidadPago || 'CONTADO'}${detalle.numeroCuotas ? ` · ${detalle.numeroCuotas} cuotas` : ''}`, margin: [0, 6, 0, 4] },
+            ...(detalle.acuerdoPago ? [{ text: `Acuerdo: ${detalle.acuerdoPago}`, fontSize: 9, margin: [0, 0, 0, 6] }] : []),
+            ...(detalle.fechaEntregaReal ? [{ text: `Entrega registrada: ${new Date(detalle.fechaEntregaReal).toLocaleString('es-BO')}`, margin: [0, 4, 0, 2] }] : []),
+            ...(detalle.recibidoPor ? [{ text: `Recibió: ${detalle.recibidoPor}`, margin: [0, 0, 0, 2] }] : []),
+            ...(detalle.observacionEntrega ? [{ text: `Observación de entrega: ${detalle.observacionEntrega}`, fontSize: 9, margin: [0, 0, 0, 4] }] : []),
+            ...(cuotas.length ? [
+              { text: 'CALENDARIO DE CUOTAS', style: 'section' },
+              { table: { headerRows: 1, widths: [90, 95, '*', 85], body: [[{ text: 'Cuota', bold: true }, { text: 'Vencimiento', bold: true }, { text: 'Pagado / total', bold: true }, { text: 'Pendiente', bold: true }], ...cuotas] }, layout: 'lightHorizontalLines', fontSize: 8 }
+            ] : []),
+            { table: { headerRows: 1, widths: [75, 95, 90, '*'], body: [[{ text: 'Fecha', bold: true }, { text: 'Método', bold: true }, { text: 'Monto', bold: true }, { text: 'Observación', bold: true }], ...(pagos.length ? pagos : [['—', 'Sin pagos registrados', '—', '—']])] }, layout: 'lightHorizontalLines', fontSize: 8 },
+            { text: 'Documento interno del sistema. No constituye factura fiscal.', style: 'notice', margin: [0, 22, 0, 0] }
+          ],
+          styles: {
+            brand: { fontSize: 11, bold: true, color: '#b45309', characterSpacing: 1 },
+            title: { fontSize: 22, bold: true, margin: [0, 4, 0, 0] },
+            subtitle: { fontSize: 10, color: '#6b7280' },
+            section: { fontSize: 11, bold: true, margin: [0, 16, 0, 7], color: '#111827' },
+            notice: { fontSize: 8, color: '#6b7280', alignment: 'center', italics: true }
+          }, defaultStyle: { font: 'Roboto', fontSize: 10 },
+          footer: (page: number, pages: number) => ({ text: `Urban Signs · Pedido #${detalle.idPedido} · Página ${page} de ${pages}`, alignment: 'center', fontSize: 8, color: '#9ca3af', margin: [0, 18, 0, 0] })
+        };
+        pdfMake.createPdf(doc).download(`nota-venta-pedido-${detalle.idPedido}.pdf`);
+      },
+      error: err => {
+        console.error('Error al preparar nota de venta:', err);
+        this.notificationService.error('No se pudo generar el PDF del pedido.');
       }
     });
   }
@@ -201,11 +293,23 @@ export class PedidosComponent {
     });
   }
 
+  completarPedidoDesdeDetalle(pedido: any): void {
+    this.mostrarModalVisualizacion = false;
+    this.pedidoSeleccionado = pedido;
+    this.mostrarModalCompletar = true;
+  }
+
+  volverADestinoDesdeEntrega(): void {
+    this.mostrarModalCompletar = false;
+    if (this.pedidoSeleccionado) this.visualizarModal(this.pedidoSeleccionado, 'ubicacion');
+  }
+
   manejarCompletacionPedido(datos: {
     pedidoId: number;
     pagoFinal?: any;
     fotoArchivo?: File;
     observacionEntrega?: string;
+    recibidoPor?: string;
     idEmpleado?: number;
   }): void {
     if (this.isProcessing) return;
@@ -220,6 +324,9 @@ export class PedidosComponent {
       }
       if (datos.observacionEntrega) {
         formData.append('observacion', datos.observacionEntrega);
+      }
+      if (datos.recibidoPor) {
+        formData.append('recibidoPor', datos.recibidoPor);
       }
       if (datos.pagoFinal) {
         formData.append('monto', datos.pagoFinal.monto.toString());
@@ -257,6 +364,9 @@ export class PedidosComponent {
       if (datos.observacionEntrega) {
         payload.observacionEntrega = datos.observacionEntrega;
       }
+      if (datos.recibidoPor) {
+        payload.recibidoPor = datos.recibidoPor;
+      }
       if (datos.idEmpleado) {
         payload.idEmpleado = datos.idEmpleado;
       }
@@ -283,23 +393,5 @@ export class PedidosComponent {
     }
   }
 
-  verFactura(idPedido: number): void {
-    this.cargandoAccion = true;
-    this.pedidoService.obtenerFactura(idPedido).subscribe({
-      next: (factura) => {
-        this.cargandoAccion = false;
-        if (factura && factura.urlQr) {
-          // Abrir la URL en una nueva pestaña
-          window.open(factura.urlQr, '_blank');
-        } else {
-          this.notificationService.error('La factura existe pero no tiene URL válida.');
-        }
-      },
-      error: (err) => {
-        this.cargandoAccion = false;
-        console.error(err);
-        this.notificationService.error('No se encontró factura para este pedido.');
-      }
-    });
-  }
 }
+

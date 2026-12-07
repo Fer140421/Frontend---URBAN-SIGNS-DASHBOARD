@@ -84,6 +84,10 @@ export class EmployeeService {
     return this.http.get<Empleado[]>(`${this.apiUrl}/activos`, { withCredentials: true });
   }
 
+  obtenerEmpleadosTallerActivos(): Observable<Empleado[]> {
+    return this.http.get<Empleado[]>(`${this.apiUrl}/activos/taller`, { withCredentials: true });
+  }
+
   getEmployeeList(
     page: number = 0,
     size: number = 10,

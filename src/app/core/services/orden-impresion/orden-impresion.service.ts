@@ -13,12 +13,13 @@ export class OrdenImpresionService {
   private apiUrl = `${environment.API_URL}/ordenes-impresion`;
   constructor(private http: HttpClient) { }
 
-  getOrdenesPaginadas(page: number, size: number): Observable<any> {
+  getOrdenesPaginadas(page: number, size: number, disenoCompletado?: boolean): Observable<any> {
     const params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString());
 
-    return this.http.get<any>(this.apiUrl + '/listOrdenImpresion', { params });
+    const filtros = disenoCompletado === undefined ? params : params.set('disenoCompletado', String(disenoCompletado));
+    return this.http.get<any>(this.apiUrl + '/listOrdenImpresion', { params: filtros });
   }
 
   /**
@@ -82,6 +83,14 @@ export class OrdenImpresionService {
   /**
    * Obtiene una orden por ID
    */
+  getFicha(id: number): Observable<any> {
+    return this.http.get(`${this.apiUrl}/${id}/ficha`);
+  }
+
+  pedidosSinOrden(): Observable<{idPedido: number; idCotizacion: number; codCotizacion: string}[]> {
+    return this.http.get<{idPedido: number; idCotizacion: number; codCotizacion: string}[]>(`${this.apiUrl}/pedidos-sin-orden`);
+  }
+
   getOrdenById(idOrden: number): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/detalle-orden-impresion/${idOrden}`);
   }

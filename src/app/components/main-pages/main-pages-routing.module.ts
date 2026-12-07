@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+﻿import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { ListClientsComponent } from './options/clients/list-clients/list-clients.component';
 import { ListInventoryMaterialsComponent } from './options/inventory-materials/list-inventory-materials/list-inventory-materials.component';
@@ -32,8 +32,6 @@ import { RecepcionOrdenImpresionComponent } from './options/orden-impresion/rece
 import { RegistrarOrdenImpresionComponent } from './options/orden-impresion/emision-orden-impresion/registrar-orden-impresion/registrar-orden-impresion.component';
 import { VerDetallesComponent } from './options/pedidos/ver-detalles/ver-detalles.component';
 import { ModificarOrdenImpresionComponent } from './options/orden-impresion/emision-orden-impresion/modificar-orden-impresion/modificar-orden-impresion.component';
-import { FacturacionComponent } from './options/facturacion/facturacion/facturacion.component';
-import { ListFacturacionesComponent } from './options/facturacion/list-facturaciones/list-facturaciones.component';
 import { CompletarPedidoComponent } from './options/pedidos/completar-pedido/completar-pedido.component';
 import { DashboardComponent } from './options/reportes/dashboard/dashboard.component';
 import { RolePermissionsComponent } from './options/role-permissions/role-permissions/role-permissions.component';
@@ -219,18 +217,6 @@ const routes: Routes = [
     canActivate: [permissionGuard], data: { permissions: ['PRESTAMO_CREAR'] }
   },
 
-  // --- Facturación ---
-  {
-    path: 'list-facturacion',
-    component: ListFacturacionesComponent,
-    canActivate: [permissionGuard], data: { permissions: ['FACTURACION_VER'] }
-  },
-  {
-    path: 'registrar-facturacion',
-    component: FacturacionComponent,
-    canActivate: [permissionGuard], data: { permissions: ['FACTURACION_CREAR'] }
-  },
-
   // --- Sistema y Perfil ---
   {
     path: 'perfil',
@@ -252,3 +238,4 @@ const routes: Routes = [
   exports: [RouterModule]
 })
 export class MainPagesRoutingModule { }
+

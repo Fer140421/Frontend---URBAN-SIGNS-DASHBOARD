@@ -89,7 +89,7 @@
                             'bg-yellow-100 text-yellow-800': prestamo.estado === 'Prestado',
                             'bg-green-100 text-green-800': prestamo.estado === 'Entregado',
                             'bg-red-100 text-red-800': prestamo.estado === 'Anulada'
-                        }">{{ prestamo.estado }}</span>
+                        }">{{ prestamo.estado | formatoEstado }}</span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-right">
                         <div class="inline-flex items-center justify-end gap-1">
@@ -124,7 +124,7 @@
                             'bg-yellow-100 text-yellow-800': prestamo.estado === 'Prestado',
                             'bg-green-100 text-green-800': prestamo.estado === 'Entregado',
                             'bg-red-100 text-red-800': prestamo.estado === 'Anulada'
-                        }">{{ prestamo.estado }}</span>
+                        }">{{ prestamo.estado | formatoEstado }}</span>
                     </header>
 
                     <div class="p-4 space-y-3 flex-1 min-w-0">
@@ -227,7 +227,7 @@
       'bg-yellow-100': prestamo.estado === 'Prestado',
       'bg-green-100': prestamo.estado === 'Entregado'
     }">
-                            <strong>{{ prestamo.estado }}</strong>
+                            <strong>{{ prestamo.estado | formatoEstado }}</strong>
                         </td>
                         <td data-label="Acciones" class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-3">
                             <!-- Editar -->
@@ -507,7 +507,7 @@
                         'bg-green-100 text-green-700': prestamoSeleccionado?.estado === 'Entregado',
                         'bg-red-100 text-red-700': prestamoSeleccionado?.estado === 'Anulado'
                     }">
-                    {{ prestamoSeleccionado?.estado }}
+                    {{ prestamoSeleccionado?.estado | formatoEstado }}
                 </span>
             </div>
 

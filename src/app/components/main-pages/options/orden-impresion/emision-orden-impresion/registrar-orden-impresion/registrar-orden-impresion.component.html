@@ -40,7 +40,7 @@
                             <span class="px-2 py-1 rounded-full text-xs font-semibold" [ngClass]="ordenImpresion.estadoCotizacion === 'APROBADA' ? 'bg-green-100 text-green-800' : 
                                              ordenImpresion.estadoCotizacion === 'RECHAZADA' ? 'bg-red-100 text-red-800' :
                                              'bg-blue-100 text-blue-800'">
-                                {{ordenImpresion.estadoCotizacion}}
+                                {{ ordenImpresion.estadoCotizacion | formatoEstado }}
                             </span>
                         </div>
                     </div>
@@ -83,16 +83,15 @@
                                 <span class="text-2xl mr-2">📦</span>
                                 <h3 class="font-bold text-gray-800">Materiales Asociados</h3>
                             </div>
-                            <div *ngIf="trabajo.materiales.length > 0" class="space-y-2">
-                                <div *ngFor="let material of trabajo.materiales"
-                                    class="bg-white p-3 rounded-lg shadow-sm border border-blue-200 flex items-center">
-                                    <span class="text-blue-600 mr-2">•</span>
-                                    <span class="font-medium text-gray-800">{{material.nombreMaterial}}</span>
-                                </div>
+                            <div *ngIf="trabajo.materialDescripcion; else sinMaterialCotizado"
+                                class="bg-white p-3 rounded-lg shadow-sm border border-blue-200 text-sm text-gray-800 whitespace-pre-line">
+                                {{ trabajo.materialDescripcion }}
                             </div>
-                            <div *ngIf="trabajo.materiales.length === 0" class="text-gray-500 text-center py-3 italic">
+                            <ng-template #sinMaterialCotizado>
+                              <div class="text-gray-500 text-center py-3 italic">
                                 Sin materiales asociados
-                            </div>
+                              </div>
+                            </ng-template>
                         </div>
 
                         <!-- Dimensiones -->
@@ -144,7 +143,7 @@
                                     placeholder="Ej: Banner azul con letras blancas y amarillas, fondo degradado, logo en esquina superior derecha..."></textarea>
                             </div>
 
-                            <!-- Resolución -->
+                                <!-- Resolución -->
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center">
                                     <span

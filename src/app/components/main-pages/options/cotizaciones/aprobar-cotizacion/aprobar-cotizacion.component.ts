@@ -364,7 +364,6 @@ export class AprobarCotizacionComponent implements OnInit {
       this.mostrarError('Registre las condiciones de pago acordadas con el cliente.');
       return;
     }
-
     const latitudDestino = this.pagoForm.get('latitudDestino')?.value;
     const longitudDestino = this.pagoForm.get('longitudDestino')?.value;
     if ((latitudDestino === null || latitudDestino === '') !== (longitudDestino === null || longitudDestino === '')) {

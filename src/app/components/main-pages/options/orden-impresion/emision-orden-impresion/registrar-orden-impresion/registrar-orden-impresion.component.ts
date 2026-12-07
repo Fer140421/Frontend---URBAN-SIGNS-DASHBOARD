@@ -1,3 +1,4 @@
+import { FormatoEstadoPipe } from '../../../../../../shared/pipes/formato-estado.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -39,7 +40,7 @@ interface OrdenImpresion {
 @Component({
   selector: 'app-registrar-orden-impresion',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [FormatoEstadoPipe, CommonModule, ReactiveFormsModule, FormsModule],
   templateUrl: './registrar-orden-impresion.component.html',
   styleUrl: './registrar-orden-impresion.component.css'
 })
@@ -147,7 +148,8 @@ export class RegistrarOrdenImpresionComponent {
           observaciones: '',
 
           // Materiales
-          materiales: this.mapearMateriales(trabajo.materiales || [])
+          materiales: this.mapearMateriales(trabajo.materiales || []),
+          materialDescripcion: trabajo.material || ''
         };
 
         return detalle;
@@ -279,7 +281,7 @@ export class RegistrarOrdenImpresionComponent {
 
           // Redirigir después de 2 segundos
           setTimeout(() => {
-            this.router.navigate(['/ordenes-impresion']);
+            this.router.navigate(['/home/emision-ordenes-impresion']);
           }, 2000);
         },
         error: (error) => {
@@ -323,12 +325,9 @@ export class RegistrarOrdenImpresionComponent {
       partes.push(`Cantidad: ${trabajo.cantidad} unidades`);
     }
 
-    // Materiales
-    if (trabajo.materiales && trabajo.materiales.length > 0) {
-      const nombresMateriales = trabajo.materiales
-        .map((m: any) => m.nombreMaterial)
-        .join(', ');
-      partes.push(`Materiales: ${nombresMateriales}`);
+    // Descripción del material cotizado, independiente del inventario.
+    if (trabajo.materialDescripcion) {
+      partes.push(`Materiales: ${trabajo.materialDescripcion}`);
     }
 
     return partes.join(' | ');
@@ -505,6 +504,6 @@ export class RegistrarOrdenImpresionComponent {
   }
 
   volverACotizaciones() {
-    this.router.navigate(['/cotizaciones']);
+    this.router.navigate(['/home/emision-ordenes-impresion']);
   }
 }

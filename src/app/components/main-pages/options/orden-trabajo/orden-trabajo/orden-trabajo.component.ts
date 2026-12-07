@@ -1,3 +1,4 @@
+import { FormatoEstadoPipe } from '../../../../../shared/pipes/formato-estado.pipe';
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -14,7 +15,7 @@ import { LoadingComponent } from '../../../../../shared/loading/loading/loading.
 @Component({
   selector: 'app-orden-trabajo',
   standalone: true,
-  imports: [
+  imports: [FormatoEstadoPipe, 
     CommonModule,
     FormsModule,
     RouterModule,

@@ -1,3 +1,4 @@
+import { FormatoEstadoPipe } from '../../../../../shared/pipes/formato-estado.pipe';
 import { Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
@@ -8,7 +9,7 @@ import { TrabajosService } from '../../../../../core/services/trabajos/trabajos.
 @Component({
   selector: 'app-modificar-cotizacion',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [FormatoEstadoPipe, CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './modificar-cotizacion.component.html',
   styleUrl: './modificar-cotizacion.component.css'
 })

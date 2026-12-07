@@ -1,3 +1,4 @@
+import { FormatoEstadoPipe } from '../../../../../shared/pipes/formato-estado.pipe';
 import { Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -11,7 +12,7 @@ import { ClienteBusquedaDTO } from '../../../../../core/models/Clientes/busqueda
 @Component({
   selector: 'app-modificar-solicitud',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [FormatoEstadoPipe, CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './modificar-solicitud.component.html',
   styleUrl: './modificar-solicitud.component.css'
 })

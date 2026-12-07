@@ -1,3 +1,4 @@
+import { FormatoEstadoPipe } from '../../../../../shared/pipes/formato-estado.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +12,7 @@ import { GoogleMapPickerComponent } from '../../../../../shared/components/googl
 @Component({
   selector: 'app-revision-pagos',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, GoogleMapPickerComponent],
+  imports: [FormatoEstadoPipe, CommonModule, FormsModule, RouterLink, GoogleMapPickerComponent],
   templateUrl: './revision-pagos.component.html'
 })
 export class RevisionPagosComponent implements OnInit {

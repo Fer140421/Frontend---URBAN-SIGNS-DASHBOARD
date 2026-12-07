@@ -1,10 +1,11 @@
+import { FormatoEstadoPipe } from '../../../../../../shared/pipes/formato-estado.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
 
 @Component({
   selector: 'app-detalles-pedido',
   standalone: true,
-  imports: [CommonModule],
+  imports: [FormatoEstadoPipe, CommonModule],
   templateUrl: './detalles-pedido.component.html',
   styleUrl: './detalles-pedido.component.css'
 })

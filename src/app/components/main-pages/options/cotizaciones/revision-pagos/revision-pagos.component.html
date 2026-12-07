@@ -52,7 +52,7 @@
     <div *ngFor="let item of historial" class="flex flex-wrap items-center justify-between gap-3 border-t pt-3 text-sm">
       <div>
         <strong>{{ item.nombreCliente }} · {{ item.codigoCotizacion }}</strong>
-        <p class="text-gray-600">Bs. {{ item.montoDeclarado | number:'1.2-2' }} · {{ item.estado }} · {{ item.enviadoEn | date:'dd/MM/yyyy HH:mm' }}</p>
+        <p class="text-gray-600">Bs. {{ item.montoDeclarado | number:'1.2-2' }} · {{ item.estado | formatoEstado }} · {{ item.enviadoEn | date:'dd/MM/yyyy HH:mm' }}</p>
       </div>
       <a [href]="item.urlComprobante" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-700 underline">Ver comprobante</a>
     </div>

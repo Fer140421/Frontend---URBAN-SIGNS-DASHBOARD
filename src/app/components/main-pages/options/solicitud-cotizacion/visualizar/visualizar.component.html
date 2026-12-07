@@ -39,7 +39,7 @@
                         'bg-rose-50 text-rose-800 border-rose-200': solicitud?.estado === 'RECHAZADO' || solicitud?.estado === 'CANCELADA',
                         'bg-gray-50 text-gray-800 border-gray-200': !solicitud?.estado
                     }" class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-semibold border">
-                        {{ solicitud?.estado || 'PENDIENTE' }}
+                        {{ (solicitud?.estado || 'PENDIENTE') | formatoEstado }}
                     </span>
                 </div>
 

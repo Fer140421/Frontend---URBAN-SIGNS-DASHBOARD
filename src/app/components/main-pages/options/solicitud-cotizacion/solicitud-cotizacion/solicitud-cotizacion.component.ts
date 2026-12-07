@@ -37,6 +37,7 @@ export class SolicitudCotizacionComponent {
   private busquedaClientesId = 0;
   clientes: any[] = [];
   clientesFiltrados: ClienteBusquedaDTO[] = [];
+  indiceClienteActivo = 0;
   listTrabajos: any[] = [];
   clienteSeleccionado: any | null = null;
   trabajosDisponibles: any[] = [];
@@ -189,6 +190,32 @@ export class SolicitudCotizacionComponent {
     this.terminoBusqueda = false;
     this.errorBusquedaClientes = false;
     this.clientesFiltrados = [];
+    this.indiceClienteActivo = 0;
+  }
+
+  manejarTecladoBusqueda(event: KeyboardEvent): void {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      event.stopPropagation();
+
+      if (this.buscandoClientes) return;
+      if (this.clientesFiltrados.length > 0) {
+        const indice = Math.min(this.indiceClienteActivo, this.clientesFiltrados.length - 1);
+        this.seleccionarCliente(this.clientesFiltrados[indice]);
+      } else {
+        this.onBuscar();
+      }
+      return;
+    }
+
+    if (this.clientesFiltrados.length === 0) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.indiceClienteActivo = (this.indiceClienteActivo + 1) % this.clientesFiltrados.length;
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.indiceClienteActivo = (this.indiceClienteActivo - 1 + this.clientesFiltrados.length) % this.clientesFiltrados.length;
+    }
   }
 
   onBuscar(): void {
@@ -205,6 +232,7 @@ export class SolicitudCotizacionComponent {
     this.terminoBusqueda = false;
     this.errorBusquedaClientes = false;
     this.clientesFiltrados = [];
+    this.indiceClienteActivo = 0;
 
     this.clienteService.buscarClientes(q).pipe(
       finalize(() => {
@@ -216,6 +244,7 @@ export class SolicitudCotizacionComponent {
       next: (data) => {
         if (busquedaActual !== this.busquedaClientesId) return;
         this.clientesFiltrados = data;
+        this.indiceClienteActivo = 0;
         this.terminoBusqueda = true;
       },
       error: (err) => {

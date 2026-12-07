@@ -1,3 +1,4 @@
+import { FormatoEstadoPipe } from '../../../../../shared/pipes/formato-estado.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, inject, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -20,7 +21,7 @@ import { finalize } from 'rxjs';
 @Component({
   selector: 'app-list-cotizacion',
   standalone: true,
-  imports: [
+  imports: [FormatoEstadoPipe, 
     CommonModule,
     FormsModule,
     RouterModule,

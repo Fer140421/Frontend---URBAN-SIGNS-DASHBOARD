@@ -11,17 +11,18 @@ import { ResponsiveDataViewComponent } from '../../../../../shared/components/re
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 import { finalize } from 'rxjs';
+import { FormatoEstadoPipe } from '../../../../../shared/pipes/formato-estado.pipe';
 
 @Component({
   selector: 'app-recepcion-orden-impresion',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, LoadingComponent, ViewToggleComponent,
-    ResponsiveDataViewComponent, DataHeaderDirective, DataRowDirective, DataCardDirective, ActionIconButtonComponent],
+    ResponsiveDataViewComponent, DataHeaderDirective, DataRowDirective, DataCardDirective, ActionIconButtonComponent, FormatoEstadoPipe],
   templateUrl: './recepcion-orden-impresion.component.html',
   styleUrl: './recepcion-orden-impresion.component.css'
 })
 export class RecepcionOrdenImpresionComponent {
-  viewMode: 'list' | 'cards' = 'list';
+  viewMode: 'list' | 'cards' = 'cards';
   notificationService = inject(NotificationService);
   private pedidoService = inject(PedidosService);
   private ordenImpresionService = inject(OrdenImpresionService);
@@ -67,6 +68,7 @@ export class RecepcionOrdenImpresionComponent {
           this.isLoading = false;
         },
         error: (error) => {
+          this.isLoading = false;
           this.notificationService.error('Error al cargar las órdenes de impresión');
           console.error('Error:', error);
         }
@@ -118,6 +120,7 @@ export class RecepcionOrdenImpresionComponent {
         this.isLoading = false;
       },
       error: (error) => {
+        this.isLoading = false;
         this.notificationService.error('Error al filtrar órdenes');
         console.error('Error:', error);
       }
@@ -174,6 +177,12 @@ export class RecepcionOrdenImpresionComponent {
   verDetalles(orden: any) {
     this.selectedOrden = orden;
     this.isDetalleModalOpen = true;
+    this.ordenImpresionService.getFicha(orden.idOrden).subscribe({
+      next: ficha => {
+        if (this.isDetalleModalOpen && this.selectedOrden?.idOrden === orden.idOrden) this.selectedOrden = ficha;
+      },
+      error: () => this.notificationService.error('No se pudieron cargar las instrucciones por trabajo.')
+    });
   }
 
   closeDetalleModal() {
@@ -206,6 +215,23 @@ export class RecepcionOrdenImpresionComponent {
       },
       error: (error) => {
         this.notificationService.error('Error al recepcionar la orden');
+        console.error('Error:', error);
+      }
+    });
+  }
+
+  revertirRecepcion(orden: any) {
+    if (this.isProcessing || !orden?.idOrden || orden.estado !== 'RECEPCIONADO') return;
+    this.isProcessing = true;
+    this.ordenImpresionService.cambiarEstado(orden.idOrden, 'PENDIENTE').pipe(
+      finalize(() => this.isProcessing = false)
+    ).subscribe({
+      next: () => {
+        this.notificationService.success(`Se revirtió la recepción de ${orden.nroOrden}`);
+        this.loadOrdenImpresion();
+      },
+      error: (error) => {
+        this.notificationService.error('No se pudo revertir la recepción');
         console.error('Error:', error);
       }
     });

@@ -37,6 +37,7 @@ export class CompletarPedidoComponent {
     pagoFinal?: PagoRegistro;
     fotoArchivo?: File;
     observacionEntrega?: string;
+    recibidoPor?: string;
     idEmpleado?: number;
   }>();
 
@@ -51,11 +52,13 @@ export class CompletarPedidoComponent {
   fotoArchivo: File | null = null;
   fotoPreview: string | null = null;
   observacionEntrega: string = '';
+  recibidoPor: string = '';
   idEmpleadoEntrega: number | null = null;
   empleadosActivos: Empleado[] = [];
 
   confirmarCompletacion: boolean = false;
   procesando: boolean = false;
+  @Output() volverADestino = new EventEmitter<void>();
 
   ngOnInit(): void {
     this.employeeService.obtenerEmpleadosActivos().subscribe({
@@ -102,6 +105,7 @@ export class CompletarPedidoComponent {
     this.fotoArchivo = null;
     this.fotoPreview = null;
     this.observacionEntrega = '';
+    this.recibidoPor = '';
     this.idEmpleadoEntrega = null;
   }
 
@@ -110,10 +114,19 @@ export class CompletarPedidoComponent {
    */
   puedeCompletar(): boolean {
     if (!this.pedido || this.pedido.estadoPedido !== 'FINALIZADO' || !this.fotoArchivo || !this.confirmarCompletacion) return false;
+    if (this.requiereInstalacion() && !this.tieneDestinoInstalacion()) return false;
     const saldo = Number(this.pedido.saldoPendiente) || 0;
     const monto = Number(this.pagoFinal.monto) || 0;
     if (monto < 0 || monto > saldo) return false;
     return (this.pedido.modalidadPago || 'CONTADO') !== 'CONTADO' || saldo - monto <= 0.001;
+  }
+
+  requiereInstalacion(): boolean {
+    return !!this.pedido?.cotizacion?.trabajos?.some((trabajo: any) => trabajo.etapas?.includes('INSTALACION'));
+  }
+
+  tieneDestinoInstalacion(): boolean {
+    return !!this.pedido?.direccionDestino && this.pedido?.latitudDestino != null && this.pedido?.longitudDestino != null;
   }
 
 
@@ -157,6 +170,7 @@ export class CompletarPedidoComponent {
       pedidoId: this.pedido.idPedido,
       fotoArchivo: this.fotoArchivo || undefined,
       observacionEntrega: this.observacionEntrega || undefined,
+      recibidoPor: this.recibidoPor.trim() || undefined,
       idEmpleado: this.idEmpleadoEntrega ? Number(this.idEmpleadoEntrega) : undefined,
       pagoFinal: this.pagoFinal.monto > 0 ? {
         monto: this.pagoFinal.monto,

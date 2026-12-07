@@ -1,3 +1,4 @@
+import { FormatoEstadoPipe } from '../../../../../shared/pipes/formato-estado.pipe';
 import { Component, inject, OnInit } from '@angular/core';
 import { CotizacionService } from '../../../../../core/services/cotizacion/cotizacion.service';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -43,7 +44,7 @@ interface Solicitud {
 @Component({
   selector: 'app-registrar-cotizacion',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [FormatoEstadoPipe, CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './registrar-cotizacion.component.html',
   styleUrl: './registrar-cotizacion.component.css'
 })

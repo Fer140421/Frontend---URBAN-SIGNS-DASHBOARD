@@ -16,7 +16,7 @@
               Solicitud {{ solicitud?.codSolicitud || '...' }}
             </span>
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200 capitalize">
-              Estado: {{ solicitud?.estado?.toLowerCase() || 'pendiente' }}
+              Estado: {{ (solicitud?.estado || 'PENDIENTE') | formatoEstado }}
             </span>
           </div>
           <p class="text-xs sm:text-sm text-gray-500 mt-1">

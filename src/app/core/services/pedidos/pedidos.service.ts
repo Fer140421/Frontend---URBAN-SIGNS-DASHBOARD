@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment'
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
@@ -55,6 +55,11 @@ export class PedidosService {
     return this.http.put<any>(`${this.apiUrl}/${idPedido}/destino`, request, { withCredentials: true, context });
   }
 
+  actualizarCondicionesPago(idPedido: number, request: { modalidadPago: 'CONTADO' | 'CUOTAS' | 'CREDITO'; numeroCuotas?: number | null; primerVencimiento?: string | null; vencimientoCredito?: string | null; acuerdoPago?: string | null }): Observable<any> {
+    const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Actualizando condiciones del pedido...');
+    return this.http.put<any>(`${this.apiUrl}/${idPedido}/condiciones-pago`, request, { withCredentials: true, context });
+  }
+
   actualizarEtapa(idPedido: number, idEtapa: number, estado: 'PENDIENTE' | 'EN_PROCESO' | 'COMPLETADO'): Observable<any> {
     const context = new HttpContext().set(TRANSACTION_MESSAGE, 'Actualizando etapa del pedido...');
     return this.http.put<any>(`${this.apiUrl}/${idPedido}/etapas/${idEtapa}`, { estado }, { withCredentials: true, context });
@@ -74,10 +79,6 @@ export class PedidosService {
     return this.http.get<TrabajoDisponible[]>(`${this.apiUrl}/${idPedido}/trabajos-disponibles`);
   }
 
-  obtenerFactura(idPedido: number): Observable<any> {
-    const urlFacturacion = this.apiUrl.replace('/pedidos', '/facturacion');
-    return this.http.get<any>(`${urlFacturacion}/pedido/${idPedido}`);
-  }
 
   obtenerPedidosListosParaEntrega(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/listos-para-entrega`, { withCredentials: true });
@@ -88,3 +89,4 @@ export class PedidosService {
     return this.http.post<any>(`${this.apiUrl}/${idPedido}/registrar-entrega`, formData, { withCredentials: true, context });
   }
 }
+

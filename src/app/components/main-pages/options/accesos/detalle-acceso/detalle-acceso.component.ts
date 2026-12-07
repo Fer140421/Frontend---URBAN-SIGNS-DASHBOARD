@@ -1,3 +1,4 @@
+import { FormatoEstadoPipe } from '../../../../../shared/pipes/formato-estado.pipe';
 import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
 import { SesionDetalle, SessionService } from '../../../../../core/services/session/session.service';
 import { CommonModule } from '@angular/common';
@@ -6,7 +7,7 @@ import { FormsModule } from '@angular/forms';
 @Component({
   selector: 'app-detalle-acceso',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormatoEstadoPipe, CommonModule, FormsModule],
   templateUrl: './detalle-acceso.component.html',
   styleUrl: './detalle-acceso.component.css'
 })

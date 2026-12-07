@@ -1,4 +1,4 @@
-<!-- Modal de Completar Entrega -->
+﻿<!-- Modal de Completar Entrega -->
 <div class="fixed inset-0 backdrop-blur-sm bg-black/60 flex items-center justify-center z-50 p-4 transition-opacity duration-300 ease-in-out"
     *ngIf="mostrar">
     <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] overflow-hidden flex flex-col border border-gray-200 animate-fade-in-modal">
@@ -36,12 +36,28 @@
                 <div class="text-xs">
                     <p class="font-bold text-blue-950">Confirmación de Entrega al Cliente</p>
                     <p class="text-blue-800 mt-0.5">
-                        Al confirmar, el pedido pasará formalmente a estado <strong>Entregado</strong>.
-                        {{ pedido?.saldoPendiente > 0 ? 'Primero debe registrar el pago del saldo pendiente.' : 'El pedido ya se encuentra completamente pagado.' }}
+                        Al confirmar, el pedido pasarÃ¡ de <strong>Finalizado (listo)</strong> a <strong>Entregado</strong> y se guardarÃ¡ la evidencia.
+                        <span *ngIf="pedido?.saldoPendiente > 0 && (pedido?.modalidadPago || 'CONTADO') === 'CONTADO'"> El saldo al contado debe quedar pagado antes de entregar.</span>
+                        <span *ngIf="pedido?.saldoPendiente > 0 && pedido?.modalidadPago !== 'CONTADO'"> Puede registrar un cobro ahora o entregar segÃºn el acuerdo de pago.</span>
+                        <span *ngIf="pedido?.saldoPendiente <= 0"> El pedido estÃ¡ completamente pagado.</span>
                     </p>
                 </div>
             </div>
 
+            <div class="rounded-xl border p-4" [ngClass]="requiereInstalacion() && !tieneDestinoInstalacion() ? 'border-rose-300 bg-rose-50' : 'border-gray-200 bg-white'">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wide text-gray-700">Dirección de entrega / instalación</p>
+                        <p class="mt-1 text-sm text-gray-900">{{ pedido?.direccionDestino || 'Dirección pendiente de registrar' }}</p>
+                        <p *ngIf="pedido?.latitudDestino != null && pedido?.longitudDestino != null" class="mt-1 text-xs text-gray-600">Mapa: {{ pedido.latitudDestino }}, {{ pedido.longitudDestino }}</p>
+                    </div>
+                    <a *ngIf="pedido?.latitudDestino != null && pedido?.longitudDestino != null" [href]="'https://www.google.com/maps?q=' + pedido.latitudDestino + ',' + pedido.longitudDestino" target="_blank" rel="noopener noreferrer" class="shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-xs font-semibold text-gray-700">Abrir mapa</a>
+                </div>
+                <div *ngIf="requiereInstalacion() && !tieneDestinoInstalacion()" class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    <p class="text-xs font-semibold text-rose-800">Este pedido incluye instalación. Registra dirección y punto en el mapa antes de continuar.</p>
+                    <button type="button" (click)="volverADestino.emit()" class="rounded-lg bg-rose-700 px-3 py-2 text-xs font-semibold text-white">Registrar destino</button>
+                </div>
+            </div>
             <!-- Fila de Metadatos Rápidos (4 Tarjetas) -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <!-- Estado Actual -->
@@ -297,6 +313,9 @@
                 </div>
 
                 <!-- Observaciones de la entrega -->
+                <label class="block text-xs font-semibold text-gray-700">Persona que recibió (opcional)
+                    <input type="text" [(ngModel)]="recibidoPor" maxlength="150" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" placeholder="Nombre de quien recibió el pedido">
+                </label>
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1.5">
                         Observaciones de Entrega / Instalación <span class="text-gray-400 font-normal">(Opcional)</span>
@@ -351,3 +370,5 @@
 
     </div>
 </div>
+
+
