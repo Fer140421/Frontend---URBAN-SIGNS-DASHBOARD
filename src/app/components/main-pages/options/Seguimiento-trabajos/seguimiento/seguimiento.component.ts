@@ -85,6 +85,36 @@ export class SeguimientoComponent {
   pedidoSeleccionado: number | null = null;
   cargandoPedidos = false;
   isProcessing = false;
+  detalleSeguimiento: any = null;
+  cargandoDetalle = false;
+  readonly tiposEtapa = ['DISENO', 'IMPRESION', 'TALLER', 'INSTALACION'];
+
+  verSeguimiento(idPedido: number): void {
+    this.detalleSeguimiento = null;
+    this.cargandoDetalle = true;
+    this.pedidosService.obtenerDetallesPedido(idPedido).pipe(finalize(() => this.cargandoDetalle = false)).subscribe({
+      next: detalle => this.detalleSeguimiento = detalle,
+      error: () => this.notificationService.error('No se pudo cargar el seguimiento del pedido')
+    });
+  }
+
+  estadoEtapa(trabajo: any, tipo: string): string {
+    const etapa = (trabajo.estadosEtapas || []).find((e: any) => e.etapa === tipo);
+    return etapa ? etapa.estado.replace('_', ' ') : 'No aplica';
+  }
+
+  nombreEtapa(tipo: string): string {
+    return ({ DISENO: 'Diseño', IMPRESION: 'Impresión', TALLER: 'Taller', INSTALACION: 'Instalación' } as Record<string, string>)[tipo];
+  }
+
+  iconoEtapa(tipo: string): string {
+    return ({ DISENO: 'ph-palette', IMPRESION: 'ph-printer', TALLER: 'ph-wrench', INSTALACION: 'ph-map-pin' } as Record<string, string>)[tipo];
+  }
+
+  requiereImpresion(): boolean {
+    return (this.detalleSeguimiento?.cotizacion?.trabajos || []).some((t: any) =>
+      (t.estadosEtapas || []).some((e: any) => e.etapa === 'IMPRESION'));
+  }
 
   // Operarios
   empleadosActivos: Empleado[] = [];
@@ -526,7 +556,7 @@ export class SeguimientoComponent {
         this.calcularEstadisticas();
         this.aplicarFiltros();
         this.cargarPedidosPendientes();
-        this.notificationService.success('Trabajo completado ✓. Si era el último del pedido, pasó a estado Listo para Entrega.');
+        this.notificationService.success('Trabajo de taller completado. El pedido estará listo cuando se completen las etapas correspondientes.');
       },
       error: (err) => {
         console.error('Error al completar:', err);

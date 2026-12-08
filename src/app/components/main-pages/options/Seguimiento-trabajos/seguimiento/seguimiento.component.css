@@ -1,3 +1,63 @@
+.etapas-seguimiento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 24px 16px 20px;
+  margin: 0;
+  list-style: none;
+}
+
+.etapa-seguimiento {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  min-width: 0;
+}
+
+.etapa-seguimiento:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: calc(50% + 28px);
+  width: calc(100% - 56px);
+  height: 2px;
+  background: #e2e8f0;
+}
+
+.etapa-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 20px;
+}
+
+.etapa-texto { display: flex; flex-direction: column; gap: 3px; margin-top: 9px; }
+.etapa-nombre { font-size: 13px; font-weight: 700; color: #334155; }
+.etapa-estado { font-size: 12px; color: #64748b; }
+.etapa-completada .etapa-icono { background: #d1fae5; color: #047857; border-color: #a7f3d0; }
+.etapa-completada .etapa-estado { color: #047857; }
+.etapa-proceso .etapa-icono { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+.etapa-proceso .etapa-estado { color: #1d4ed8; }
+.etapa-pendiente .etapa-icono { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+.etapa-pendiente .etapa-estado { color: #b45309; }
+.etapa-no-aplica .etapa-icono { background: #f8fafc; color: #94a3b8; }
+.etapa-no-aplica .etapa-nombre, .etapa-no-aplica .etapa-estado { color: #94a3b8; }
+
+@media (max-width: 480px) {
+  .etapas-seguimiento { display: flex; flex-direction: column; gap: 0; padding: 16px; }
+  .etapa-seguimiento { flex-direction: row; text-align: left; gap: 12px; min-height: 58px; }
+  .etapa-seguimiento:not(:last-child)::after { top: 50px; left: 20px; width: 2px; height: 16px; }
+  .etapa-icono { flex: 0 0 42px; }
+  .etapa-texto { margin-top: 0; }
+}
+
 .animate-fade-in-modal {
   animation: fadeIn 0.3s ease-out forwards;
 }
