@@ -27,7 +27,11 @@ export class GoogleMapPickerComponent implements AfterViewInit, OnChanges, OnDes
   async ngAfterViewInit(): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
 
-    const L = await import('leaflet');
+    // Leaflet se publica como CommonJS/UMD: en el build de producción el import
+    // dinámico entrega las funciones dentro de `default`, en desarrollo no.
+    const leafletModule = await import('leaflet');
+    const L = ((leafletModule as unknown as { default?: typeof import('leaflet') }).default
+      ?? leafletModule) as typeof import('leaflet');
     this.leaflet = L;
     const point = this.currentPoint();
     this.map = L.map(this.mapElement.nativeElement, {
