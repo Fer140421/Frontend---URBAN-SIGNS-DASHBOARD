@@ -597,7 +597,7 @@ export class SolicitudCotizacionComponent {
   }
 
   cancelar() {
-    this.router.navigate(['/home/list-cotizacion']);
+    this.router.navigate(['/home/list-cotizaciones']);
   }
 
   private actualizarTrabajosDisponibles(): void {
