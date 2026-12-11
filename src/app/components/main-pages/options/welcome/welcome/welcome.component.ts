@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { StorageService } from '../../../../../core/services/storage/storage.service';
 import { LoginService } from '../../../../../core/services/login/login.service';
 
 @Component({
@@ -12,7 +11,6 @@ import { LoginService } from '../../../../../core/services/login/login.service';
   styleUrl: './welcome.component.css'
 })
 export class WelcomeComponent implements OnInit, OnDestroy {
-  storage=inject(StorageService)
   private loginService = inject(LoginService);
   userName: string = 'Usuario';
   currentYear: number = new Date().getFullYear();
@@ -22,8 +20,7 @@ export class WelcomeComponent implements OnInit, OnDestroy {
   constructor(private router: Router) { }
 
   ngOnInit(): void {
-    const user = this.storage.getUser();
-    this.userName = user || 'Usuario';
+    this.userName = this.loginService.getUsername() || 'Usuario';
 
     this.generateCircles();
     // Solo quien puede ver Reportes pasa automáticamente al panel. El timer se
