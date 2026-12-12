@@ -32,7 +32,7 @@
 
         <!-- Input usuario -->
         <div class="mb-5 sm:mb-6">
-          <label class="block text-xs sm:text-sm font-semibold mb-2 text-gray-300">Usuario</label>
+          <label class="block text-xs sm:text-sm font-semibold mb-2 text-gray-300">Correo electrónico</label>
           <div class="relative group">
             <div
               class="absolute inset-0 bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-300">
@@ -45,9 +45,9 @@
               'hover:border-gray-600': !fu.usuario.touched
             }">
               <span class="text-xl mr-3 filter drop-shadow-md">👤</span>
-              <input type="text" data-preserve-case autocomplete="username"
+              <input type="email" data-preserve-case autocomplete="username"
                 class="w-full bg-transparent focus:outline-none text-white placeholder-gray-500 text-sm sm:text-base"
-                placeholder="Ingresa tu usuario" formControlName="usuario" />
+                placeholder="Ingresa tu correo electrónico" formControlName="usuario" />
             </div>
           </div>
           <div *ngIf="fu.usuario.touched && fu.usuario.invalid"
