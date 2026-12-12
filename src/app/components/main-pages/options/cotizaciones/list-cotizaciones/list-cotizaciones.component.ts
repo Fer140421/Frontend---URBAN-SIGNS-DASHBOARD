@@ -55,6 +55,20 @@ export class ListCotizacionesComponent {
   ordenSeleccionada: any = null;
   searchTerm: string = '';
 
+  /** Aviso de vencimiento para cotizaciones pendientes (vencen a los 15 días de su emisión). */
+  avisoVencimiento(data: { estado?: string; fechaCaducado?: string }): { texto: string; clase: string } | null {
+    if (data?.estado !== 'PENDIENTE' || !data.fechaCaducado) return null;
+    const [anio, mes, dia] = String(data.fechaCaducado).slice(0, 10).split('-').map(Number);
+    if (!anio || !mes || !dia) return null;
+    const hoy = new Date();
+    const inicioHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime();
+    const dias = Math.round((new Date(anio, mes - 1, dia).getTime() - inicioHoy) / 86400000);
+    if (dias < 0) return { texto: 'Vencida', clase: 'bg-red-100 text-red-700' };
+    if (dias === 0) return { texto: 'Vence hoy', clase: 'bg-red-100 text-red-700' };
+    if (dias <= 3) return { texto: `Vence en ${dias} día${dias === 1 ? '' : 's'}`, clase: 'bg-amber-100 text-amber-800' };
+    return { texto: `Vence en ${dias} días`, clase: 'bg-gray-100 text-gray-600' };
+  }
+
   ngOnInit() {
     this.loadCotizaciones();
   }

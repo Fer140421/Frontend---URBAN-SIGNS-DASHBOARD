@@ -10,6 +10,7 @@ import { GoogleMapPickerComponent } from '../../../../../shared/components/googl
 
 export type ModoModalPedido = 'ver' | 'editar' | 'ubicacion' | 'pagos';
 
+import { enlaceWhatsApp, mensajePedidoListo } from '../../../../../shared/utils/whatsapp';
 @Component({
   selector: 'app-ver-detalles',
   standalone: true,
@@ -25,6 +26,10 @@ export class VerDetallesComponent implements OnChanges {
 
   @Input() mostrar = false;
   @Input() pedido: any | null = null;
+
+  enlaceWhatsApp(pedido: any): string | null {
+    return enlaceWhatsApp(pedido?.telefonoCliente, mensajePedidoListo(pedido?.nombreCliente, pedido?.idPedido, pedido?.saldoPendiente));
+  }
   @Input() modo: ModoModalPedido = 'ver';
   @Output() cerrar = new EventEmitter<void>();
   @Output() pagoRegistrado = new EventEmitter<void>();

@@ -480,9 +480,9 @@ export class SolicitudCotizacionComponent {
     if (this.clienteSeleccionado) {
       this.isLoading = true;
       const formValue = this.cotizacionForm.getRawValue();
-      const codCotizacion = 'COT-' + Date.now().toString().slice(-6);
+      const codSolicitud = 'SOL-' + Date.now().toString().slice(-6);
       const cotizacionData = {
-        codSolicitud: codCotizacion,
+        codSolicitud: codSolicitud,
         idCliente: formValue.id_cliente,
         estado: 'Pendiente',
         observaciones: formValue.observaciones,

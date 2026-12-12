@@ -93,7 +93,7 @@
                 <button (click)="$event.stopPropagation(); toggleSubmenu('orden-impresion')"
                     [attr.aria-expanded]="!!submenuAbierto['orden-impresion']"
                     class="flex items-center justify-between w-full gap-2 hover:bg-[#FFD000] hover:text-black p-2 text-lg rounded focus:outline-none">
-                    <span><i class="ph ph-file-text"></i> Orden de Impresion</span>
+                    <span><i class="ph ph-file-text"></i> Órdenes de impresión</span>
                     <i class="ph ph-caret-down text-lg transition-transform"
                         [ngClass]="{'rotate-180': submenuAbierto['orden-impresion']}"></i>
                 </button>
@@ -103,11 +103,11 @@
                   <div class="sidebar-submenu__content ml-4 mt-2 flex flex-col gap-1">
                     <a routerLink="emision-ordenes-impresion" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
-                        <i class="ph ph-file-plus"></i> Emision de orden de impresion
+                        <i class="ph ph-file-plus"></i> Emisión de órdenes de impresión
                     </a>
                     <a routerLink="recepcion-ordenes-impresion" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
-                        <i class="ph ph-files"></i> Recepcion de orden de impresion
+                        <i class="ph ph-files"></i> Recepción de órdenes de impresión
                     </a>
                   </div>
                 </div>

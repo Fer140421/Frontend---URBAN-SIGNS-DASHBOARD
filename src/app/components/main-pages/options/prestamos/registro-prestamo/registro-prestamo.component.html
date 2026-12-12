@@ -43,7 +43,7 @@
           class="w-full px-4 py-2 border-b-2 border-black focus:border-[#FFD000] focus:outline-none bg-transparent transition">
           <option [ngValue]="null">-- Ninguno / Préstamo General --</option>
           <option *ngFor="let p of pedidosPendientes" [value]="p.idPedido">
-            Pedido #{{ p.idPedido }} - {{ p.cliente }}
+            Pedido PED-{{ p.idPedido }} - {{ p.cliente }}
           </option>
         </select>
       </div>

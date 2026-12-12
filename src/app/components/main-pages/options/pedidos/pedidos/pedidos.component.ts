@@ -20,6 +20,7 @@ import pdfFonts from 'pdfmake/build/vfs_fonts';
 
 (pdfMake as any).vfs = (pdfFonts as any).vfs;
 
+import { abrirWhatsApp, mensajePedidoListo } from '../../../../../shared/utils/whatsapp';
 @Component({
   selector: 'app-pedidos',
   standalone: true,
@@ -43,6 +44,10 @@ export class PedidosComponent {
   fb = inject(FormBuilder);
 
   listPedidos: any[] = [];
+
+  avisarPorWhatsApp(pedido: any): void {
+    abrirWhatsApp(pedido?.telefonoCliente, mensajePedidoListo(pedido?.nombreCliente, pedido?.idPedido, pedido?.saldoPendiente));
+  }
 
   nombreYaExiste: boolean = false;
   pedido?: any;
@@ -265,7 +270,7 @@ export class PedidosComponent {
             section: { fontSize: 11, bold: true, margin: [0, 16, 0, 7], color: '#111827' },
             notice: { fontSize: 8, color: '#6b7280', alignment: 'center', italics: true }
           }, defaultStyle: { font: 'Roboto', fontSize: 10 },
-          footer: (page: number, pages: number) => ({ text: `Urban Signs · Pedido #${detalle.idPedido} · Página ${page} de ${pages}`, alignment: 'center', fontSize: 8, color: '#9ca3af', margin: [0, 18, 0, 0] })
+          footer: (page: number, pages: number) => ({ text: `Urban Signs · Pedido PED-${detalle.idPedido} · Página ${page} de ${pages}`, alignment: 'center', fontSize: 8, color: '#9ca3af', margin: [0, 18, 0, 0] })
         };
         pdfMake.createPdf(doc).download(`nota-venta-pedido-${detalle.idPedido}.pdf`);
       },

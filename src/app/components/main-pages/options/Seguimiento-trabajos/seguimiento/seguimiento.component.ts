@@ -17,6 +17,7 @@ import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 import { StorageService } from '../../../../../core/services/storage/storage.service';
 import { finalize } from 'rxjs';
+import { abrirWhatsApp, mensajePedidoListo } from '../../../../../shared/utils/whatsapp';
 // Interfaces
 interface Trabajo {
   id: number;
@@ -60,6 +61,10 @@ interface ColumnaKanban {
   styleUrl: './seguimiento.component.css'
 })
 export class SeguimientoComponent {
+  avisarPorWhatsApp(trabajo: any): void {
+    abrirWhatsApp(trabajo?.telefonoCliente, mensajePedidoListo(trabajo?.cliente, trabajo?.idPedido, trabajo?.saldoPendiente));
+  }
+
   viewMode: 'matriz' | 'cards' = 'matriz';
   private planificacionService = inject(PlanificacionService);
   private pedidosService = inject(PedidosService);

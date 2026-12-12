@@ -18,7 +18,7 @@
         <button (click)="irAPlanner()"
           class="px-4 py-2.5 bg-gray-900 text-white rounded-xl hover:bg-gray-800 transition font-medium text-sm flex items-center gap-2 shadow-sm">
           <i class="ph ph-calendar-check text-yellow-400 text-lg"></i>
-          Planner Semanal
+          Seguimiento de trabajos
         </button>
       </div>
     </div>
@@ -91,7 +91,7 @@
                   OT-{{ pedido.idPedido }}
                 </span>
               </div>
-              <span class="text-xs text-gray-500 block mt-1">Cot: {{ pedido.codCotizacion }}</span>
+              <span class="text-xs text-gray-500 block mt-1">PED-{{ pedido.idPedido }} · Cot: {{ pedido.codCotizacion }}</span>
             </td>
             <td class="px-6 py-4 text-sm text-gray-800 font-medium">
               {{ pedido.nombreCliente }}
@@ -132,7 +132,7 @@
                   <span class="px-2.5 py-1 bg-gray-100 text-gray-800 rounded-lg text-xs font-bold font-mono">
                     OT-{{ pedido.idPedido }}
                   </span>
-                  <span class="text-xs text-gray-500 block mt-1">Cot: {{ pedido.codCotizacion }}</span>
+                  <span class="text-xs text-gray-500 block mt-1">PED-{{ pedido.idPedido }} · Cot: {{ pedido.codCotizacion }}</span>
                 </div>
                 <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold border"
                   [ngClass]="getClaseEstado(pedido.estadoPedido)">
@@ -187,7 +187,7 @@
         </div>
         <div>
           <span class="text-xs font-bold text-yellow-600 uppercase tracking-wider">URBAN SIGNS SRL • Taller de Producción</span>
-          <h2 class="text-2xl font-black text-gray-900">ORDEN DE TRABAJO #{{ pedidoSeleccionado.idPedido }}</h2>
+          <h2 class="text-2xl font-black text-gray-900">ORDEN DE TRABAJO OT-{{ pedidoSeleccionado.idPedido }} · PED-{{ pedidoSeleccionado.idPedido }}</h2>
           <p class="text-xs text-gray-500">Ref. Cotización: {{ pedidoSeleccionado.codCotizacion }} • Fecha: {{ fechaActual }}</p>
         </div>
       </div>

@@ -1,5 +1,5 @@
 <header class="bg-white border-b border-gray-200 p-6">
-  <h1 class="text-2xl font-bold text-gray-800">Órdenes de impresión</h1>
+  <h1 class="text-2xl font-bold text-gray-800">Emisión de órdenes de impresión</h1>
   <p class="mt-1 text-sm text-gray-500">Las órdenes se generan desde los pedidos. Aquí diseño adjunta los archivos e instrucciones; el taller las recibe en “Recepción de orden de impresión”.</p>
   <button *hasPermission="'ORDEN_IMPRESION_CREAR'" type="button" class="mt-3 rounded bg-yellow-400 px-4 py-2 font-semibold" (click)="abrirRegistro()">Registrar orden de impresión</button>
   <section *ngIf="elegirPedido" class="mt-4 rounded border p-4">
@@ -10,7 +10,7 @@
       <p *ngIf="!pedidos.length">No hay pedidos activos sin orden. Si la orden ya existe, usa «Preparar orden» en la lista.</p>
       <div class="max-h-56 overflow-auto">
         <a *ngFor="let p of pedidos" class="block py-2 text-blue-700 underline" routerLink="/home/registrar-ordenes-impresion"
-          [queryParams]="{idPedido:p.idPedido,idCotizacion:p.idCotizacion}">Pedido #{{ p.idPedido }} · {{ p.codCotizacion }}</a>
+          [queryParams]="{idPedido:p.idPedido,idCotizacion:p.idCotizacion}">Pedido PED-{{ p.idPedido }} · {{ p.codCotizacion }}</a>
       </div>
     </ng-container>
     <button type="button" class="mt-2 underline" (click)="elegirPedido = false">Cerrar</button>
@@ -45,7 +45,7 @@
     <div class="grid grid-cols-[14rem_minmax(18rem,1fr)_13rem_11rem_10rem] gap-5 items-center px-6 py-4">
       <div class="min-w-0">
         <p class="font-semibold text-blue-700 truncate">{{ orden.nroOrden }}</p>
-        <p class="text-xs text-gray-500">Pedido #{{ orden.pedido?.idPedido || '—' }}</p>
+        <p class="text-xs text-gray-500">Pedido {{ orden.pedido?.idPedido ? 'PED-' + orden.pedido.idPedido : '—' }}</p>
       </div>
       <span class="text-sm text-gray-700 truncate">{{ orden.usuario?.userAcces || 'N/A' }}</span>
       <span class="text-sm text-gray-600">{{ orden.fechaEmision | date:'dd/MM/yyyy' }}</span>
@@ -64,7 +64,7 @@
       <div class="p-4 border-b border-gray-100 flex items-start justify-between gap-3">
         <div class="min-w-0">
           <h2 class="font-semibold text-blue-700 break-all">{{ orden.nroOrden }}</h2>
-          <p class="text-xs text-gray-500 mt-1">Pedido #{{ orden.pedido?.idPedido || '—' }}</p>
+          <p class="text-xs text-gray-500 mt-1">Pedido {{ orden.pedido?.idPedido ? 'PED-' + orden.pedido.idPedido : '—' }}</p>
         </div>
         <span class="px-2.5 py-1 text-xs font-medium rounded-full whitespace-nowrap"
           [ngClass]="{'bg-yellow-100 text-yellow-800': orden.estado === 'PENDIENTE', 'bg-blue-100 text-blue-800': orden.estado === 'RECEPCIONADO'}">

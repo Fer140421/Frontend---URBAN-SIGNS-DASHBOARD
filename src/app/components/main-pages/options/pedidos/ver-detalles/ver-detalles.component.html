@@ -7,7 +7,7 @@
         </div>
         <div>
           <h2 class="text-lg font-bold text-gray-900">{{ tituloModal() }}</h2>
-          <p class="text-xs text-gray-500">Pedido #{{ pedido.idPedido }} <span *ngIf="pedido.codCotizacion">· Cotización {{ pedido.codCotizacion }}</span></p>
+          <p class="text-xs text-gray-500">Pedido PED-{{ pedido.idPedido }} <span *ngIf="pedido.codCotizacion">· Cotización {{ pedido.codCotizacion }}</span></p>
         </div>
       </div>
       <button type="button" aria-label="Cerrar" (click)="cerrarModal()" class="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900">
@@ -39,6 +39,7 @@
               <h3 class="mb-3 text-sm font-bold text-gray-900">Datos del pedido</h3>
               <dl class="space-y-2 text-sm">
                 <div class="flex justify-between gap-4"><dt class="text-gray-500">Cliente</dt><dd class="text-right font-medium text-gray-900">{{ pedido.nombreCliente || '—' }}</dd></div>
+                <div *ngIf="pedido.telefonoCliente" class="flex justify-between gap-4"><dt class="text-gray-500">Teléfono</dt><dd class="text-right font-medium text-gray-900">{{ pedido.telefonoCliente }} <a [href]="enlaceWhatsApp(pedido)" target="_blank" rel="noopener" class="ml-2 inline-flex items-center gap-1 text-green-700 hover:underline"><i class="ph ph-whatsapp-logo"></i> WhatsApp</a></dd></div>
                 <div class="flex justify-between gap-4"><dt class="text-gray-500">Cotización</dt><dd class="text-right font-medium text-gray-900">{{ pedido.codCotizacion || '—' }}</dd></div>
                 <div class="flex justify-between gap-4"><dt class="text-gray-500">Fecha de registro</dt><dd class="text-right font-medium text-gray-900">{{ pedido.fechaPedido ? (pedido.fechaPedido | date:'dd/MM/yyyy') : '—' }}</dd></div>
                 <div class="flex justify-between gap-4" *ngIf="pedido.fechaEntregaPrometida"><dt class="text-gray-500">Fecha oficial de entrega</dt><dd class="text-right font-semibold text-blue-700">{{ pedido.fechaEntregaPrometida.slice(8, 10) }}/{{ pedido.fechaEntregaPrometida.slice(5, 7) }}/{{ pedido.fechaEntregaPrometida.slice(0, 4) }}</dd></div>
@@ -113,7 +114,7 @@
         <!-- Ubicación: formulario y mapa solamente. -->
         <section *ngSwitchCase="'ubicacion'" class="space-y-4">
           <div class="rounded-xl border border-gray-200 bg-white p-4">
-            <p class="text-sm font-semibold text-gray-900">Ubicación del pedido #{{ pedido.idPedido }}</p>
+            <p class="text-sm font-semibold text-gray-900">Ubicación del pedido PED-{{ pedido.idPedido }}</p>
             <p class="mt-1 text-xs text-gray-500">Registra la dirección específica de entrega o instalación y selecciona el punto en el mapa.</p>
           </div>
           <form id="pedido-destino-form" [formGroup]="destinoForm" (ngSubmit)="guardarDestino()" class="space-y-4 rounded-xl border border-gray-200 bg-white p-4 sm:p-5">

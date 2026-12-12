@@ -48,6 +48,8 @@ export interface TrabajoProgramado {
   descripcionTrabajo: string;
   areaTrabajo: string;
   direccion: string;
+  telefonoCliente?: string | null;
+  saldoPendiente?: number | null;
   cotizador: string;
   idTrabajador?: number;
   trabajador: string;
