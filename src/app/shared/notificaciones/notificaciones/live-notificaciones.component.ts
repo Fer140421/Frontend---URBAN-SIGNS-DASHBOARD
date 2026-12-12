@@ -3,6 +3,7 @@ import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@ang
 import { Router, RouterModule } from '@angular/router';
 import { Subscription, catchError, of, switchMap, timer } from 'rxjs';
 import { Notificacion, NotificacionesService } from '../../../core/services/notificaciones/notificaciones.service';
+import { NotificacionesTiempoRealService } from '../../../core/services/notificaciones/notificaciones-tiempo-real.service';
 
 @Component({
   selector: 'app-live-notificaciones',
@@ -16,6 +17,7 @@ export class LiveNotificacionesComponent implements OnInit, OnDestroy {
   notifications: Notificacion[] = [];
   private readonly service = inject(NotificacionesService);
   private readonly router = inject(Router);
+  private readonly tiempoReal = inject(NotificacionesTiempoRealService);
   private readonly subscription = new Subscription();
 
   ngOnInit(): void {
@@ -23,6 +25,11 @@ export class LiveNotificacionesComponent implements OnInit, OnDestroy {
       switchMap(() => this.service.listar().pipe(catchError(() => of(this.notifications))))
     )
       .subscribe({ next: items => { this.notifications = items; this.emitUnreadCount(); } }));
+    this.subscription.add(this.tiempoReal.nuevas$.subscribe(nueva => {
+      if (this.notifications.some(n => n.id === nueva.id)) return;
+      this.notifications = [nueva, ...this.notifications];
+      this.emitUnreadCount();
+    }));
   }
 
   ngOnDestroy(): void {
@@ -30,9 +37,13 @@ export class LiveNotificacionesComponent implements OnInit, OnDestroy {
   }
 
   openNotification(notification: Notificacion): void {
-    const destination = notification.tipo === 'SOLICITUD_PORTAL'
-      ? '/home/list-solicitudes'
-      : '/home/list-cotizaciones';
+    const destinos: Record<string, string> = {
+      SOLICITUD_PORTAL: '/home/list-solicitudes',
+      PEDIDO_CREADO: '/home/list-pedidos',
+      PEDIDO_FINALIZADO: '/home/list-pedidos',
+      ORDEN_IMPRESION_LISTA: '/home/recepcion-ordenes-impresion'
+    };
+    const destination = destinos[notification.tipo] ?? '/home/list-cotizaciones';
 
     const navigate = () => {
       this.close.emit();

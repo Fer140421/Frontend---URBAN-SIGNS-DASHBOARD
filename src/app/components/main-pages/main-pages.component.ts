@@ -7,7 +7,8 @@ import { LiveNotificacionesComponent } from "../../shared/notificaciones/notific
 import { HasRoleDirective } from '../../shared/directives/has-role.directive';
 import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
 import { Theme, ThemeService } from '../../core/services/theme/theme.service';
-import { NotificacionesService } from '../../core/services/notificaciones/notificaciones.service';
+import { Notificacion, NotificacionesService } from '../../core/services/notificaciones/notificaciones.service';
+import { NotificacionesTiempoRealService } from '../../core/services/notificaciones/notificaciones-tiempo-real.service';
 import { Subscription, catchError, of, switchMap, timer } from 'rxjs';
 
 @Component({
@@ -24,6 +25,9 @@ export class MainPagesComponent implements OnInit, OnDestroy {
   router = inject(Router);
   themeService = inject(ThemeService);
   private notificacionesService = inject(NotificacionesService);
+  private tiempoReal = inject(NotificacionesTiempoRealService);
+  avisoReciente: Notificacion | null = null;
+  private avisoTimer: ReturnType<typeof setTimeout> | null = null;
   private notificationSubscription = new Subscription();
   unreadNotificationCount = 0;
   notificationState = '';
@@ -32,7 +36,10 @@ export class MainPagesComponent implements OnInit, OnDestroy {
   notificationPulse = false;
 
   ngOnInit(): void {
-    this.notificationSubscription.add(timer(0, 30_000).pipe(
+    // Tiempo real por WebSocket; la consulta periódica queda como respaldo.
+    this.tiempoReal.conectar();
+    this.notificationSubscription.add(this.tiempoReal.nuevas$.subscribe(notificacion => this.recibirNotificacion(notificacion)));
+    this.notificationSubscription.add(timer(0, 120_000).pipe(
       switchMap(() => this.notificacionesService.contarNoLeidas().pipe(catchError(() => of({ count: this.unreadNotificationCount }))))
     )
       .subscribe({ next: result => this.unreadNotificationCount = result.count }));
@@ -40,6 +47,25 @@ export class MainPagesComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.notificationSubscription.unsubscribe();
+    this.tiempoReal.desconectar();
+    if (this.avisoTimer) clearTimeout(this.avisoTimer);
+  }
+
+  private recibirNotificacion(notificacion: Notificacion): void {
+    if (!notificacion.leida) this.unreadNotificationCount++;
+    this.avisoReciente = notificacion;
+    this.notificationPulse = true;
+    if (this.avisoTimer) clearTimeout(this.avisoTimer);
+    this.avisoTimer = setTimeout(() => {
+      this.avisoReciente = null;
+      this.notificationPulse = false;
+    }, 6000);
+  }
+
+  abrirAvisoReciente(): void {
+    this.avisoReciente = null;
+    this.notificationPulse = false;
+    this.showNotifications = true;
   }
   sidebarCollapsed = false;
   sidebarMobileOpen = false;

@@ -263,5 +263,12 @@
     </main>
 </div>
 
+<div *ngIf="avisoReciente as aviso" role="status" aria-live="polite"
+    class="fixed bottom-4 right-4 z-50 w-80 max-w-[calc(100vw-2rem)] bg-white border border-gray-200 border-l-4 border-l-[#FFD000] rounded-lg shadow-xl p-4 cursor-pointer"
+    tabindex="0" (click)="abrirAvisoReciente()" (keydown.enter)="abrirAvisoReciente()">
+    <p class="text-sm font-semibold text-gray-900 flex items-center gap-2"><i class="ph ph-bell-ringing text-lg"></i> {{ aviso.titulo }}</p>
+    <p class="text-sm text-gray-600 mt-1">{{ aviso.mensaje }}</p>
+</div>
+
 <app-live-notificaciones *ngIf="showNotifications" (close)="closeNotifications()"
     (unreadCountChange)="updateUnreadNotificationCount($event)"></app-live-notificaciones>
