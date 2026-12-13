@@ -54,7 +54,12 @@
                 <p class="font-semibold">Entregado {{ pedido.fechaEntregaReal | date:'dd/MM/yyyy HH:mm' }}</p>
                 <p *ngIf="pedido.recibidoPor" class="mt-1">Recibió: {{ pedido.recibidoPor }}</p>
                 <p *ngIf="pedido.observacionEntrega" class="mt-1">{{ pedido.observacionEntrega }}</p>
-                <img *ngIf="pedido.fotoEvidencia" [src]="pedido.fotoEvidencia" alt="Evidencia de entrega" class="mt-2 max-h-48 rounded-lg border border-gray-200 object-contain">
+                <div *ngIf="pedido.fotosEvidencia?.length || pedido.fotoEvidencia" class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  <a *ngFor="let foto of (pedido.fotosEvidencia?.length ? pedido.fotosEvidencia : [pedido.fotoEvidencia]); let i = index"
+                     [href]="foto" target="_blank" rel="noopener" [title]="'Abrir foto ' + (i + 1)">
+                    <img [src]="foto" [alt]="'Evidencia de entrega ' + (i + 1)" class="h-28 w-full rounded-lg border border-gray-200 object-cover">
+                  </a>
+                </div>
               </div>
             </section>
           </div>
