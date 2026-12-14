@@ -81,6 +81,8 @@
                             </span>
                         </div>
                         <div class="flex items-center justify-end gap-2">
+                            <app-action-icon-button label="Permisos" icon="ph ph-shield-check"
+                                variant="neutral" (action)="abrirPermisos(user)"></app-action-icon-button>
                             <app-action-icon-button label="Restablecer contraseña" icon="ph ph-key"
                                 variant="primary" (action)="openResetPasswordModal(user)"></app-action-icon-button>
                             <app-action-icon-button label="Restablecer email" icon="ph ph-envelope"
@@ -113,6 +115,8 @@
                             </span>
                         </div>
                         <footer class="px-4 py-3 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-2">
+                            <app-action-icon-button label="Permisos" icon="ph ph-shield-check"
+                                variant="neutral" (action)="abrirPermisos(user)"></app-action-icon-button>
                             <app-action-icon-button label="Restablecer contraseña" icon="ph ph-key"
                                 variant="primary" (action)="openResetPasswordModal(user)"></app-action-icon-button>
                             <app-action-icon-button label="Restablecer email" icon="ph ph-envelope"

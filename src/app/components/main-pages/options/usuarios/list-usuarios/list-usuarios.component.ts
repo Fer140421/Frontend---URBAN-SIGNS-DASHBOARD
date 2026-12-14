@@ -11,6 +11,7 @@ import { ResponsiveDataViewComponent } from '../../../../../shared/components/re
 import { DataCardDirective, DataHeaderDirective, DataRowDirective } from '../../../../../shared/components/responsive-data-view/data-view-template.directive';
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 import { finalize } from 'rxjs';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -36,6 +37,7 @@ export class ListUsuariosComponent implements OnDestroy {
   empleadoService = inject(EmployeeService);
   userService = inject(UsersService);
   notificationService = inject(NotificationService);
+  private router = inject(Router);
   listUsers: any[] = [];
   filteredUsers: UsuarioEmpleadoDTO[] = [];
   searchTerm: string = '';
@@ -136,6 +138,10 @@ export class ListUsuariosComponent implements OnDestroy {
     }
   }
 
+
+  abrirPermisos(user: UsuarioEmpleadoDTO): void {
+    this.router.navigate(['/home/permisos-usuario'], { queryParams: { usuario: user.idUsuario } });
+  }
 
   openUserModal(user: UsuarioEmpleadoDTO): void {
     this.selectedUser = { ...user };

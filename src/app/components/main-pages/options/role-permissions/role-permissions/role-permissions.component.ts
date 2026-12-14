@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { Permission } from '../../../../../core/models/permissions/permission.model';
 import { Role } from '../../../../../core/models/roles/roles.model';
@@ -12,7 +13,7 @@ import { LoadingComponent } from '../../../../../shared/loading/loading/loading.
 @Component({
   selector: 'app-role-permissions',
   standalone: true,
-  imports: [CommonModule, FormsModule, LoadingComponent],
+  imports: [CommonModule, FormsModule, LoadingComponent, RouterLink],
   templateUrl: './role-permissions.component.html',
   styleUrl: './role-permissions.component.css'
 })
@@ -127,7 +128,7 @@ export class RolePermissionsComponent implements OnInit {
         next: () => {
           this.showConfirmation = false;
           this.savedPermissionIds = new Set(this.selectedPermissionIds);
-          this.notificationService.success('Permisos del rol actualizados correctamente.');
+          this.notificationService.success('Plantilla del rol actualizada correctamente.');
         },
         error: error => {
           console.error('Error al actualizar permisos del rol:', error);

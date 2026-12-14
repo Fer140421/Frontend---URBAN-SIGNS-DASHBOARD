@@ -12,10 +12,11 @@ import { ViewToggleComponent } from '../../../../../shared/components/view-toggl
 import { ActionIconButtonComponent } from '../../../../../shared/components/action-icon-button/action-icon-button.component';
 import { LoadingComponent } from '../../../../../shared/loading/loading/loading.component';
 
+import { HasPermissionDirective } from '../../../../../shared/directives/has-permission.directive';
 @Component({
   selector: 'app-orden-trabajo',
   standalone: true,
-  imports: [FormatoEstadoPipe, 
+  imports: [FormatoEstadoPipe, HasPermissionDirective, 
     CommonModule,
     FormsModule,
     RouterModule,

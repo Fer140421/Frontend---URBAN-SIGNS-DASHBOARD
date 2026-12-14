@@ -36,6 +36,7 @@ import { CompletarPedidoComponent } from './options/pedidos/completar-pedido/com
 import { DashboardComponent } from './options/reportes/dashboard/dashboard.component';
 import { RolePermissionsComponent } from './options/role-permissions/role-permissions/role-permissions.component';
 import { permissionGuard } from '../../core/guards/permission.guard';
+import { UserPermissionsComponent } from './options/usuarios/user-permissions/user-permissions.component';
 
 const routes: Routes = [
   {
@@ -65,22 +66,27 @@ const routes: Routes = [
   {
     path: 'list-users',
     component: ListUsuariosComponent,
-    canActivate: [permissionGuard], data: { roles: ['OFICINA'] }
+    canActivate: [permissionGuard], data: { permissions: ['USUARIO_VER'] }
+  },
+  {
+    path: 'permisos-usuario',
+    component: UserPermissionsComponent,
+    canActivate: [permissionGuard], data: { permissions: ['USUARIO_VER'] }
   },
   {
     path: 'roles',
     component: RolesComponent,
-    canActivate: [permissionGuard], data: { roles: ['OFICINA'] }
+    canActivate: [permissionGuard], data: { permissions: ['USUARIO_VER'] }
   },
   {
     path: 'permisos-por-rol',
     component: RolePermissionsComponent,
-    canActivate: [permissionGuard], data: { roles: ['OFICINA'] }
+    canActivate: [permissionGuard], data: { permissions: ['ROLES_VER'] }
   },
   {
     path: 'accesos',
     component: AccesosComponent,
-    canActivate: [permissionGuard], data: { roles: ['OFICINA'] }
+    canActivate: [permissionGuard], data: { permissions: ['SESION_VER'] }
   },
 
   // --- Servicios / Catálogo de Trabajos (Oficina) ---
@@ -126,12 +132,12 @@ const routes: Routes = [
   {
     path: 'pagos-qr',
     component: PagosQrComponent,
-    canActivate: [permissionGuard], data: { roles: ['OFICINA'] }
+    canActivate: [permissionGuard], data: { permissions: ['PAGO_EDITAR'] }
   },
   {
     path: 'revision-pagos',
     component: RevisionPagosComponent,
-    canActivate: [permissionGuard], data: { roles: ['OFICINA'] }
+    canActivate: [permissionGuard], data: { permissions: ['PAGO_VER'] }
   },
   {
     path: 'registrar-cotizacion/:id',
@@ -158,7 +164,7 @@ const routes: Routes = [
   {
     path: 'completar-pedido',
     component: CompletarPedidoComponent,
-    canActivate: [permissionGuard], data: { permissions: ['PEDIDO_EDITAR'] }
+    canActivate: [permissionGuard], data: { permissions: ['PEDIDO_ENTREGAR'] }
   },
 
   // --- Órdenes de Impresión (Oficina y Taller) ---

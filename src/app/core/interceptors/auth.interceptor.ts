@@ -53,7 +53,8 @@ function retryAfterRefresh(
 ) {
   return retryRequest(request, next).pipe(
     catchError(retryError => {
-      if (retryError instanceof HttpErrorResponse && (retryError.status === 401 || retryError.status === 403)) {
+      // 403 = falta un permiso: no es motivo para cerrar la sesión.
+      if (retryError instanceof HttpErrorResponse && retryError.status === 401) {
         return clearSessionAndRedirect(retryError, loginService, router);
       }
 

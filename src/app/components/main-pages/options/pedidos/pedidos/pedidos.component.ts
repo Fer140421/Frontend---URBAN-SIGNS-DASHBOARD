@@ -85,11 +85,11 @@ export class PedidosComponent {
   constructor(private categoryService: CategoryService) { }
 
   puedeEditarPedido(): boolean {
-    return this.loginService.hasRole('OFICINA') || this.loginService.hasPermission('PEDIDO_EDITAR');
+    return this.loginService.hasPermission('PEDIDO_EDITAR');
   }
 
   puedeRegistrarEntrega(): boolean {
-    return this.loginService.hasAnyRole(['OFICINA', 'TALLER']) || this.loginService.hasPermission('PEDIDO_EDITAR');
+    return this.loginService.hasPermission('PEDIDO_ENTREGAR');
   }
 
   ngOnInit(): void {

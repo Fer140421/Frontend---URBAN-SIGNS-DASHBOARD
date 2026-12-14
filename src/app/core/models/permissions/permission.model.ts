@@ -27,3 +27,13 @@ export interface PermissionApiResponse {
 export interface RolePermissionsUpdateRequest {
   permissionIds: number[];
 }
+
+/** Permisos de un usuario del personal (GET /users/{id}/permisos). */
+export interface UserPermissions {
+  idUser: number;
+  usuario: string;
+  roles: string[];
+  permisos: string[];
+  plantillaRol: string[];
+  editable: boolean;
+}

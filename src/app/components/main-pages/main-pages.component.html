@@ -36,19 +36,23 @@
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-identification-card"></i>Lista de empleados
                     </a>
-                    <a routerLink="list-users" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasRole="'OFICINA'"
+                    <a routerLink="list-users" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'USUARIO_VER'"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-user-list"></i>Lista de usuarios
                     </a>
-                    <a routerLink="roles" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasRole="'OFICINA'"
+                    <a routerLink="permisos-usuario" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'USUARIO_VER'"
+                        class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
+                        <i class="ph ph-user-gear"></i>Permisos por usuario
+                    </a>
+                    <a routerLink="roles" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'USUARIO_VER'"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-identification-card"></i>Asignación de roles
                     </a>
-                    <a routerLink="permisos-por-rol" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasRole="'OFICINA'"
+                    <a routerLink="permisos-por-rol" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'ROLES_VER'"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
-                        <i class="ph ph-shield-check"></i>Permisos por rol
+                        <i class="ph ph-shield-check"></i>Plantillas por rol
                     </a>
-                    <a routerLink="accesos" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasRole="'OFICINA'"
+                    <a routerLink="accesos" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'SESION_VER'"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-identification-card"></i>Accesos
                     </a>
@@ -77,11 +81,11 @@
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-files"></i> Lista de cotizaciones
                     </a>
-                    <a routerLink="pagos-qr" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasRole="'OFICINA'"
+                    <a routerLink="pagos-qr" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'PAGO_EDITAR'"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-qr-code"></i> Configurar QR
                     </a>
-                    <a routerLink="revision-pagos" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasRole="'OFICINA'"
+                    <a routerLink="revision-pagos" routerLinkActive="sidebar-item-active" ariaCurrentWhenActive="page" *hasPermission="'PAGO_VER'"
                         class="flex items-center gap-2 hover:bg-[#FFD000] hover:text-black p-2 rounded text-sm transition">
                         <i class="ph ph-receipt"></i> Revisar pagos del portal
                     </a>

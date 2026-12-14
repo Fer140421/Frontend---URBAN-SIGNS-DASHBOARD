@@ -4,7 +4,6 @@ import { StorageService } from '../../core/services/storage/storage.service';
 import { CommonModule } from '@angular/common';
 import { LoginService } from '../../core/services/login/login.service';
 import { LiveNotificacionesComponent } from "../../shared/notificaciones/notificaciones/live-notificaciones.component";
-import { HasRoleDirective } from '../../shared/directives/has-role.directive';
 import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
 import { Theme, ThemeService } from '../../core/services/theme/theme.service';
 import { Notificacion, NotificacionesService } from '../../core/services/notificaciones/notificaciones.service';
@@ -14,7 +13,7 @@ import { Subscription, catchError, of, switchMap, timer } from 'rxjs';
 @Component({
   selector: 'app-main-pages',
   standalone: true,
-  imports: [RouterModule, CommonModule, LiveNotificacionesComponent, HasRoleDirective, HasPermissionDirective],
+  imports: [RouterModule, CommonModule, LiveNotificacionesComponent, HasPermissionDirective],
   templateUrl: './main-pages.component.html',
   styleUrl: './main-pages.component.css'
 })
@@ -75,7 +74,7 @@ export class MainPagesComponent implements OnInit, OnDestroy {
   }
 
   canAccessPersonal(): boolean {
-    return this.loginService.hasRole('OFICINA') || this.loginService.hasPermission('EMPLEADO_VER');
+    return this.loginService.hasAnyPermission('EMPLEADO_VER', 'USUARIO_VER', 'ROLES_VER', 'SESION_VER');
   }
 
   toggleSidebar(): void {

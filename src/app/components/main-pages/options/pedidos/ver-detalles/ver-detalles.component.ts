@@ -100,7 +100,7 @@ export class VerDetallesComponent implements OnChanges {
   }
 
   puedeEditarPedido(): boolean {
-    return this.loginService.hasRole('OFICINA') || this.loginService.hasPermission('PEDIDO_EDITAR');
+    return this.loginService.hasPermission('PEDIDO_EDITAR');
   }
 
   puedeEditarCondicionesPago(): boolean {

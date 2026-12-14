@@ -1,0 +1,104 @@
+<div class="permissions-page bg-gray-50 p-4 md:p-6">
+  <div class="permissions-shell max-w-7xl mx-auto">
+    <div class="mb-7">
+      <h1 class="text-3xl font-bold text-gray-900 mb-2">Permisos por usuario</h1>
+      <p class="text-gray-600">El rol indica a qué sistema entra cada persona (Oficina o Taller). Aquí decide qué puede hacer cada usuario: dos personas con el mismo rol pueden tener accesos distintos.</p>
+    </div>
+
+    <div *ngIf="isInitialLoading" class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <app-loading variant="list" label="Cargando usuarios y permisos"></app-loading>
+    </div>
+
+    <div *ngIf="!isInitialLoading && errorMessage" class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700 flex items-center justify-between gap-4">
+      <span>{{ errorMessage }}</span>
+      <button type="button" (click)="errorMessage = ''" class="font-medium underline">Cerrar</button>
+    </div>
+
+    <div *ngIf="!isInitialLoading" class="permissions-layout">
+      <aside class="role-panel bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="p-4 border-b border-gray-200">
+          <h2 class="font-bold text-gray-900">Usuarios activos</h2>
+          <div class="relative mt-4">
+            <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            <input [(ngModel)]="userSearchTerm" type="search" placeholder="Buscar usuario..." class="w-full py-2 pl-9 pr-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500">
+          </div>
+        </div>
+        <div class="p-2 role-list">
+          <button *ngFor="let user of filteredUsers" type="button" (click)="selectUser(user.idUsuario)" [class.role-selected]="selectedUserId === user.idUsuario" class="role-item w-full flex items-center justify-between text-left px-3 py-3 rounded-lg text-sm font-medium text-gray-700">
+            <span class="min-w-0"><span class="block truncate">{{ user.nombreCompleto }}</span><span class="block truncate text-[11px] opacity-70">{{ user.usuario }}</span></span>
+            <i class="ph ph-caret-right"></i>
+          </button>
+          <p *ngIf="users.length === 0" class="p-3 text-sm text-gray-500">No hay usuarios activos.</p>
+          <p *ngIf="users.length > 0 && filteredUsers.length === 0" class="p-3 text-sm text-gray-500">No se encontraron usuarios.</p>
+        </div>
+      </aside>
+
+      <section class="permissions-panel bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden min-w-0">
+        <div class="p-5 border-b border-gray-200 bg-gray-50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <p class="text-sm text-gray-500">Permisos de:</p>
+            <h2 class="text-xl font-bold text-gray-900">{{ selectedUserName || 'Seleccione un usuario' }}</h2>
+            <p *ngIf="detail" class="mt-1 text-xs text-gray-600">
+              Rol: <span *ngFor="let rol of detail.roles; let last = last" class="font-semibold">{{ rolLegible(rol) }}{{ last ? '' : ', ' }}</span>
+              · <span class="font-semibold text-gray-900">{{ selected.size }}</span> permisos activos
+            </p>
+          </div>
+          <div *ngIf="detail" class="flex flex-col sm:flex-row gap-3">
+            <div class="relative"><i class="ph ph-funnel absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i><input [(ngModel)]="permissionSearchTerm" type="search" placeholder="Filtrar permisos..." class="w-full sm:w-56 py-2 pl-9 pr-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500"></div>
+          </div>
+        </div>
+
+        <div *ngIf="detail && !detail.editable" class="mx-5 mt-4 rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900">
+          <i class="ph ph-lock-simple mr-1"></i> Estos son sus propios permisos. Por seguridad no puede modificarlos; pídaselo a otro usuario de Administración.
+        </div>
+
+        <div *ngIf="selectedUserId === null" class="text-center py-16 text-gray-500">Seleccione un usuario de la lista para ver y ajustar sus permisos.</div>
+        <div *ngIf="selectedUserId !== null && isUserLoading" class="p-6"><app-loading variant="list" label="Cargando permisos del usuario"></app-loading></div>
+
+        <div *ngIf="detail && !isUserLoading" class="p-5 space-y-5 permissions-scroll">
+          <p class="text-xs text-gray-500"><span class="inline-block h-2 w-2 rounded-full bg-yellow-500 mr-1"></span>Marcado en amarillo: distinto de la plantilla de su rol.</p>
+          <section *ngFor="let group of filteredPermissionGroups" class="border border-gray-200 rounded-lg overflow-hidden">
+            <h3 class="px-4 py-3 bg-gray-100 border-b border-gray-200 text-xs font-bold tracking-wide text-gray-700 flex items-center justify-between">
+              <span><i class="ph ph-shield-check mr-2 text-yellow-600"></i>{{ group.module }}</span>
+              <label *ngIf="editable" class="flex items-center gap-2 font-medium normal-case cursor-pointer">
+                <input type="checkbox" [checked]="moduleFullySelected(group)" (change)="toggleModule(group, $any($event.target).checked)" class="h-4 w-4 rounded border-gray-300 text-yellow-500 focus:ring-yellow-500"> Todo el módulo
+              </label>
+            </h3>
+            <div class="permission-grid">
+              <label *ngFor="let permission of group.permissions" [class.permission-active]="isSelected(permission.codigo)" [class.cursor-pointer]="editable" class="permission-item flex items-start gap-3 p-4">
+                <input type="checkbox" [checked]="isSelected(permission.codigo)" [disabled]="!editable" (change)="toggle(permission.codigo, $any($event.target).checked)" class="mt-1 h-4 w-4 rounded border-gray-300 text-yellow-500 focus:ring-yellow-500">
+                <span>
+                  <span class="block text-sm font-medium text-gray-900">{{ permission.nombre || permission.codigo }}
+                    <span *ngIf="isCustom(permission.codigo)" class="ml-1 inline-block h-2 w-2 rounded-full bg-yellow-500" title="Distinto de la plantilla del rol"></span>
+                  </span>
+                  <span class="block text-[11px] font-medium text-gray-500 mt-1">{{ permission.codigo }}</span>
+                </span>
+              </label>
+            </div>
+          </section>
+          <p *ngIf="filteredPermissionGroups.length === 0" class="py-10 text-center text-sm text-gray-500">No se encontraron permisos con ese filtro.</p>
+        </div>
+
+        <div *ngIf="detail && !isUserLoading && editable" class="permissions-actions px-5 py-4 border-t border-gray-200 bg-gray-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <button type="button" (click)="showConfirmation = 'restablecer'" [disabled]="isSaving" class="px-4 py-2 text-sm font-medium text-gray-700 underline disabled:opacity-50">Restablecer a los permisos del rol</button>
+          <div class="flex justify-end gap-3">
+            <button type="button" (click)="cancelChanges()" [disabled]="isSaving || !hasChanges" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed">Cancelar</button>
+            <button type="button" (click)="showConfirmation = 'guardar'" [disabled]="isSaving || !hasChanges" class="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed">{{ isSaving ? 'Guardando...' : 'Guardar cambios' }}</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="showConfirmation" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="user-perm-confirm-title">
+  <div class="w-full max-w-md bg-white rounded-xl shadow-2xl overflow-hidden animate-fade-in-modal">
+    <div class="px-6 py-4 border-b border-gray-200 bg-yellow-50"><h2 id="user-perm-confirm-title" class="text-lg font-bold text-gray-900">{{ showConfirmation === 'restablecer' ? 'Restablecer permisos' : 'Confirmar cambios' }}</h2></div>
+    <div class="p-6 text-gray-700 space-y-3">
+      <p *ngIf="showConfirmation === 'guardar'">Se reemplazarán los permisos de <strong>{{ selectedUserName }}</strong> por los {{ selected.size }} seleccionados.</p>
+      <p *ngIf="showConfirmation === 'restablecer'"><strong>{{ selectedUserName }}</strong> volverá a tener exactamente los permisos de la plantilla de su rol. Se perderán los ajustes hechos a este usuario.</p>
+      <p class="text-sm text-gray-600">El cambio se aplica cuando el usuario vuelve a iniciar sesión o, como máximo, en 15 minutos.</p>
+    </div>
+    <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3"><button type="button" (click)="showConfirmation = null" [disabled]="isSaving" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 disabled:opacity-50">Cancelar</button><button type="button" (click)="confirm()" [disabled]="isSaving" class="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 disabled:opacity-50">{{ isSaving ? 'Guardando...' : (showConfirmation === 'restablecer' ? 'Sí, restablecer' : 'Sí, guardar') }}</button></div>
+  </div>
+</div>
