@@ -292,7 +292,7 @@
               1. Seleccione el Método de Pago del Anticipo *
             </label>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <!-- Efectivo -->
               <button type="button" (click)="seleccionarMetodoPago('EFECTIVO')"
                 [ngClass]="pagoForm.get('metodo_pago')?.value === 'EFECTIVO' ? 'border-yellow-500 bg-yellow-50/50 ring-2 ring-yellow-400 shadow-sm' : 'border-gray-200 hover:border-gray-300 bg-white'"
@@ -323,20 +323,6 @@
                   class="ph ph-check-circle text-xl text-yellow-600 font-bold shrink-0"></i>
               </button>
 
-              <!-- Transferencia Bancaria -->
-              <button type="button" (click)="seleccionarMetodoPago('TRANSFERENCIA')"
-                [ngClass]="pagoForm.get('metodo_pago')?.value === 'TRANSFERENCIA' ? 'border-yellow-500 bg-yellow-50/50 ring-2 ring-yellow-400 shadow-sm' : 'border-gray-200 hover:border-gray-300 bg-white'"
-                class="p-4 rounded-xl border-2 text-left transition relative group flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
-                  <i class="ph ph-bank text-2xl font-bold"></i>
-                </div>
-                <div class="flex-1">
-                  <h4 class="font-bold text-gray-900 text-sm">Transferencia</h4>
-                  <p class="text-xs text-gray-500">Depósito bancario / cuenta</p>
-                </div>
-                <i *ngIf="pagoForm.get('metodo_pago')?.value === 'TRANSFERENCIA'"
-                  class="ph ph-check-circle text-xl text-yellow-600 font-bold shrink-0"></i>
-              </button>
             </div>
           </div>
 
@@ -531,7 +517,7 @@
         </div>
 
         <button type="button" (click)="confirmarYEnviarProduccion()"
-          [disabled]="isLoading || comprobanteCargando || !!comprobanteError || comprobanteAnticipo?.estado === 'PENDIENTE' || pagoForm.invalid"
+          [disabled]="isLoading || comprobanteCargando || !!comprobanteError || comprobanteAnticipo?.estado === 'PENDIENTE'"
           class="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-base text-gray-950 bg-yellow-500 hover:bg-yellow-600 active:bg-yellow-700 transition duration-200 flex items-center justify-center gap-2.5 shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
           <i *ngIf="isLoading" class="ph ph-spinner text-lg animate-spin"></i>
           <i *ngIf="!isLoading" class="ph ph-check-circle text-lg font-bold"></i>

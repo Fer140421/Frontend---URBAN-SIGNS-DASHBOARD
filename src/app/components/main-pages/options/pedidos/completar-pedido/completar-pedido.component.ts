@@ -58,6 +58,8 @@ export class CompletarPedidoComponent {
 
   confirmarCompletacion: boolean = false;
   procesando: boolean = false;
+  montoTocado = false;
+  intentoEnviar = false;
   @Output() volverADestino = new EventEmitter<void>();
 
   ngOnInit(): void {
@@ -102,6 +104,8 @@ export class CompletarPedidoComponent {
     };
     this.confirmarCompletacion = false;
     this.procesando = false;
+    this.montoTocado = false;
+    this.intentoEnviar = false;
     this.fotoArchivo = null;
     this.fotoPreview = null;
     this.observacionEntrega = '';
@@ -113,12 +117,42 @@ export class CompletarPedidoComponent {
    * Valida que se pueda completar el pedido
    */
   puedeCompletar(): boolean {
-    if (!this.pedido || this.pedido.estadoPedido !== 'FINALIZADO' || !this.fotoArchivo || !this.confirmarCompletacion) return false;
-    if (this.requiereInstalacion() && !this.tieneDestinoInstalacion()) return false;
-    const saldo = Number(this.pedido.saldoPendiente) || 0;
-    const monto = Number(this.pagoFinal.monto) || 0;
-    if (monto < 0 || monto > saldo) return false;
-    return (this.pedido.modalidadPago || 'CONTADO') !== 'CONTADO' || saldo - monto <= 0.001;
+    return !this.motivoNoCompletar();
+  }
+
+  /** Mensaje del monto a cobrar, con las mismas reglas que valida el backend. */
+  errorMontoPago(): string {
+    const saldo = Number(this.pedido?.saldoPendiente) || 0;
+    if (saldo <= 0) return '';
+    const valor = this.pagoFinal.monto as any;
+    const contado = (this.pedido?.modalidadPago || 'CONTADO') === 'CONTADO';
+    if (valor === null || valor === undefined || valor === '') {
+      return contado ? 'El monto es obligatorio: el pedido es al contado.' : '';
+    }
+    const monto = Number(valor);
+    if (!Number.isFinite(monto)) return 'Ingrese un monto numérico válido.';
+    if (monto < 0) return 'El monto no puede ser negativo.';
+    if (!/^\d+(\.\d{1,2})?$/.test(String(valor))) return 'El monto solo puede tener hasta 2 decimales.';
+    if (monto > saldo + 0.001) return `El monto no puede superar el saldo pendiente (${saldo.toFixed(2)} Bs).`;
+    if (contado && saldo - monto > 0.001) return `Pedido al contado: debe cobrar el saldo total (${saldo.toFixed(2)} Bs).`;
+    return '';
+  }
+
+  mostrarErrorMonto(): boolean {
+    return (this.montoTocado || this.intentoEnviar) && !!this.errorMontoPago();
+  }
+
+  /** Primer requisito pendiente para confirmar la entrega, o '' si todo está completo. */
+  motivoNoCompletar(): string {
+    if (!this.pedido) return 'No hay un pedido seleccionado.';
+    if (this.pedido.estadoPedido !== 'FINALIZADO') return 'El pedido debe estar FINALIZADO para registrar la entrega.';
+    const errorMonto = this.errorMontoPago();
+    if (errorMonto) return errorMonto;
+    if (this.pagoFinal.metodoPago !== 'EFECTIVO' && this.pagoFinal.metodoPago !== 'QR') return 'El método de pago debe ser Efectivo o QR.';
+    if (this.requiereInstalacion() && !this.tieneDestinoInstalacion()) return 'El pedido requiere instalación: defina primero la ubicación de entrega.';
+    if (!this.fotoArchivo) return 'La foto de evidencia es obligatoria.';
+    if (!this.confirmarCompletacion) return 'Debe confirmar la entrega del pedido.';
+    return '';
   }
 
   requiereInstalacion(): boolean {
@@ -133,8 +167,10 @@ export class CompletarPedidoComponent {
   async procesarCompletacion(): Promise<void> {
     if (this.procesando) return;
 
-    if (!this.puedeCompletar()) {
-      this.notificationService.warning('Por favor complete todos los campos requeridos y confirme la entrega');
+    this.intentoEnviar = true;
+    const motivo = this.motivoNoCompletar();
+    if (motivo) {
+      this.notificationService.warning(motivo);
       return;
     }
 

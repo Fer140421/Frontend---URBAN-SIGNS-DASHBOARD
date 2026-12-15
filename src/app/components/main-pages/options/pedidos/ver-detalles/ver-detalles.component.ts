@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { PedidosService } from '../../../../../core/services/pedidos/pedidos.service';
@@ -34,10 +34,15 @@ export class VerDetallesComponent implements OnChanges {
   @Output() cerrar = new EventEmitter<void>();
   @Output() pagoRegistrado = new EventEmitter<void>();
 
+  readonly metodosPago = [
+    { valor: 'EFECTIVO', etiqueta: 'Efectivo' },
+    { valor: 'QR', etiqueta: 'QR' }
+  ];
+
   pagoForm = this.fb.group({
-    monto: [null as number | null, [Validators.required, Validators.min(0.01)]],
-    metodoPago: ['EFECTIVO', Validators.required],
-    observacion: ['']
+    monto: [null as number | null, [Validators.required, Validators.min(0.01), (c: AbstractControl) => this.validarMontoAbono(c)]],
+    metodoPago: ['EFECTIVO', [Validators.required, Validators.pattern(/^(EFECTIVO|QR)$/)]],
+    observacion: ['', Validators.maxLength(200)]
   });
   condicionesForm = this.fb.group({
     modalidadPago: ['CONTADO' as 'CONTADO' | 'CUOTAS' | 'CREDITO', Validators.required],
@@ -201,13 +206,45 @@ export class VerDetallesComponent implements OnChanges {
     this.exitoDestino = '';
   }
 
+  private validarMontoAbono(control: AbstractControl): ValidationErrors | null {
+    const valor = control.value;
+    if (valor === null || valor === '' || valor === undefined) return null;
+    const monto = Number(valor);
+    if (!Number.isFinite(monto)) return { numero: true };
+    if (!/^\d+(\.\d{1,2})?$/.test(String(valor))) return { decimales: true };
+    const saldo = Number(this.pedido?.saldoPendiente ?? 0);
+    if (monto > saldo) return { excedeSaldo: { saldo } };
+    return null;
+  }
+
+  campoPagoInvalido(campo: string): boolean {
+    const control = this.pagoForm.get(campo);
+    return !!(control && control.invalid && (control.touched || control.dirty));
+  }
+
+  errorCampoPago(campo: string): string {
+    const errores = this.pagoForm.get(campo)?.errors;
+    if (!errores) return '';
+    if (errores['required']) return campo === 'monto' ? 'El monto es obligatorio.' : 'Seleccione un método de pago.';
+    if (errores['min']) return 'El monto debe ser mayor a 0.';
+    if (errores['numero']) return 'Ingrese un monto numérico válido.';
+    if (errores['decimales']) return 'El monto solo puede tener hasta 2 decimales.';
+    if (errores['excedeSaldo']) return `El monto no puede superar el saldo pendiente (${Number(errores['excedeSaldo'].saldo).toFixed(2)} Bs).`;
+    if (errores['pattern']) return 'El método de pago debe ser Efectivo o QR.';
+    if (errores['maxlength']) return `Máximo ${errores['maxlength'].requiredLength} caracteres.`;
+    return 'Valor no válido.';
+  }
+
   registrarPago(): void {
     if (!this.pedido?.idPedido || this.guardandoPago || !this.puedeEditarPedido()) return;
-    const monto = Number(this.pagoForm.value.monto);
-    if (this.pagoForm.invalid || !Number.isFinite(monto) || monto > Number(this.pedido.saldoPendiente)) {
-      this.errorPago = 'Ingresa un monto válido que no supere el saldo pendiente.';
+    this.pagoForm.get('monto')?.updateValueAndValidity();
+    this.pagoForm.markAllAsTouched();
+    this.exitoPago = '';
+    if (this.pagoForm.invalid) {
+      this.errorPago = 'Revise los campos marcados en rojo antes de registrar el abono.';
       return;
     }
+    const monto = Number(this.pagoForm.value.monto);
     this.guardandoPago = true;
     this.errorPago = '';
     this.exitoPago = '';
