@@ -494,7 +494,41 @@ export class ModificarOrdenImpresionComponent {
     return '📄';
   }
 
+  /** Imagen de referencia del cliente (viene de la cotización). */
+  imagenReferenciaUrl: string | null = null;
+  imagenReferenciaNombre = '';
+
+  abrirImagenReferencia(url: string, nombreTrabajo: string): void {
+    this.imagenReferenciaUrl = url;
+    this.imagenReferenciaNombre = nombreTrabajo || 'Trabajo';
+  }
+
+  cerrarImagenReferencia(): void {
+    this.imagenReferenciaUrl = null;
+  }
+
+  async descargarImagenReferencia(url: string, nombreTrabajo: string): Promise<void> {
+    const ruta = url.split('?')[0];
+    const extension = ruta.includes('.') ? ruta.substring(ruta.lastIndexOf('.')).slice(0, 6) : '.jpg';
+    const base = `${this.ordenImpresion.numeroOrden || 'orden'}-${nombreTrabajo || 'referencia'}`
+      .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9-]+/g, '_');
+    try {
+      const respuesta = await fetch(url);
+      if (!respuesta.ok) throw new Error(String(respuesta.status));
+      const blob = await respuesta.blob();
+      const enlace = document.createElement('a');
+      enlace.href = URL.createObjectURL(blob);
+      enlace.download = `${base}-referencia${extension}`;
+      enlace.click();
+      URL.revokeObjectURL(enlace.href);
+    } catch {
+      // Si el almacenamiento no permite la descarga directa, se abre la imagen en otra pestaña.
+      window.open(url, '_blank', 'noopener');
+    }
+  }
+
   cerrarModal(): void {
+    this.imagenReferenciaUrl = null;
     this.cerrar.emit();
   }
 }
